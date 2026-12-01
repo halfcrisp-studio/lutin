@@ -45,6 +45,7 @@ export const PALETTES = [
   { id: 'espace', group: 'universe', colors: ['#1A237E', '#6A1B9A', '#00838F', '#C2185B'] },
   { id: 'sirenes', group: 'universe', colors: ['#00838F', '#00796B', '#7B1FA2', '#D81B60'] },
   { id: 'chevaliers', group: 'universe', colors: ['#1A237E', '#B71C1C', '#9C7A00', '#424242'] },
+  { id: 'medecin', group: 'universe', colors: ['#1565C0', '#00838F', '#2E7D32', '#C2185B'] },
 ];
 
 export function getPalette(id) {

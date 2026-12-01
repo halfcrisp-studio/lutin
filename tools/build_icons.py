@@ -30,6 +30,9 @@ ICONS = [
     # pirates, space, mermaids, knights, dinosaurs, pyjama party, disco
     "anchor", "compass", "skull", "map", "sword", "tree-palm", "rocket", "fish",
     "shell", "waves", "flag", "leaf", "bed", "disc-3",
+    # doctors and nurses
+    "stethoscope", "syringe", "bandage", "thermometer", "heart-pulse",
+    "briefcase-medical", "ambulance",
 ]
 # our name -> (Iconify prefix, icon name, indexes of drawn elements to drop)
 ICONIFY = {
@@ -54,6 +57,7 @@ ICONIFY = {
     "pillow": ("lucide-lab", "pillow", []),
     "dinosaur": ("iconmind", "dinosaur-outline-regular", []),
     "dino-egg": ("uix", "dino-egg", []),
+    "nurse-cap": ("iconoven", "nurse-cap", []),
 }
 CREDIT = {"iconoven": "IconOven, MIT", "lucide-lab": "Lucide Lab, ISC", "iconmind": "IconMind, MIT", "uix": "UIX Icons, MIT"}
 ROOT = pathlib.Path(__file__).resolve().parent.parent

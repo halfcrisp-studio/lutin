@@ -86,6 +86,7 @@ export default {
   'universe.araignee': 'Héros Araignée',
   'universe.princesse': 'Princesses et Fées',
   'universe.police': 'Policiers et Voleurs',
+  'universe.medecin': 'Médecins et Infirmiers',
   'universe.hint': 'Choisir un univers règle d’un coup la police, les couleurs, le cadre et le décor. Tu peux tout changer ensuite.',
 
   'names.placeholder': 'Nom du lutin',
@@ -165,6 +166,7 @@ export default {
   'palette.espace': 'Espace',
   'palette.sirenes': 'Sirènes',
   'palette.chevaliers': 'Chevaliers',
+  'palette.medecin': 'Hôpital',
   'palette.pastel': 'Pastel',
   'palette.macarons': 'Macarons',
   'palette.guimauve': 'Guimauve',
@@ -223,6 +225,7 @@ export default {
   'decor.set.magie': 'Grimoires et chouette',
   'decor.set.conte': 'Contes de fées',
   'decor.set.police': 'Enquête et menottes',
+  'decor.set.medecin': 'Stéthoscope et pansements',
   'decor.set.musique': 'Musique',
   'decor.set.pattes': 'Pattes et gamelle',
   'decor.set.heros': 'Héros',

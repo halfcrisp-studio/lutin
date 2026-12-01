@@ -8,7 +8,7 @@ Questions ouvertes : voir [A_TRANCHER.md](A_TRANCHER.md).
 - V1 sans banque de messages : le parent écrit son texte. Un seul texte d'exemple au premier lancement. Signature automatique « Signé A », « Signé A et B », « Signé A, B et C ».
 - Le moteur de modèles à variantes (signataires 1/N, destinataires 1/N) est prêt (`js/templates.js`) mais pas branché ; règle d'écriture prévue : éviter les accords selon le genre du lutin.
 - Univers : Lutins de Noël d'abord ; les cinq autres existent déjà sous forme de configuration (palette, police, décor, cadre), avec des noms génériques, sans marque ni personnage protégé.
-- Formats : ils s'adaptent à chaque fonction (règle du 26/11). Mots des lutins : A4 et A5 (jamais plus petit). Invitations : carte A6 (4 par feuille), A5 ou A4. L'impression part toujours sur une feuille A4 découpée en cases, avec l'option « Remplir la feuille » et des traits de coupe.
+- Formats : ils s'adaptent à chaque fonction (règle du 26/11). Mots des lutins : A4, A5 et A6 (A6 ajouté le 01/12 à la demande du joueur, la règle « jamais plus petit que A5 » est levée). Invitations : carte A6 (4 par feuille), A5 ou A4. L'impression part toujours sur une feuille A4 découpée en cases, avec l'option « Remplir la feuille » et des traits de coupe.
 
 ## Style
 - Polices libres hébergées sur le site (aucun appel à Google Fonts) : bulles, rondes à épaisseur réglable, fines et manuscrites, lecture facile, classiques, thèmes ; plus l'import de sa propre police (gardée dans le navigateur).
@@ -69,6 +69,10 @@ Questions ouvertes : voir [A_TRANCHER.md](A_TRANCHER.md).
 - Invitations à thème (« La fête ») : Anniversaire, Soirée pyjama, Fête déguisée, Boum. Chaque fête a son univers (style), son titre et son petit mot d'exemple (gardés si le parent les a déjà changés) et sa phrase quand il n'y a pas d'âge (« Camille t'invite à sa soirée pyjama ! »).
 - Dessins ajoutés : coffre, drapeau pirate, ancre, tête de mort, boussole, palmier, carte ; dinosaure, œuf de dino, volcan ; fusée, planète, soucoupe, astronaute ; coquillages, étoile de mer, poisson, vagues ; dragon, épée ; oreiller, nounours, lit ; boule disco, disque (IconOven, Lucide Lab, IconMind, UIX Icons : licences MIT ou ISC).
 - Polices : Orbitron n'a pas « » (remplacés par "), Henny Penny n'a pas « … » (remplacé par ...).
+
+## Demandé le 01/12
+- Nouvel univers « Médecins et Infirmiers » (famille Aventures, à côté de Policiers et Voleurs) : police Patrick Hand, palette Hôpital (bleu, turquoise, vert, rose ; pas de rouge, pour ne pas imiter l'emblème de la Croix-Rouge), cadre simple, dessins dans les coins (stéthoscope, coiffe d'infirmière, pansement, thermomètre, cœur, trousse, ambulance, seringue, nounours ; Lucide ISC et IconOven MIT).
+- Format A6 (4 par feuille) pour les mots des lutins et la boîte à outils. En revenant d'une invitation en carte A6, le mot repart en A4.
 
 ## Boîte à outils du lutin (27/11, passe avant la chasse au trésor)
 - 3e choix de « Je crée » : « La boîte à outils du lutin », en quatre onglets. Les textes sont proposés puis relus par le joueur.

@@ -18,6 +18,7 @@ export const DECOR_SETS = [
   { id: 'pattes', icons: ['paw-print', 'pet-bowl', 'bone', 'heart'] },
   { id: 'heros', icons: ['zap', 'shield', 'star'] },
   { id: 'police', icons: ['siren', 'handcuffs', 'venetian-mask', 'fingerprint', 'search', 'key-round', 'car-front'] },
+  { id: 'medecin', icons: ['stethoscope', 'nurse-cap', 'bandage', 'thermometer', 'heart-pulse', 'briefcase-medical', 'ambulance', 'syringe', 'teddy-bear'] },
   { id: 'pyjama', icons: ['pillow', 'teddy-bear', 'moon-star', 'bed', 'star', 'cloud'] },
   { id: 'deguisee', icons: ['venetian-mask', 'crown', 'wand-sparkles', 'party-popper', 'sparkles'] },
   { id: 'boum', icons: ['disco-ball', 'music', 'mic-vocal', 'disc-3', 'sparkles'] },

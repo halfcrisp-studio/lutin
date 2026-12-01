@@ -149,7 +149,9 @@ export function setMode(mode) {
     patch.fillSheet = true;
     if (getUniverse(state.universe).group === 'noel') Object.assign(patch, universePatch(state.occasion));
   } else {
-    if (!FORMATS_BY_MODE[mode].includes(state.format)) patch.format = 'a4';
+    // The invitation's A6 card does not follow into the notes.
+    const fromCard = state.mode === 'invite' && state.format === 'a6';
+    if (fromCard || !FORMATS_BY_MODE[mode].includes(state.format)) patch.format = 'a4';
     patch.fillSheet = false;
     if (OCCASIONS.includes(state.universe)) Object.assign(patch, universePatch('lutins'));
   }
