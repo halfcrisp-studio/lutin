@@ -1,6 +1,16 @@
 # Tests à faire
 
-Vérifié sans appareil : rendu des 6 univers et des options (planche `dev/gallery.html`), mise en page sur écran de téléphone, impression PDF d'Edge (une seule page A4, sans marge, A5 en deux exemplaires), vérifications de `dev/tests.html`.
+Vérifié sans appareil : rendu des thèmes et des options (planches `dev/gallery.html` et `dev/matrix.html`), mise en page sur écran de téléphone, impression PDF d'Edge (une seule page A4, sans marge, A5 en deux exemplaires), vérifications de `dev/tests.html` (dont chaque thème sur chaque document et dans chaque format). Le 01/12, après le rangement de la navigation : parcours automatisé sur écran de téléphone et de bureau (barre du haut, onglets, un look par document, thèmes partout, anciennes sauvegardes), impression et image depuis chaque écran.
+
+## Séance 0 : s'y retrouver (5 min, téléphone)
+- La barre du haut (Un mot · Invitation · Idées · Outils) reste en haut quand on descend dans la page.
+- Le bouton « ? » ouvre « Où trouver quoi ? » ; un toucher sur « SOS » ou « Rappels » y emmène.
+- Sous l'aperçu, les cinq onglets (Contenu, Thème, Style, Décor, Format) se voient sans glisser et restent collés sous la barre quand on descend dans « Style ».
+- Thème : les vignettes se dessinent en une ou deux secondes ; toucher « Pirates » change l'aperçu.
+- Faire un mot en Pirates, passer à l'invitation (style Anniversaire), revenir au mot : Pirates est toujours là. Même chose avec un format (mot en A6, invitation en A6, retour au mot).
+- Les pastilles sous l'aperçu : toucher « A4 · portrait » ouvre l'onglet Format.
+- Boîte à outils > Modèles > Ordonnance : choisir le thème Licornes ; un bandeau propose « Médecins et Infirmiers », « Appliquer » le remet.
+- Fermer et rouvrir le site : le dernier écran, le thème et le format de chaque document sont revenus.
 
 ## Séance 1 : téléphone (10 min)
 - iPhone, Safari : ouvrir le site, ajouter deux lutins, écrire un message, toucher « Imprimer » → la fenêtre d'impression s'ouvre (AirPrint) et l'aperçu montre une seule feuille.
@@ -15,8 +25,8 @@ Vérifié sans appareil : rendu des 6 univers et des options (planche `dev/galle
 - Enregistrer l'image : une seule carte, à envoyer par message.
 - Fermer et rouvrir : les champs de l'invitation sont revenus à l'exemple (rien n'est gardé).
 
-## Séance 1 ter : boîte à outils (10 min)
-- « La boîte à outils du lutin » : filtrer (2 min, aucun ménage), « Une autre idée », imprimer le mot.
+## Séance 1 ter : boîtes à idées et à outils (10 min)
+- « Boîte à idées » : le bandeau du jour (le 1er : lettre d'arrivée), « Filtrer les idées » (2 min, aucun ménage), « Une autre idée », imprimer le mot.
 - Cocher deux lutins puis « un enfant » : les phrases changent de forme (nous / tu).
 - Rappels : sur iPhone et Android, le fichier s'ouvre dans l'agenda et ajoute les rappels jusqu'au 24.
 - Relire les textes (idées, excuses, lettres) : ton, fautes, idées à retirer.

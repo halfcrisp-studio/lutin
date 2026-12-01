@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Thèmes × documents</title>
+  <style>
+    body { font-family: system-ui, sans-serif; background: #ece7e1; margin: 16px; }
+    h1 { font-size: 18px; margin: 0 0 4px; }
+    p { margin: 0 0 12px; color: #555; font-size: 13px; }
+    .matrix { display: grid; grid-template-columns: 110px repeat(5, minmax(0, 1fr)); gap: 10px; align-items: center; }
+    .head { font-weight: 700; font-size: 13px; text-align: center; position: sticky; top: 0; background: #ece7e1; padding: 6px 0; z-index: 1; }
+    .row-name { font-weight: 700; font-size: 13px; }
+    figure { margin: 0; background: #fff; padding: 6px; border-radius: 8px; box-shadow: 0 1px 4px rgba(0,0,0,.1); }
+    canvas { width: 100%; height: auto; display: block; border: 1px solid #ddd; }
+    figcaption { font-size: 11px; color: #b00020; min-height: 14px; }
+  </style>
+</head>
+<body>
+  <h1>Chaque thème sur chaque document</h1>
+  <p>Format habituel de chaque document. Autres formats : <code>?format=a5&amp;orientation=landscape</code> (a4, a5, a6, etiquette).</p>
+  <div class="matrix" id="matrix"></div>
+  <script type="module" src="matrix.js"></script>
+</body>
+</html>

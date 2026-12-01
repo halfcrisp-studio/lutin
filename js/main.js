@@ -4,6 +4,7 @@ import { DEFAULT_FONT_ID, getFont, isLoaded, loadFont, restoreCustomFonts } from
 import { buildScene, drawScene } from './render.js';
 import { canShareFile, download, notePngBlob, prefersShare, printSheet, renderNoteCanvas, shareFile } from './sheet.js';
 import { initUI, refreshFonts, syncAll } from './ui.js';
+import { icon } from './dom.js';
 import { DPI } from './formats.js';
 import { initThemeToggle } from './theme.js';
 import { toolMessage } from './toolbox.js';
@@ -21,9 +22,9 @@ let frameId = 0;
 let timerId = 0;
 
 function sceneState() {
-  // The toolbox shows its ready-made message as a note, or its template with fields.
+  // The boxes show their ready-made message as a note, the templates their fields.
   if (state.mode === 'tools' && state.toolsTab === 'models') return { ...state, mode: 'form' };
-  if (state.mode === 'tools') return { ...state, mode: 'note', text: toolMessage(state) };
+  if (state.mode === 'ideas' || state.mode === 'tools') return { ...state, mode: 'note', text: toolMessage(state) };
   return { ...state, text: messageText() };
 }
 
@@ -34,7 +35,9 @@ function currentSizePt() {
 function sizeCanvas(page) {
   const ratio = page.h / page.w;
   const wide = window.innerWidth >= 900;
-  const maxH = wide ? window.innerHeight - 140 : window.innerHeight * 0.62;
+  // Room left by the bar at the top, the chips under the preview and the action bar;
+  // on a phone the preview leaves the tabs in sight below it.
+  const maxH = Math.max(300, wide ? window.innerHeight - 290 : window.innerHeight * 0.46);
   const cssW = Math.max(120, Math.min(wrap.clientWidth, maxH / ratio));
   const cssH = cssW * ratio;
   const dpr = Math.min(window.devicePixelRatio || 1, 2.5);
@@ -116,7 +119,7 @@ async function onImage() {
   if (busy || !readyToExport()) return;
   busy = true;
   btnImage.disabled = true;
-  btnImage.textContent = t('action.preparing');
+  setLabel(btnImage, 'image-down', t('action.preparing'));
   try {
     const note = exportNote();
     const blob = await notePngBlob(note);
@@ -128,7 +131,7 @@ async function onImage() {
   } finally {
     busy = false;
     btnImage.disabled = false;
-    btnImage.textContent = t('action.image');
+    setLabel(btnImage, 'image-down', t('action.image'));
   }
 }
 
@@ -148,13 +151,26 @@ function showImageDialog(blob, name) {
   else download(blob, name);
 }
 
+const setLabel = (button, iconName, text) => button.replaceChildren(icon(iconName), text);
+
+/** The bar at the top sticks to the screen: panels below it use its height. */
+function trackNavHeight() {
+  const bar = document.querySelector('.mode-sticky');
+  const sync = () => document.documentElement.style.setProperty('--nav-h', `${bar.offsetHeight}px`);
+  new ResizeObserver(sync).observe(bar);
+  sync();
+}
+
 function init() {
   for (const el of document.querySelectorAll('[data-i18n]')) el.textContent = t(el.dataset.i18n);
   preview.setAttribute('aria-label', t('preview.label'));
   overflowEl.textContent = t('layout.overflow');
+  setLabel(btnPrint, 'printer', t('action.print'));
+  setLabel(btnImage, 'image-down', t('action.image'));
 
   initThemeToggle(document.getElementById('theme-toggle'));
   initUI(document.getElementById('controls'), { currentSizePt });
+  trackNavHeight();
   subscribe(() => {
     syncAll();
     requestRender();

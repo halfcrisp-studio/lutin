@@ -1,8 +1,9 @@
-// Universes are plain configuration. Picking one sets everything at once
+// Universes (themes) are plain configuration. Picking one sets everything at once
 // (font, colors, frame, decorations); every setting can be changed afterwards.
-// They work for both the elves' notes and the invitations.
+// Every universe works for every kind of document: notes, invitations,
+// prescription, labels, cards (the interface never hides or forces one).
 // Adding one (Halloween, Petite Souris…) means adding an entry here and its label.
-export const UNIVERSE_GROUPS = ['noel', 'fete', 'aventure', 'heros'];
+export const UNIVERSE_GROUPS = ['noel', 'fete', 'aventure', 'heros', 'attentions'];
 
 const u = (id, group, palette, font, decorSet, placement, frame, frameStyle) => ({
   id, group, palette, font, decor: true, decorSet, placement, frame, frameStyle, frameColor: 'auto',
@@ -10,6 +11,9 @@ const u = (id, group, palette, font, decorSet, placement, frame, frameStyle) => 
 
 export const UNIVERSES = [
   u('lutins', 'noel', 'sapin', 'titan', 'lutins', 'corners', false, 'candy'),
+  u('perenoel', 'noel', 'dore', 'christmas', 'cadeaux', 'corners', true, 'candy'),
+  u('neige', 'noel', 'givre', 'cinzel', 'flocons', 'scatter', true, 'double'),
+  u('painepices', 'noel', 'pain', 'chewy', 'bonbons', 'corners', true, 'dots'),
   u('grognon', 'noel', 'grognon', 'freckle', 'grognon', 'corners', true, 'simple'),
 
   u('anniversaire', 'fete', 'arc', 'chewy', 'anniversaire', 'corners', true, 'festive'),
@@ -28,9 +32,13 @@ export const UNIVERSES = [
 
   u('magie', 'heros', 'magie', 'hennypenny', 'magie', 'corners', true, 'double'),
   u('princesse', 'heros', 'princesse', 'yeseva', 'conte', 'corners', true, 'festive'),
+  u('licorne', 'heros', 'licorne', 'pacifico', 'licorne', 'scatter', true, 'festive'),
+  u('superheros', 'heros', 'heros', 'bangers', 'heros', 'corners', true, 'simple'),
   u('araignee', 'heros', 'araignee', 'bangers', 'toile', 'corners', true, 'simple'),
   u('idoles', 'heros', 'idoles', 'bungee', 'musique', 'scatter', false, 'simple'),
   u('chiots', 'heros', 'chiots', 'titan', 'pattes', 'edges', true, 'dots'),
+
+  u('retablissement', 'attentions', 'arc', 'chewy', 'retablissement', 'corners', true, 'dots'),
 ];
 
 export function getUniverse(id) {

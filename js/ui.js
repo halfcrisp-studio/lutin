@@ -1,10 +1,12 @@
 // Controls panel. Built once; each control re-syncs from the state on change.
+// Under the preview: one inspector with five tabs (Contenu, Thème, Style, Décor,
+// Format). The same tabs for every kind of document; only "Contenu" changes with
+// what is being made (see nav.js for the main navigation).
 import { t } from './i18n.js';
-import { SIZE_MAX_PT, SIZE_MIN_PT, addElf, formatKind, messageText, removeElf, setInvitationField, setMode, setOccasion, state, toggleSigner, update, usesElves } from './state.js';
+import { PANELS, SIZE_MAX_PT, SIZE_MIN_PT, addElf, messageText, removeElf, setInvitationField, setOccasion, state, toggleSigner, update, usesElves } from './state.js';
 import { OCCASIONS } from './invitation.js';
-import { FORMATS_BY_MODE, SHEET_CELLS } from './formats.js';
+import { FORMATS, SHEET_CELLS } from './formats.js';
 import { formatNames } from './signature.js';
-import { UNIVERSES, UNIVERSE_GROUPS, universePatch } from './universes.js';
 import { PALETTES, PALETTE_GROUPS, linesOf, resolveColors, resolveInk } from './palettes.js';
 import {
   DEFAULT_FONT_ID,
@@ -21,32 +23,18 @@ import {
 import { DECOR_SETS, FRAME_STYLES, PLACEMENTS, drawDecorItem, getDecorSet } from './decor.js';
 import { ensureContrast } from './color.js';
 
-import { field, h, onSync, section, segmented, showIf, slider, syncAll, toggle } from './dom.js';
-import { toolboxSection } from './toolbox-ui.js';
+import { block, field, h, onSync, segmented, showIf, slider, syncAll, tabs, toggle } from './dom.js';
+import { ideasContent } from './ideas-ui.js';
+import { toolsContent } from './tools-ui.js';
+import { themePanel } from './theme-ui.js';
+import { goTo, initNav, modeHeader } from './nav.js';
 
 export { syncAll };
 
-// ---------- sections ----------
+// ---------- content ----------
 
-function universeSection() {
-  const grid = h('div', { class: 'font-groups' });
-  const buttons = [];
-  for (const group of UNIVERSE_GROUPS) {
-    const chips = h('div', { class: 'chips' });
-    for (const u of UNIVERSES.filter((x) => x.group === group)) {
-      const b = h('button', { type: 'button', class: 'chip', onclick: () => update(universePatch(u.id)) }, t(`universe.${u.id}`));
-      chips.append(b);
-      buttons.push([u.id, b]);
-    }
-    grid.append(h('div', { class: 'font-group' }, h('div', { class: 'field-label small' }, t(`universe.group.${group}`)), chips));
-  }
-  onSync(() => {
-    for (const [id, b] of buttons) b.setAttribute('aria-pressed', String(state.universe === id));
-  });
-  return section('universe', 'section.universe', true, grid, h('p', { class: 'hint' }, t('universe.hint')));
-}
-
-function namesSection() {
+/** The elves who sign (the family's collection, tap the ones who sign today). */
+function whoBlock() {
   const input = h('input', {
     type: 'text',
     class: 'text-input',
@@ -94,20 +82,35 @@ function namesSection() {
     );
   });
 
-  return section(
-    'names',
+  const el = block(
     'section.names',
-    true,
     h('div', { class: 'row' }, input, h('button', { type: 'button', class: 'btn', onclick: add }, t('names.add'))),
     h('p', { class: 'hint' }, t('names.hint')),
     list,
     empty,
     preview,
     toggle('names.showSignature', () => state.showSignature, (v) => update({ showSignature: v })),
+    // The ready-made messages of the boxes have forms for one or several children.
+    showIf(
+      field(
+        'who.recipients',
+        segmented(
+          [
+            { value: 1, label: t('who.recipients.one') },
+            { value: 2, label: t('who.recipients.many') },
+          ],
+          () => state.recipients,
+          (v) => update({ recipients: v }),
+        ),
+      ),
+      () => state.mode !== 'note',
+    ),
   );
+  el.classList.add('who');
+  return el;
 }
 
-function messageSection() {
+function noteContent() {
   const ta = h('textarea', {
     class: 'textarea',
     rows: 6,
@@ -132,8 +135,76 @@ function messageSection() {
     },
     t('message.clear'),
   );
-  return section('message', 'section.message', true, ta, h('div', { class: 'row end' }, clear));
+  return h(
+    'div',
+    { class: 'box' },
+    modeHeader('note'),
+    block(
+      'section.message',
+      ta,
+      h(
+        'div',
+        { class: 'row space' },
+        h('p', { class: 'hint' }, `${t('note.inspire')} `, h('button', { type: 'button', class: 'link-btn', onclick: () => goTo({ mode: 'ideas' }) }, t('note.inspire.open'))),
+        clear,
+      ),
+    ),
+  );
 }
+
+function inviteContent() {
+  const inputs = [];
+  const fieldInput = (key, opts = {}) => {
+    const id = `invite-${key}`;
+    const input = opts.multiline
+      ? h('textarea', { id, class: 'textarea textarea-small', rows: 2 })
+      : h('input', { id, type: 'text', class: 'text-input', autocomplete: 'off', inputmode: opts.numeric ? 'numeric' : null, maxlength: opts.max || 120 });
+    input.addEventListener('input', () => setInvitationField(key, input.value));
+    inputs.push([key, input]);
+    return h('label', { class: `field${opts.small ? ' field-small' : ''}`, for: id }, h('span', { class: 'field-label' }, t(`invite.${key}`)), input);
+  };
+  onSync(() => {
+    for (const [key, input] of inputs) if (document.activeElement !== input) input.value = state.invitation[key] || '';
+  });
+  return h(
+    'div',
+    { class: 'box' },
+    modeHeader('invite'),
+    block(
+      null,
+      field(
+        'invite.occasion',
+        segmented(
+          OCCASIONS.map((o) => ({ value: o, label: t(`invite.occasion.${o}`) })),
+          () => state.occasion,
+          (v) => setOccasion(v),
+        ),
+      ),
+      fieldInput('title'),
+      h('div', { class: 'field-row' }, fieldInput('name', { max: 40 }), fieldInput('age', { numeric: true, max: 3, small: true })),
+      fieldInput('message', { multiline: true }),
+      fieldInput('date'),
+      fieldInput('time'),
+      fieldInput('place'),
+      fieldInput('rsvp'),
+      h('p', { class: 'hint' }, t('invite.privacy')),
+    ),
+  );
+}
+
+function contentPanel() {
+  return h(
+    'div',
+    { class: 'box' },
+    showIf(noteContent(), () => state.mode === 'note'),
+    showIf(inviteContent(), () => state.mode === 'invite'),
+    showIf(ideasContent(), () => state.mode === 'ideas'),
+    showIf(toolsContent(), () => state.mode === 'tools'),
+    showIf(whoBlock(), () => usesElves(state)),
+  );
+}
+
+// ---------- style ----------
 
 function fontButton(font) {
   const css = { fontFamily: `"${familyOf(font)}", sans-serif`, fontWeight: String(effectiveWeight(font, null)) };
@@ -184,7 +255,7 @@ function paletteSwatches(p) {
   );
 }
 
-function colorsField() {
+function colorsBlock() {
   const grid = h('div', { class: 'palette-groups' });
   const paletteButtons = [];
   for (const group of PALETTE_GROUPS) {
@@ -277,10 +348,10 @@ function colorsField() {
     multi,
   );
 
-  return field('style.colors', grid, singleRow, customRow, hint, pastelHint, mode);
+  return block('style.colors', grid, singleRow, customRow, hint, pastelHint, mode);
 }
 
-function styleSection() {
+function stylePanel() {
   const fileInput = h('input', { type: 'file', accept: '.ttf,.otf,.woff,.woff2', class: 'visually-hidden', tabindex: '-1' });
   const importMsg = h('p', { class: 'hint error', hidden: true }, t('style.importError'));
   fileInput.addEventListener('change', async () => {
@@ -299,6 +370,15 @@ function styleSection() {
   renderFontGrid();
   onSync(syncFontButtons);
 
+  // Font previews need every font: load them when the tab is first opened.
+  let fontsRequested = false;
+  onSync(() => {
+    if (state.panel === 'style' && !fontsRequested) {
+      fontsRequested = true;
+      loadAllFonts();
+    }
+  });
+
   const currentFont = () => getFont(state.fontId);
   const weight = showIf(
     slider({
@@ -313,29 +393,25 @@ function styleSection() {
   );
 
   const outlineOk = () => supportsOutline(currentFont(), state.weight);
-  const render = field(
-    'style.render',
-    segmented(
-      [
-        { value: false, label: t('style.render.fill') },
-        { value: true, label: t('style.render.outline') },
-      ],
-      () => !!state.outline && outlineOk(),
-      (v) => update({ outline: v }),
+  return h(
+    'div',
+    { class: 'box' },
+    block('style.font', fontGroups, weight),
+    colorsBlock(),
+    block(
+      'style.render',
+      segmented(
+        [
+          { value: false, label: t('style.render.fill') },
+          { value: true, label: t('style.render.outline') },
+        ],
+        () => !!state.outline && outlineOk(),
+        (v) => update({ outline: v }),
+      ),
+      showIf(h('p', { class: 'hint' }, t('style.outlineUnavailable')), () => state.outline && !outlineOk()),
+      toggle('style.uppercase', () => state.uppercase, (v) => update({ uppercase: v })),
+      toggle('style.handmade', () => state.handmade, (v) => update({ handmade: v })),
     ),
-    showIf(h('p', { class: 'hint' }, t('style.outlineUnavailable')), () => state.outline && !outlineOk()),
-  );
-
-  const sec = section(
-    'style',
-    'section.style',
-    false,
-    field('style.font', fontGroups),
-    weight,
-    colorsField(),
-    render,
-    toggle('style.uppercase', () => state.uppercase, (v) => update({ uppercase: v })),
-    toggle('style.handmade', () => state.handmade, (v) => update({ handmade: v })),
     // Importing a font is rare: tucked away in a closed panel at the very end,
     // so that it is never tapped by mistake while picking a font.
     h(
@@ -347,12 +423,9 @@ function styleSection() {
       importMsg,
     ),
   );
-  // Font previews need every font: load them when the section is first opened.
-  sec.addEventListener('toggle', () => {
-    if (sec.open) loadAllFonts();
-  });
-  return sec;
 }
+
+// ---------- format ----------
 
 const clampPt = (v) => Math.min(SIZE_MAX_PT, Math.max(SIZE_MIN_PT, Math.round(v)));
 
@@ -368,131 +441,79 @@ function fillToggle() {
   return el;
 }
 
-function inviteSection() {
-  const inputs = [];
-  const fieldInput = (key, opts = {}) => {
-    const id = `invite-${key}`;
-    const input = opts.multiline
-      ? h('textarea', { id, class: 'textarea textarea-small', rows: 2 })
-      : h('input', { id, type: 'text', class: 'text-input', autocomplete: 'off', inputmode: opts.numeric ? 'numeric' : null, maxlength: opts.max || 120 });
-    input.addEventListener('input', () => setInvitationField(key, input.value));
-    inputs.push([key, input]);
-    return h('label', { class: `field${opts.small ? ' field-small' : ''}`, for: id }, h('span', { class: 'field-label' }, t(`invite.${key}`)), input);
-  };
-  onSync(() => {
-    for (const [key, input] of inputs) if (document.activeElement !== input) input.value = state.invitation[key] || '';
-  });
-  return section(
-    'invite',
-    'section.invite',
-    true,
-    field(
-      'invite.occasion',
-      segmented(
-        OCCASIONS.map((o) => ({ value: o, label: t(`invite.occasion.${o}`) })),
-        () => state.occasion,
-        (v) => setOccasion(v),
-      ),
-    ),
-    fieldInput('title'),
-    h('div', { class: 'field-row' }, fieldInput('name', { max: 40 }), fieldInput('age', { numeric: true, max: 3, small: true })),
-    fieldInput('message', { multiline: true }),
-    fieldInput('date'),
-    fieldInput('time'),
-    fieldInput('place'),
-    fieldInput('rsvp'),
-    h('p', { class: 'hint' }, t('invite.privacy')),
-  );
-}
-
-function modeBar() {
+function formatPanel(hooks) {
   return h(
     'div',
-    { class: 'mode-bar' },
-    h('span', { class: 'mode-label' }, t('mode.label')),
-    segmented(
-      [
-        { value: 'note', label: t('mode.note') },
-        { value: 'invite', label: t('mode.invite') },
-        { value: 'tools', label: t('mode.tools') },
-      ],
-      () => state.mode,
-      (v) => setMode(v),
+    { class: 'box' },
+    block(
+      'layout.sheet',
+      // Every format works for every kind of document.
+      field(
+        'layout.format',
+        segmented(
+          FORMATS.map((f) => ({ value: f, label: t(`layout.format.${f}`) })),
+          () => state.format,
+          (v) => update({ format: v }),
+        ),
+      ),
+      field(
+        'layout.orientation',
+        segmented(
+          [
+            { value: 'portrait', label: t('layout.orientation.portrait') },
+            { value: 'landscape', label: t('layout.orientation.landscape') },
+          ],
+          () => state.orientation,
+          (v) => update({ orientation: v }),
+        ),
+      ),
+      fillToggle(),
+    ),
+    block(
+      'layout.text',
+      toggle(
+        'layout.autoSize',
+        () => state.autoSize,
+        (v) => update(v ? { autoSize: true } : { autoSize: false, sizePt: clampPt(hooks.currentSizePt() || state.sizePt) }),
+      ),
+      slider({
+        labelKey: 'layout.size',
+        min: SIZE_MIN_PT,
+        max: SIZE_MAX_PT,
+        step: 1,
+        get: () => (state.autoSize ? clampPt(hooks.currentSizePt() || state.sizePt) : state.sizePt),
+        set: (v) => update({ sizePt: v, autoSize: false }),
+        format: (v) => `${v} pt`,
+        disabled: () => state.autoSize,
+      }),
+      slider({
+        labelKey: 'layout.lineHeight',
+        min: 0.9,
+        max: 2,
+        step: 0.05,
+        get: () => state.lineHeight,
+        set: (v) => update({ lineHeight: v }),
+        format: (v) => `${Math.round(v * 100)} %`,
+      }),
+      showIf(
+        field(
+          'layout.align',
+          segmented(
+            [
+              { value: 'center', label: t('layout.align.center') },
+              { value: 'left', label: t('layout.align.left') },
+            ],
+            () => state.align,
+            (v) => update({ align: v }),
+          ),
+        ),
+        () => state.mode !== 'invite',
+      ),
     ),
   );
 }
 
-function layoutSection(hooks) {
-  return section(
-    'layout',
-    'section.layout',
-    false,
-    // Formats depend on what is being made (notes, invitation cards, labels…).
-    ...Object.entries(FORMATS_BY_MODE).map(([mode, formats]) =>
-      showIf(
-        field(
-          'layout.format',
-          segmented(
-            formats.map((f) => ({ value: f, label: t(`layout.format.${f}`) })),
-            () => state.format,
-            (v) => update({ format: v }),
-          ),
-        ),
-        () => formatKind(state) === mode,
-      ),
-    ),
-    fillToggle(),
-    field(
-      'layout.orientation',
-      segmented(
-        [
-          { value: 'portrait', label: t('layout.orientation.portrait') },
-          { value: 'landscape', label: t('layout.orientation.landscape') },
-        ],
-        () => state.orientation,
-        (v) => update({ orientation: v }),
-      ),
-    ),
-    toggle(
-      'layout.autoSize',
-      () => state.autoSize,
-      (v) => update(v ? { autoSize: true } : { autoSize: false, sizePt: clampPt(hooks.currentSizePt() || state.sizePt) }),
-    ),
-    slider({
-      labelKey: 'layout.size',
-      min: SIZE_MIN_PT,
-      max: SIZE_MAX_PT,
-      step: 1,
-      get: () => (state.autoSize ? clampPt(hooks.currentSizePt() || state.sizePt) : state.sizePt),
-      set: (v) => update({ sizePt: v, autoSize: false }),
-      format: (v) => `${v} pt`,
-      disabled: () => state.autoSize,
-    }),
-    slider({
-      labelKey: 'layout.lineHeight',
-      min: 0.9,
-      max: 2,
-      step: 0.05,
-      get: () => state.lineHeight,
-      set: (v) => update({ lineHeight: v }),
-      format: (v) => `${Math.round(v * 100)} %`,
-    }),
-    showIf(
-      field(
-        'layout.align',
-        segmented(
-          [
-            { value: 'center', label: t('layout.align.center') },
-            { value: 'left', label: t('layout.align.left') },
-          ],
-          () => state.align,
-          (v) => update({ align: v }),
-        ),
-      ),
-      () => state.mode !== 'invite',
-    ),
-  );
-}
+// ---------- decor ----------
 
 function setPreview(set) {
   const size = 40;
@@ -534,7 +555,7 @@ function frameColorField() {
   return field('decor.frameColor', row);
 }
 
-function decorSection() {
+function decorPanel() {
   const setGrid = h('div', { class: 'set-grid' });
   const previews = [];
   const buttons = DECOR_SETS.map((set) => {
@@ -554,32 +575,37 @@ function decorSection() {
     }
   });
 
-  return section(
-    'decor',
-    'section.decor',
-    false,
-    toggle('decor.frame', () => state.frame, (v) => update({ frame: v })),
-    showIf(
-      segmented(
-        FRAME_STYLES.map((s) => ({ value: s, label: t(`decor.frame.${s}`) })),
-        () => state.frameStyle,
-        (v) => update({ frameStyle: v }),
-      ),
-      () => state.frame,
-    ),
-    showIf(frameColorField(), () => state.frame),
-    toggle('decor.decor', () => state.decor, (v) => update({ decor: v })),
-    showIf(field('decor.set', setGrid), () => state.decor),
-    showIf(
-      field(
-        'decor.placement',
+  return h(
+    'div',
+    { class: 'box' },
+    block(
+      null,
+      toggle('decor.frame', () => state.frame, (v) => update({ frame: v })),
+      showIf(
         segmented(
-          PLACEMENTS.map((p) => ({ value: p, label: t(`decor.placement.${p}`) })),
-          () => state.decorPlacement,
-          (v) => update({ decorPlacement: v }),
+          FRAME_STYLES.map((s) => ({ value: s, label: t(`decor.frame.${s}`) })),
+          () => state.frameStyle,
+          (v) => update({ frameStyle: v }),
         ),
+        () => state.frame,
       ),
-      () => state.decor && !getDecorSet(state.decorSet).web,
+      showIf(frameColorField(), () => state.frame),
+    ),
+    block(
+      null,
+      toggle('decor.decor', () => state.decor, (v) => update({ decor: v })),
+      showIf(field('decor.set', setGrid), () => state.decor),
+      showIf(
+        field(
+          'decor.placement',
+          segmented(
+            PLACEMENTS.map((p) => ({ value: p, label: t(`decor.placement.${p}`) })),
+            () => state.decorPlacement,
+            (v) => update({ decorPlacement: v }),
+          ),
+        ),
+        () => state.decor && !getDecorSet(state.decorSet).web,
+      ),
     ),
   );
 }
@@ -590,17 +616,25 @@ export function refreshFonts() {
 }
 
 export function initUI(root, hooks) {
-  const isNote = () => state.mode === 'note';
-  // "I make" sits above the preview, at the very top of the page.
-  document.getElementById('mode-bar').replaceChildren(modeBar());
+  initNav();
+  const panelOf = (id) => `panel-${id}`;
+  const panel = (id, content) =>
+    showIf(h('div', { class: 'panel', role: 'tabpanel', id: panelOf(id), 'aria-labelledby': `tab-${id}` }, content), () => state.panel === id);
   root.replaceChildren(
-    universeSection(),
-    showIf(toolboxSection(), () => state.mode === 'tools'),
-    showIf(namesSection(), () => usesElves(state)),
-    showIf(messageSection(), isNote),
-    showIf(inviteSection(), () => state.mode === 'invite'),
-    styleSection(),
-    layoutSection(hooks),
-    decorSection(),
+    h(
+      'div',
+      { class: 'inspector', id: 'inspector' },
+      tabs(
+        PANELS.map((v) => ({ value: v, label: t(`panel.${v}`) })),
+        () => state.panel,
+        (v) => update({ panel: v }),
+        { label: t('panel.label'), idOf: (v) => `tab-${v}`, panelOf },
+      ),
+      panel('content', contentPanel()),
+      panel('theme', themePanel()),
+      panel('style', stylePanel()),
+      panel('decor', decorPanel()),
+      panel('format', formatPanel(hooks)),
+    ),
   );
 }

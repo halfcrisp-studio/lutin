@@ -1,11 +1,14 @@
-// Elf toolbox logic: idea of the night (filters, random pick, done ideas),
-// SOS (zero-prep ideas + excuses), key letters, calendar reminders.
-// The templates with fields ("Modèles" tab) are in forms.js.
+// Logic of the two boxes.
+//  - Idea box: idea of the night (filters, random pick, done ideas) and SOS
+//    (zero-prep ideas + excuses).
+//  - Toolbox: key letters, templates with fields (prescription, labels, card;
+//    see forms.js) and calendar reminders.
 import { EXCUSES, IDEAS, LETTERS, MATERIALS } from './toolbox-fr.js';
 import { renderTemplate } from './templates.js';
 
 export { EXCUSES, IDEAS, LETTERS, MATERIALS };
-export const TOOL_TABS = ['idea', 'sos', 'letters', 'models', 'reminders'];
+export const IDEAS_TABS = ['tonight', 'sos'];
+export const TOOLS_TABS = ['letters', 'models', 'reminders'];
 export const SOS_IDEAS = IDEAS.filter((i) => i.sos);
 
 /** Ideas matching the filters ("up to N minutes", "up to this much mess", material). */
@@ -18,6 +21,12 @@ export function filteredIdeas(state) {
       (f.mat === 'all' || i.mat === f.mat) &&
       (!state.hideDone || !state.doneIdeas.includes(i.id)),
   );
+}
+
+/** How many filters are on (shown on the "Filtrer" button). */
+export function activeFilters(state) {
+  const f = state.ideaFilters;
+  return (f.time !== 'all') + (f.mess !== 'all') + (f.mat !== 'all') + (state.hideDone ? 1 : 0);
 }
 
 export function currentIdea(state) {
@@ -41,17 +50,28 @@ export function letterItem(state) {
   return LETTERS.find((l) => l.id === state.letterId) || LETTERS[0];
 }
 
-/** The item whose note is shown in the preview for the current tab. */
+/** The item whose note is shown in the preview (idea box, or the toolbox letters). */
 export function toolItem(state) {
-  if (state.toolsTab === 'sos') return sosItem(state);
-  if (state.toolsTab === 'letters' || state.toolsTab === 'reminders') return letterItem(state);
-  return currentIdea(state) || letterItem(state);
+  if (state.mode === 'ideas') return state.ideasTab === 'sos' ? sosItem(state) : currentIdea(state) || letterItem(state);
+  // Reminders point to the idea of the night, so that is the note shown with them.
+  if (state.toolsTab === 'reminders') return currentIdea(state) || letterItem(state);
+  return letterItem(state);
 }
 
 /** The note text, with the right forms for the number of elves and children. */
 export function toolMessage(state, item = toolItem(state)) {
   if (!item) return '';
   return renderTemplate(item.msg, { signers: Math.max(1, state.signers.length), recipients: state.recipients });
+}
+
+/**
+ * Where we are in the elf season: from 1 December (the elf arrives) to 24 December
+ * (the elf goes home). Null the rest of the year.
+ */
+export function seasonInfo(now = new Date()) {
+  if (now.getMonth() !== 11 || now.getDate() > 24) return null;
+  const day = now.getDate();
+  return { day, left: 24 - day, phase: day === 1 ? 'arrival' : day === 24 ? 'departure' : 'during' };
 }
 
 // ---- Calendar reminders (.ics, opened by the phone's calendar; nothing is sent) ----

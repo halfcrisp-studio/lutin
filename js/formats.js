@@ -3,19 +3,11 @@ export const DPI = 300;
 export const MM = DPI / 25.4;
 
 const SIZES_MM = { a4: [210, 297], a5: [148, 210], a6: [105, 148], etiquette: [59.4, 105] };
-export const FORMATS = Object.keys(SIZES_MM);
 
-// Formats offered per kind of sheet (A6 = four per A4 sheet). Notes gained A6 on
-// 1 December (player's request); invitations start with the A6 card; labels (a
-// toolbox template) are a tenth of the sheet, or an A6 card for a big tag; the
-// get-well card starts as a half sheet.
-export const FORMATS_BY_MODE = {
-  note: ['a4', 'a5', 'a6'],
-  invite: ['a6', 'a5', 'a4'],
-  tools: ['a4', 'a5', 'a6'],
-  label: ['etiquette', 'a6'],
-  card: ['a5', 'a6', 'a4'],
-};
+// Every kind of document (note, invitation, prescription, label, get-well card…)
+// can use every format: a label can be a big door sign on A4, a note can be a
+// tag of 10 per sheet. Each document starts from its own usual format (looks.js).
+export const FORMATS = Object.keys(SIZES_MM);
 
 // How the A4 print sheet is divided for each format (columns x rows).
 export const SHEET_CELLS = { a4: [1, 1], a5: [1, 2], a6: [2, 2], etiquette: [2, 5] };

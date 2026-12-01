@@ -1,6 +1,7 @@
 // Tiny DOM helpers shared by the control panels. Each control registers a
 // sync callback that re-reads the state after every change.
 import { t } from './i18n.js';
+import { UI_ICONS } from './ui-icons.js';
 
 const syncs = [];
 export function onSync(fn) {
@@ -13,6 +14,9 @@ export function syncAll() {
 
 // ---------- tiny DOM helpers ----------
 
+/** French typography in the interface: "!", "?", ":" and "»" never start a line. */
+const typo = (s) => s.replace(/ ([!?:;»])/g, '\u00a0$1').replace(/« /g, '«\u00a0');
+
 export function h(tag, props, ...children) {
   const el = document.createElement(tag);
   for (const [k, v] of Object.entries(props || {})) {
@@ -24,18 +28,30 @@ export function h(tag, props, ...children) {
   }
   for (const c of children.flat()) {
     if (c === null || c === undefined || c === false) continue;
-    el.append(c instanceof Node ? c : document.createTextNode(String(c)));
+    el.append(c instanceof Node ? c : document.createTextNode(typo(String(c))));
   }
   return el;
 }
 
-export function section(id, titleKey, open, ...content) {
-  return h(
-    'details',
-    { class: 'card', id: `sec-${id}`, open: open || null },
-    h('summary', {}, h('span', { class: 'card-title' }, t(titleKey))),
-    h('div', { class: 'card-body' }, ...content),
-  );
+const SVG_NS = 'http://www.w3.org/2000/svg';
+
+/** A line icon of the interface (Lucide), drawn in the text color. */
+export function icon(name, className = 'ico') {
+  const svg = document.createElementNS(SVG_NS, 'svg');
+  svg.setAttribute('viewBox', '0 0 24 24');
+  svg.setAttribute('class', className);
+  svg.setAttribute('aria-hidden', 'true');
+  for (const d of UI_ICONS[name] || []) {
+    const path = document.createElementNS(SVG_NS, 'path');
+    path.setAttribute('d', d);
+    svg.append(path);
+  }
+  return svg;
+}
+
+/** A titled group inside a panel. */
+export function block(titleKey, ...content) {
+  return h('section', { class: 'block' }, titleKey ? h('h3', { class: 'block-title' }, t(titleKey)) : null, ...content);
 }
 
 export function field(labelKey, ...content) {
@@ -52,6 +68,36 @@ export function segmented(options, get, set) {
   onSync(() => {
     const v = get();
     for (const [val, b] of buttons) b.setAttribute('aria-pressed', String(val === v));
+  });
+  return wrap;
+}
+
+/**
+ * Tab bar (role tablist): one panel per tab, shown by the caller. Arrow keys move
+ * between tabs. `idOf(value)` and `panelOf(value)` name the tab and its panel.
+ */
+export function tabs(options, get, set, { label, idOf, panelOf }) {
+  const wrap = h('div', { class: 'tabs', role: 'tablist', 'aria-label': label });
+  const buttons = options.map((o) => {
+    const b = h('button', { type: 'button', class: 'tab', role: 'tab', id: idOf(o.value), 'aria-controls': panelOf(o.value), onclick: () => set(o.value) }, o.label);
+    wrap.append(b);
+    return [o.value, b];
+  });
+  wrap.addEventListener('keydown', (e) => {
+    const i = buttons.findIndex(([v]) => v === get());
+    const next = { ArrowRight: i + 1, ArrowLeft: i - 1, Home: 0, End: buttons.length - 1 }[e.key];
+    if (next === undefined) return;
+    e.preventDefault();
+    const [value, b] = buttons[(next + buttons.length) % buttons.length];
+    set(value);
+    b.focus();
+  });
+  onSync(() => {
+    const v = get();
+    for (const [val, b] of buttons) {
+      b.setAttribute('aria-selected', String(val === v));
+      b.tabIndex = val === v ? 0 : -1;
+    }
   });
   return wrap;
 }

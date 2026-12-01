@@ -7,16 +7,20 @@ import { renderTemplate } from './templates.js';
 import { keepNumbersTogether } from './invitation.js';
 
 // elves: signed by the elves and speaking to the children (names, signature and
-// "one child / several children" apply). sheet: its own list of formats (labels
-// are small, 10 per A4 sheet). universe or look: style applied when the template
-// is picked. style: size ratio and space before each field (in lines of the base
-// size). centered / right: fields that ignore the chosen alignment.
+// "one child / several children" apply). start: format, orientation and "fill the
+// sheet" the first time the template is opened (every format stays available;
+// a template then keeps its own look, see looks.js). suggest: the universe that
+// suits the template, offered as a one-tap suggestion, never forced (a template
+// without one takes the look in use, so every universe works). style: size ratio
+// and space before each field (in lines of the base size). centered / right:
+// fields that ignore the chosen alignment.
 export const FORMS = {
   ordonnance: {
     fields: ['title', 'office', 'patient', 'diagnosis', 'treatment', 'closing'],
     multiline: ['diagnosis', 'treatment'],
     elves: true,
-    universe: 'medecin',
+    suggest: 'medecin',
+    start: { format: 'a4', orientation: 'portrait', fillSheet: false },
     style: { title: [1.15, 0], office: [0.6, 0.05], patient: [0.75, 0.6], diagnosis: [0.75, 0.45], treatment: [0.75, 0.45], closing: [0.65, 0.45] },
     centered: ['title', 'office'],
   },
@@ -24,7 +28,7 @@ export const FORMS = {
     fields: ['top', 'name', 'bottom'],
     multiline: [],
     elves: false,
-    sheet: 'label',
+    start: { format: 'etiquette', orientation: 'landscape', fillSheet: true },
     style: { top: [0.6, 0], name: [1.5, 0.1], bottom: [0.55, 0.25] },
     centered: ['top', 'name', 'bottom'],
   },
@@ -32,18 +36,8 @@ export const FORMS = {
     fields: ['title', 'to', 'message', 'from'],
     multiline: ['message'],
     elves: false,
-    sheet: 'card',
-    look: {
-      fontId: 'chewy',
-      weight: null,
-      paletteId: 'arc',
-      decor: true,
-      decorSet: 'retablissement',
-      decorPlacement: 'corners',
-      frame: true,
-      frameStyle: 'dots',
-      frameColor: 'auto',
-    },
+    suggest: 'retablissement',
+    start: { format: 'a5', orientation: 'portrait', fillSheet: false },
     style: { title: [1.25, 0], to: [0.8, 0.45], message: [0.8, 0.45], from: [0.7, 0.55] },
     centered: ['title', 'to'],
     right: ['from'],

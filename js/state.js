@@ -3,26 +3,36 @@ import { loadJSON, saveJSON } from './storage.js';
 import { t } from './i18n.js';
 import { PALETTES } from './palettes.js';
 import { DECOR_SETS, FRAME_STYLES, PLACEMENTS } from './decor.js';
-import { FORMATS_BY_MODE } from './formats.js';
+import { FORMATS } from './formats.js';
 import { OCCASIONS, exampleInvitation } from './invitation.js';
-import { UNIVERSES, getUniverse, universePatch } from './universes.js';
+import { UNIVERSES, universePatch } from './universes.js';
 import { FORM_IDS, getForm } from './forms.js';
+import { IDEAS_TABS, TOOLS_TABS } from './toolbox.js';
+import { SLOTS, pickLook, slotOf, splitLook, startLook } from './looks.js';
 
+export { slotOf };
 export const SIZE_MIN_PT = 8;
 export const SIZE_MAX_PT = 300;
 export const MAX_COLLECTION = 40;
 
+export const MODES = ['note', 'invite', 'ideas', 'tools'];
+export const PANELS = ['content', 'theme', 'style', 'decor', 'format'];
+
 export const DEFAULTS = {
-  ...universePatch('lutins'),
-  mode: 'note', // 'note' (message from the elves), 'invite' (party invitation) or 'tools' (elf toolbox)
+  ...startLook('note'), // the look of the document in use (theme, text style, sheet layout)
+  mode: 'note', // 'note' (message from the elves), 'invite' (party invitation), 'ideas' (idea box) or 'tools' (toolbox)
+  panel: 'content', // tab under the preview: content, theme, style, decor or format (not saved)
   occasion: 'anniversaire', // kind of party for invitations
-  // Elf toolbox
-  toolsTab: 'idea',
+  looks: {}, // looks of the other documents (see looks.js): { invite: {...}, etiquette: {...} }
+  // Idea box
+  ideasTab: 'tonight',
   ideaId: null,
   ideaFilters: { time: 'all', mess: 'all', mat: 'all' },
   hideDone: false,
   doneIdeas: [],
   sosId: null,
+  // Toolbox
+  toolsTab: 'letters',
   letterId: 'arrivee',
   formId: 'ordonnance', // template of the "Modèles" tab (its fields are never saved)
   recipients: 2, // 1 child or several (forms of the ready-made messages)
@@ -32,20 +42,6 @@ export const DEFAULTS = {
   signers: ['Lutin Farceur'],
   showSignature: true,
   text: null, // null = example message
-  singleColor: '#C62828',
-  customColors: ['#C62828', '#1B5E20', '#1565C0'],
-  colorMode: 'letter',
-  seed: 7,
-  outline: false,
-  uppercase: false,
-  handmade: true,
-  format: 'a4',
-  orientation: 'portrait',
-  fillSheet: false, // A5 / A6: one copy in every cell of the A4 sheet
-  autoSize: true,
-  sizePt: 48,
-  lineHeight: 1.2,
-  align: 'center',
 };
 
 const oneOf = (v, list, d) => (list.includes(v) ? v : d);
@@ -60,23 +56,66 @@ function migrate(s) {
     s.collection = [...s.names, ...(Array.isArray(favs) ? favs : [])];
     s.signers = s.names;
   }
+  // The idea of the night and SOS moved from the toolbox to the idea box.
+  if (s.toolsTab === 'idea' || s.toolsTab === 'sos') {
+    s.ideasTab = s.toolsTab === 'sos' ? 'sos' : 'tonight';
+    if (s.mode === 'tools') s.mode = 'ideas';
+    s.toolsTab = 'letters';
+  }
   return s;
+}
+
+/** The look settings (theme, text style, sheet layout), each checked. */
+function sanitizeLook(s) {
+  const d = DEFAULTS;
+  return {
+    universe: oneOf(s.universe, UNIVERSES.map((u) => u.id), d.universe),
+    paletteId: oneOf(s.paletteId, PALETTES.map((p) => p.id), d.paletteId),
+    fontId: typeof s.fontId === 'string' ? s.fontId : d.fontId,
+    weight: typeof s.weight === 'number' ? s.weight : null,
+    decor: s.decor !== false,
+    decorSet: oneOf(s.decorSet, DECOR_SETS.map((x) => x.id), d.decorSet),
+    decorPlacement: oneOf(s.decorPlacement, PLACEMENTS, d.decorPlacement),
+    frame: !!s.frame,
+    frameStyle: oneOf(s.frameStyle, FRAME_STYLES, d.frameStyle),
+    frameColor: s.frameColor === 'auto' || isColor(s.frameColor) ? s.frameColor : d.frameColor,
+    singleColor: isColor(s.singleColor) ? s.singleColor : d.singleColor,
+    customColors: Array.isArray(s.customColors) && s.customColors.some(isColor) ? s.customColors.filter(isColor).slice(0, 5) : [...d.customColors],
+    colorMode: oneOf(s.colorMode, ['letter', 'word'], d.colorMode),
+    seed: num(s.seed, 0, 1e9, d.seed),
+    outline: !!s.outline,
+    uppercase: !!s.uppercase,
+    handmade: s.handmade !== false,
+    format: oneOf(s.format, FORMATS, d.format),
+    orientation: oneOf(s.orientation, ['portrait', 'landscape'], d.orientation),
+    fillSheet: typeof s.fillSheet === 'boolean' ? s.fillSheet : s.copies === 2,
+    autoSize: s.autoSize !== false,
+    sizePt: num(s.sizePt, SIZE_MIN_PT, SIZE_MAX_PT, d.sizePt),
+    lineHeight: num(s.lineHeight, 0.9, 2.2, d.lineHeight),
+    align: oneOf(s.align, ['center', 'left'], d.align),
+  };
 }
 
 function sanitize(s) {
   const d = DEFAULTS;
-  const mode = oneOf(s.mode, ['note', 'invite', 'tools'], d.mode);
-  const toolsTab = oneOf(s.toolsTab, ['idea', 'sos', 'letters', 'models', 'reminders'], d.toolsTab);
-  const formId = oneOf(s.formId, FORM_IDS, d.formId);
-  const formats = FORMATS_BY_MODE[formatKind({ mode, toolsTab, formId })];
   const f = s.ideaFilters && typeof s.ideaFilters === 'object' ? s.ideaFilters : {};
   const collection = (names(s.collection) || d.collection).slice(0, MAX_COLLECTION);
   const signers = (names(s.signers) || d.signers).filter((n) => collection.includes(n));
+  const looks = {};
+  if (s.looks && typeof s.looks === 'object') {
+    for (const slot of SLOTS) {
+      if (s.looks[slot] && typeof s.looks[slot] === 'object') looks[slot] = sanitizeLook({ ...startLook(slot, d), ...s.looks[slot] });
+    }
+  }
   return {
-    mode,
+    ...sanitizeLook(s),
+    looks,
+    mode: oneOf(s.mode, MODES, d.mode),
+    panel: oneOf(s.panel, PANELS, d.panel),
     occasion: oneOf(s.occasion, OCCASIONS, d.occasion),
-    toolsTab,
-    formId,
+    ideasTab: oneOf(s.ideasTab, IDEAS_TABS, d.ideasTab),
+    toolsTab: oneOf(s.toolsTab, TOOLS_TABS, d.toolsTab),
+    formId: oneOf(s.formId, FORM_IDS, d.formId),
     ideaId: typeof s.ideaId === 'string' ? s.ideaId : null,
     ideaFilters: {
       time: oneOf(f.time, ['all', '2', '10', '30'], 'all'),
@@ -89,34 +128,10 @@ function sanitize(s) {
     letterId: typeof s.letterId === 'string' ? s.letterId : d.letterId,
     recipients: s.recipients === 1 ? 1 : 2,
     reminderHour: oneOf(s.reminderHour, [20, 21, 22], d.reminderHour),
-    universe: oneOf(s.universe, UNIVERSES.map((u) => u.id), d.universe),
-    paletteId: oneOf(s.paletteId, PALETTES.map((p) => p.id), d.paletteId),
-    fontId: typeof s.fontId === 'string' ? s.fontId : d.fontId,
-    weight: typeof s.weight === 'number' ? s.weight : null,
-    decor: s.decor !== false,
-    decorSet: oneOf(s.decorSet, DECOR_SETS.map((x) => x.id), d.decorSet),
-    decorPlacement: oneOf(s.decorPlacement, PLACEMENTS, d.decorPlacement),
-    frame: !!s.frame,
-    frameStyle: oneOf(s.frameStyle, FRAME_STYLES, d.frameStyle),
-    frameColor: s.frameColor === 'auto' || isColor(s.frameColor) ? s.frameColor : d.frameColor,
     collection,
     signers,
     showSignature: s.showSignature !== false,
     text: typeof s.text === 'string' ? s.text : null,
-    singleColor: isColor(s.singleColor) ? s.singleColor : d.singleColor,
-    customColors: Array.isArray(s.customColors) && s.customColors.some(isColor) ? s.customColors.filter(isColor).slice(0, 5) : d.customColors,
-    colorMode: oneOf(s.colorMode, ['letter', 'word'], d.colorMode),
-    seed: num(s.seed, 0, 1e9, d.seed),
-    outline: !!s.outline,
-    uppercase: !!s.uppercase,
-    handmade: s.handmade !== false,
-    format: oneOf(s.format, formats, formats[0]),
-    orientation: oneOf(s.orientation, ['portrait', 'landscape'], d.orientation),
-    fillSheet: typeof s.fillSheet === 'boolean' ? s.fillSheet : s.copies === 2,
-    autoSize: s.autoSize !== false,
-    sizePt: num(s.sizePt, SIZE_MIN_PT, SIZE_MAX_PT, d.sizePt),
-    lineHeight: num(s.lineHeight, 0.9, 2.2, d.lineHeight),
-    align: oneOf(s.align, ['center', 'left'], d.align),
   };
 }
 
@@ -141,58 +156,58 @@ export function subscribe(fn) {
   return () => listeners.delete(fn);
 }
 
+/**
+ * Apply a patch. When it moves to another kind of document (a note, an invitation,
+ * a template), the look of the one we leave is kept and the look of the new one is
+ * restored, or started the first time. Look settings in the patch apply last, to
+ * the document we end up on.
+ */
 export function update(patch) {
-  const kindBefore = formatKind(state);
-  Object.assign(state, patch);
-  const kind = formatKind(state);
-  if (kind !== kindBefore) {
-    const sheet = sheetDefaults(kindBefore, kind);
-    Object.assign(state, sheet);
-    patch = { ...patch, ...sheet };
+  const before = slotOf(state);
+  const lookBefore = pickLook(state);
+  const [lookPatch, rest] = splitLook(patch);
+  Object.assign(state, rest);
+  const slot = slotOf(state);
+  if (slot !== before) {
+    const looks = { ...state.looks, [before]: lookBefore };
+    const next = looks[slot] || startLook(slot, state);
+    delete looks[slot];
+    state.looks = looks;
+    Object.assign(state, next);
   }
+  Object.assign(state, lookPatch);
   for (const fn of listeners) fn(state, patch);
   clearTimeout(saveTimer);
-  saveTimer = setTimeout(() => saveJSON('state', { ...state, invitation: undefined, forms: undefined }), 300);
-}
-
-/** Which list of formats applies: notes, invitations, toolbox, or labels (a toolbox template). */
-export function formatKind(s = state) {
-  if (s.mode === 'tools' && s.toolsTab === 'models' && getForm(s.formId).sheet) return getForm(s.formId).sheet;
-  return s.mode;
+  saveTimer = setTimeout(() => saveJSON('state', { ...state, invitation: undefined, forms: undefined, panel: undefined }), 300);
 }
 
 /** Does the sheet carry the elves' signature (names section, "one child / several")? */
 export function usesElves(s = state) {
   if (s.mode === 'invite') return false;
-  return !(s.mode === 'tools' && s.toolsTab === 'models' && !getForm(s.formId).elves);
-}
-
-/** Format, orientation and "fill the sheet" when moving to another kind of sheet. */
-function sheetDefaults(from, to) {
-  const out = {};
-  if (to === 'invite') Object.assign(out, { format: 'a6', fillSheet: true });
-  else if (to === 'label') Object.assign(out, { format: 'etiquette', fillSheet: true, orientation: 'landscape' });
-  else if (to === 'card') Object.assign(out, { format: 'a5', fillSheet: false });
-  else {
-    // The invitation's A6 card and the labels do not follow into the notes.
-    const fromCard = from === 'label' || (from === 'invite' && state.format === 'a6');
-    if (fromCard || !FORMATS_BY_MODE[to].includes(state.format)) out.format = 'a4';
-    out.fillSheet = false;
+  if (s.mode === 'tools') {
+    if (s.toolsTab === 'reminders') return false;
+    if (s.toolsTab === 'models') return !!getForm(s.formId).elves;
   }
-  if (from === 'label') out.orientation = 'portrait';
-  return out;
+  return true;
 }
 
-/** Switch between the elves' note, the invitation and the toolbox, with sensible defaults. */
+/** Switch between the elves' note, the invitation and the two boxes. */
 export function setMode(mode) {
-  if (mode === state.mode) return;
-  const patch = { mode };
-  if (mode === 'invite') {
-    if (getUniverse(state.universe).group === 'noel') Object.assign(patch, universePatch(state.occasion));
-  } else if (OCCASIONS.includes(state.universe)) {
-    Object.assign(patch, universePatch('lutins'));
-  }
-  update(patch);
+  if (mode !== state.mode && MODES.includes(mode)) update({ mode });
+}
+
+/** Back to the settings of the universe in use (font, colors, frame, decorations). */
+export function resetTheme() {
+  update(universePatch(state.universe));
+}
+
+/** The universe in use becomes the theme of every kind of document. */
+export function applyThemeEverywhere() {
+  const patch = universePatch(state.universe);
+  const here = slotOf(state);
+  const looks = { ...state.looks };
+  for (const slot of SLOTS) if (slot !== here) looks[slot] = { ...(looks[slot] || startLook(slot, state)), ...patch };
+  update({ looks, ...patch });
 }
 
 /** A field of a toolbox template ("Modèles"); kept in memory only. */

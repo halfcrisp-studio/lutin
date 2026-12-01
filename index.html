@@ -23,10 +23,16 @@
     <header class="app-header">
       <h1 class="app-title" data-i18n="app.title">Lutin</h1>
       <p class="app-tagline" data-i18n="app.tagline">Des petits mots magiques à imprimer</p>
-      <button type="button" class="theme-toggle" id="theme-toggle"></button>
+      <div class="header-actions">
+        <button type="button" class="round-btn" id="map-btn"></button>
+        <button type="button" class="round-btn theme-toggle" id="theme-toggle"></button>
+      </div>
     </header>
 
-    <div class="mode-wrap" id="mode-bar"></div>
+    <!-- What do I make? Always visible: a note, an invitation, the idea box, the toolbox. -->
+    <div class="mode-sticky">
+      <div class="mode-wrap" id="mode-bar"></div>
+    </div>
 
     <main class="layout">
       <section class="preview-col">
@@ -34,6 +40,7 @@
           <canvas id="preview" role="img" aria-label="Aperçu"></canvas>
         </div>
         <p id="overflow" class="warn" hidden></p>
+        <div id="status-bar"></div>
       </section>
       <section class="controls" id="controls" aria-label="Réglages"></section>
     </main>
@@ -49,8 +56,8 @@
   </div>
 
   <div class="action-bar">
-    <button type="button" class="btn-action btn-primary" id="btn-print" data-i18n="action.print">Imprimer</button>
-    <button type="button" class="btn-action btn-secondary" id="btn-image" data-i18n="action.image">Enregistrer l'image</button>
+    <button type="button" class="btn-action btn-primary" id="btn-print">Imprimer</button>
+    <button type="button" class="btn-action btn-secondary" id="btn-image">Enregistrer l'image</button>
   </div>
 
   <dialog id="image-dialog" class="image-dialog">
