@@ -16,6 +16,7 @@ import {
   toolMessage,
 } from './toolbox.js';
 import { download } from './sheet.js';
+import { universePatch } from './universes.js';
 
 const tab = (name) => () => state.toolsTab === name;
 
@@ -169,7 +170,10 @@ function lettersPanel() {
       'div',
       { class: 'tool-panel' },
       h('p', { class: 'hint' }, t('tools.letters.intro')),
-      pickList(() => LETTERS, () => state.letterId, (id) => update({ letterId: id })),
+      pickList(() => LETTERS, () => state.letterId, (id) => {
+        const style = LETTERS.find((l) => l.id === id)?.universe;
+        update({ letterId: id, ...(style ? universePatch(style) : {}) });
+      }),
       h('div', { class: 'row wrap' }, editButton()),
     ),
     tab('letters'),

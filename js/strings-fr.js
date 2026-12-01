@@ -50,7 +50,7 @@ export default {
   'tools.sos.intro': 'Le lutin n’a pas bougé cette nuit ? Une idée en 30 secondes, ou une excuse toute prête.',
   'tools.sos.quick': 'En 30 secondes, sans rien',
   'tools.sos.excuses': 'Les excuses du lutin',
-  'tools.letters.intro': 'Les mots des grands moments du mois.',
+  'tools.letters.intro': 'Les mots des grands moments du mois, et des modèles tout prêts.',
   'tools.reminders.intro': 'Un rappel « Pense au lutin ! » chaque soir jusqu’au 24 décembre, directement dans l’agenda de ton téléphone.',
   'tools.reminders.hour': 'À quelle heure ?',
   'tools.reminders.add': 'Ajouter les rappels à mon agenda',

@@ -5,8 +5,10 @@ import { universePatch } from '../js/universes.js';
 import { loadAllFonts } from '../js/fonts.js';
 import { t } from '../js/i18n.js';
 import { exampleInvitation } from '../js/invitation.js';
+import { LETTERS, toolMessage } from '../js/toolbox.js';
 
 const example = t('message.example');
+const ordonnance = LETTERS.find((l) => l.id === 'ordonnance');
 const base = { ...DEFAULTS, text: example, frame: true, decor: true, signers: ['Lutin Farceur', 'Biscotte'] };
 
 const variants = [
@@ -29,6 +31,8 @@ const variants = [
   ['Princesses et Fées', { ...base, ...universePatch('princesse'), signers: ['Fée Paillette'] }],
   ['Policiers et Voleurs', { ...base, ...universePatch('police'), signers: ['Inspecteur Lutin'] }],
   ['Médecins et Infirmiers', { ...base, ...universePatch('medecin'), signers: ['Docteur Lutin', 'Infirmier Biscotte'] }],
+  ['Ordonnance (boîte à outils), un enfant', { ...base, ...universePatch('medecin'), signers: ['Docteur Lutin'], text: toolMessage({ signers: ['Docteur Lutin'], recipients: 1 }, ordonnance) }],
+  ['Ordonnance A5, plusieurs enfants et lutins', { ...base, ...universePatch('medecin'), format: 'a5', text: toolMessage({ signers: base.signers, recipients: 2 }, ordonnance) }],
   ['Mot A6, Médecins et Infirmiers', { ...base, ...universePatch('medecin'), format: 'a6', signers: ['Docteur Lutin'] }],
   ['Mot A6 paysage, Lutins de Noël', { ...base, ...universePatch('lutins'), format: 'a6', orientation: 'landscape' }],
   ["Contour à colorier, cadre sucre d'orge", { ...base, outline: true, frameStyle: 'candy' }],

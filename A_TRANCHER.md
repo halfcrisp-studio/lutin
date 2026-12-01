@@ -17,6 +17,7 @@
    - plan des 24 soirs avec liste de courses ;
    - accessoires à imprimer.
    Faits le 27/11 : idée du soir, SOS, lettres, rappels. Reste : plan des 24 soirs + liste de courses, accessoires. Textes à relire par le joueur.
+   Ajouté le 01/12 (provisoire) : l'ordonnance du Docteur Lutin dans Lettres, texte à relire ; la choisir met l'univers Médecins et Infirmiers (et le garde si on passe ensuite à une autre lettre).
 
 ## Pistes pour élargir (proposées le 26/11, rien de choisi)
 - Univers toute l'année : Petite Souris, Anniversaire, Lapin de Pâques, Halloween, Saint-Nicolas, Galette des rois, Poisson d'avril ; thèmes d'enfants : Pirates, Dinosaures, Espace, Sirènes, Dragons et chevaliers.

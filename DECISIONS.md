@@ -73,6 +73,7 @@ Questions ouvertes : voir [A_TRANCHER.md](A_TRANCHER.md).
 ## Demandé le 01/12
 - Nouvel univers « Médecins et Infirmiers » (famille Aventures, à côté de Policiers et Voleurs) : police Patrick Hand, palette Hôpital (bleu, turquoise, vert, rose ; pas de rouge, pour ne pas imiter l'emblème de la Croix-Rouge), cadre simple, dessins dans les coins (stéthoscope, coiffe d'infirmière, pansement, thermomètre, cœur, trousse, ambulance, seringue, nounours ; Lucide ISC et IconOven MIT).
 - Format A6 (4 par feuille) pour les mots des lutins et la boîte à outils. En revenant d'une invitation en carte A6, le mot repart en A4.
+- Boîte à outils, onglet Lettres : modèle « L'ordonnance du Docteur Lutin » (diagnostic : l'esprit de Noël, très contagieux ; traitement jusqu'au 24 décembre : câlins, fou rire, chanson, gentillesse ; effet secondaire : des étoiles plein les yeux). Le choisir met l'univers Médecins et Infirmiers.
 
 ## Boîte à outils du lutin (27/11, passe avant la chasse au trésor)
 - 3e choix de « Je crée » : « La boîte à outils du lutin », en quatre onglets. Les textes sont proposés puis relus par le joueur.

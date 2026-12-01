@@ -190,7 +190,8 @@ export const EXCUSES = [
     msg: 'Aujourd’hui, {s:je joue|nous jouons} à la statue. {d:Tu peux|Vous pouvez} jouer avec {s:moi|nous} : on ne bouge plus jusqu’au goûter !' },
 ];
 
-// The big moments of the month.
+// The big moments of the month, then ready-made templates.
+// universe: style applied when the letter is picked (the parent can change it).
 export const LETTERS = [
   { id: 'arrivee', title: 'L’arrivée (1er décembre)',
     msg: '{d:Coucou !|Coucou les enfants !}\nLe Père Noël {s:m’envoie|nous envoie} chez {d:toi|vous} jusqu’à Noël. Chaque nuit, {s:je bouge|nous bougeons} et {s:je fais|nous faisons} des bêtises !\nUne seule règle : ne {s:me|nous} {d:touche|touchez} pas, sinon {s:je perds ma|nous perdons notre} magie.\nChaque soir, {s:je raconte|nous racontons} tout au Père Noël.' },
@@ -200,4 +201,6 @@ export const LETTERS = [
     msg: '{s:Je pars|Nous partons} en mission au Pôle Nord pendant {d:tes|vos} vacances : le Père Noël a besoin de {s:moi|nous} pour emballer les cadeaux !\n{s:Je reviens|Nous revenons} dès que {d:tu rentres|vous rentrez}.' },
   { id: 'depart', title: 'Le départ (24 décembre)',
     msg: 'C’est le grand soir ! {s:Je rentre|Nous rentrons} au Pôle Nord avec le Père Noël.\nMerci pour ce mois magique : {s:je garde|nous gardons} un souvenir merveilleux de {d:toi|vous}.\nÀ l’année prochaine !' },
+  { id: 'ordonnance', title: 'L’ordonnance du Docteur Lutin', universe: 'medecin',
+    msg: 'ORDONNANCE\nCabinet médical du Pôle Nord\n\n{s:J’ai|Nous avons} fait {s:mon|notre} diagnostic cette nuit : {d:tu as|vous avez} attrapé l’esprit de Noël ! C’est très contagieux.\n\nTraitement, jusqu’au 24 décembre :\n3 câlins par jour\n1 fou rire avant chaque repas\n1 chanson de Noël en se brossant les dents\n1 cuillère de gentillesse, matin et soir\n\nEffet secondaire : des étoiles plein les yeux.' },
 ];
