@@ -32,6 +32,7 @@ export const DECOR_SETS = [
   { id: 'licorne', icons: ['rainbow', 'heart', 'sparkles', 'gem', 'cloud'] },
   { id: 'bonbons', icons: ['lollipop', 'candy-cane', 'cookie', 'heart'] },
   { id: 'fleurs', icons: ['flower-2', 'heart', 'sparkles'] },
+  { id: 'retablissement', icons: ['heart', 'flower-2', 'teddy-bear', 'bandage', 'sun', 'rainbow'] },
 ];
 export const FRAME_STYLES = ['candy', 'simple', 'double', 'dots', 'festive'];
 export const PLACEMENTS = ['corners', 'edges', 'scatter'];

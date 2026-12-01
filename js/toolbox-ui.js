@@ -181,7 +181,7 @@ function lettersPanel() {
 }
 
 /** Style of a template, applied when it is picked (the prescription is medical). */
-const formStyle = (id) => (getForm(id).universe ? universePatch(getForm(id).universe) : {});
+const formStyle = (id) => (getForm(id).universe ? universePatch(getForm(id).universe) : { ...getForm(id).look });
 
 function modelsPanel() {
   const inputs = [];

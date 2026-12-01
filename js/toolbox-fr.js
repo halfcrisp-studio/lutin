@@ -217,6 +217,12 @@ export const FORM_EXAMPLES = {
     name: 'Camille',
     bottom: '',
   },
+  retablissement: {
+    title: 'Bon rétablissement !',
+    to: 'Pour toi',
+    message: 'On pense très fort à toi.\nRepose-toi bien, prends soin de toi et guéris vite : on a hâte de te revoir en pleine forme !',
+    from: 'Plein de bisous de toute la famille',
+  },
 };
 
 // Labels: one tap fills the top line.

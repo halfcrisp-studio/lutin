@@ -17,7 +17,7 @@
    - plan des 24 soirs avec liste de courses ;
    - accessoires à imprimer.
    Faits le 27/11 : idée du soir, SOS, lettres, rappels. Reste : plan des 24 soirs + liste de courses, accessoires. Textes à relire par le joueur.
-   Ajouté le 01/12 (provisoire) : onglet « Modèles » avec l'ordonnance du Docteur Lutin (textes d'exemple à relire ; ouvrir l'onglet met l'univers Médecins et Infirmiers, même si on avait choisi un autre style avant) et l'étiquette (10 par feuille ; boutons Sac, Trousse, Cahier, Livre, Boîte à goûter, Cadeau).
+   Ajouté le 01/12 (provisoire) : onglet « Modèles » avec l'ordonnance du Docteur Lutin (textes d'exemple à relire ; ouvrir l'onglet met l'univers Médecins et Infirmiers, même si on avait choisi un autre style avant) et l'étiquette (10 par feuille ; boutons Sac, Trousse, Cahier, Livre, Boîte à goûter, Cadeau) ; carte de rétablissement (style Chewy + arc-en-ciel + décor doux, A5, texte d'exemple à relire).
 
 ## Pistes pour élargir (proposées le 26/11, rien de choisi)
 - Univers toute l'année : Petite Souris, Anniversaire, Lapin de Pâques, Halloween, Saint-Nicolas, Galette des rois, Poisson d'avril ; thèmes d'enfants : Pirates, Dinosaures, Espace, Sirènes, Dragons et chevaliers.

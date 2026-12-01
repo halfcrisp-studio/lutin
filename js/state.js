@@ -172,6 +172,7 @@ function sheetDefaults(from, to) {
   const out = {};
   if (to === 'invite') Object.assign(out, { format: 'a6', fillSheet: true });
   else if (to === 'label') Object.assign(out, { format: 'etiquette', fillSheet: true, orientation: 'landscape' });
+  else if (to === 'card') Object.assign(out, { format: 'a5', fillSheet: false });
   else {
     // The invitation's A6 card and the labels do not follow into the notes.
     const fromCard = from === 'label' || (from === 'invite' && state.format === 'a6');

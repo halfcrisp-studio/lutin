@@ -8,8 +8,9 @@ import { keepNumbersTogether } from './invitation.js';
 
 // elves: signed by the elves and speaking to the children (names, signature and
 // "one child / several children" apply). sheet: its own list of formats (labels
-// are small, 10 per A4 sheet). universe: style applied when the template is picked.
-// style: size ratio and space before each field (in lines of the base size).
+// are small, 10 per A4 sheet). universe or look: style applied when the template
+// is picked. style: size ratio and space before each field (in lines of the base
+// size). centered / right: fields that ignore the chosen alignment.
 export const FORMS = {
   ordonnance: {
     fields: ['title', 'office', 'patient', 'diagnosis', 'treatment', 'closing'],
@@ -26,6 +27,26 @@ export const FORMS = {
     sheet: 'label',
     style: { top: [0.6, 0], name: [1.5, 0.1], bottom: [0.55, 0.25] },
     centered: ['top', 'name', 'bottom'],
+  },
+  retablissement: {
+    fields: ['title', 'to', 'message', 'from'],
+    multiline: ['message'],
+    elves: false,
+    sheet: 'card',
+    look: {
+      fontId: 'chewy',
+      weight: null,
+      paletteId: 'arc',
+      decor: true,
+      decorSet: 'retablissement',
+      decorPlacement: 'corners',
+      frame: true,
+      frameStyle: 'dots',
+      frameColor: 'auto',
+    },
+    style: { title: [1.25, 0], to: [0.8, 0.45], message: [0.8, 0.45], from: [0.7, 0.55] },
+    centered: ['title', 'to'],
+    right: ['from'],
   },
 };
 export const FORM_IDS = Object.keys(FORMS);
@@ -52,7 +73,8 @@ export function formBlocks(state, { prepare = (s) => s, signature = [], align = 
     if (!text) continue;
     const [scale, gapBefore] = form.style[key];
     const paragraphs = prepare(text).split(/\r?\n/).map((p) => glueLastWord(p.trim()));
-    blocks.push({ paragraphs, scale, gapBefore, align: form.centered.includes(key) ? 'center' : align });
+    const fixed = form.centered.includes(key) ? 'center' : (form.right || []).includes(key) ? 'right' : null;
+    blocks.push({ paragraphs, scale, gapBefore, align: fixed || align });
   }
   if (form.elves && signature.length) blocks.push({ units: signature, scale: 0.65, align: 'right', gapBefore: 0.5, signature: true });
   return blocks;

@@ -35,6 +35,8 @@ ICONS = [
     "briefcase-medical", "ambulance",
     # thieves
     "flashlight", "lock-open",
+    # get-well card
+    "sun",
 ]
 # our name -> (Iconify prefix, icon name, indexes of drawn elements to drop)
 ICONIFY = {

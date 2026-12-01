@@ -7,12 +7,14 @@ export const FORMATS = Object.keys(SIZES_MM);
 
 // Formats offered per kind of sheet (A6 = four per A4 sheet). Notes gained A6 on
 // 1 December (player's request); invitations start with the A6 card; labels (a
-// toolbox template) are a tenth of the sheet, or an A6 card for a big tag.
+// toolbox template) are a tenth of the sheet, or an A6 card for a big tag; the
+// get-well card starts as a half sheet.
 export const FORMATS_BY_MODE = {
   note: ['a4', 'a5', 'a6'],
   invite: ['a6', 'a5', 'a4'],
   tools: ['a4', 'a5', 'a6'],
   label: ['etiquette', 'a6'],
+  card: ['a5', 'a6', 'a4'],
 };
 
 // How the A4 print sheet is divided for each format (columns x rows).
