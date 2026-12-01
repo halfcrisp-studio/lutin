@@ -6,6 +6,7 @@ import { DECOR_SETS, FRAME_STYLES, PLACEMENTS } from './decor.js';
 import { FORMATS_BY_MODE } from './formats.js';
 import { OCCASIONS, exampleInvitation } from './invitation.js';
 import { UNIVERSES, getUniverse, universePatch } from './universes.js';
+import { FORM_IDS, getForm } from './forms.js';
 
 export const SIZE_MIN_PT = 8;
 export const SIZE_MAX_PT = 300;
@@ -23,6 +24,7 @@ export const DEFAULTS = {
   doneIdeas: [],
   sosId: null,
   letterId: 'arrivee',
+  formId: 'ordonnance', // template of the "Modèles" tab (its fields are never saved)
   recipients: 2, // 1 child or several (forms of the ready-made messages)
   reminderHour: 21,
   // The family's elves; the ones in `signers` sign today's note, in that order.
@@ -64,13 +66,17 @@ function migrate(s) {
 function sanitize(s) {
   const d = DEFAULTS;
   const mode = oneOf(s.mode, ['note', 'invite', 'tools'], d.mode);
+  const toolsTab = oneOf(s.toolsTab, ['idea', 'sos', 'letters', 'models', 'reminders'], d.toolsTab);
+  const formId = oneOf(s.formId, FORM_IDS, d.formId);
+  const formats = FORMATS_BY_MODE[formatKind({ mode, toolsTab, formId })];
   const f = s.ideaFilters && typeof s.ideaFilters === 'object' ? s.ideaFilters : {};
   const collection = (names(s.collection) || d.collection).slice(0, MAX_COLLECTION);
   const signers = (names(s.signers) || d.signers).filter((n) => collection.includes(n));
   return {
     mode,
     occasion: oneOf(s.occasion, OCCASIONS, d.occasion),
-    toolsTab: oneOf(s.toolsTab, ['idea', 'sos', 'letters', 'reminders'], d.toolsTab),
+    toolsTab,
+    formId,
     ideaId: typeof s.ideaId === 'string' ? s.ideaId : null,
     ideaFilters: {
       time: oneOf(f.time, ['all', '2', '10', '30'], 'all'),
@@ -104,7 +110,7 @@ function sanitize(s) {
     outline: !!s.outline,
     uppercase: !!s.uppercase,
     handmade: s.handmade !== false,
-    format: oneOf(s.format, FORMATS_BY_MODE[mode], FORMATS_BY_MODE[mode][0]),
+    format: oneOf(s.format, formats, formats[0]),
     orientation: oneOf(s.orientation, ['portrait', 'landscape'], d.orientation),
     fillSheet: typeof s.fillSheet === 'boolean' ? s.fillSheet : s.copies === 2,
     autoSize: s.autoSize !== false,
@@ -117,8 +123,10 @@ function sanitize(s) {
 const saved = loadJSON('state', null);
 const usable = saved && typeof saved === 'object' && !Array.isArray(saved);
 export const state = sanitize(usable ? migrate({ ...DEFAULTS, ...saved }) : DEFAULTS);
-// Invitation fields (first name, age, date, address…) are never saved: memory only.
+// Invitation and template fields (first name, age, date, address…) are never
+// saved: memory only.
 state.invitation = exampleInvitation(state.occasion);
+state.forms = {};
 
 /** The message actually shown: the example until the user types their own. */
 export function messageText() {
@@ -134,28 +142,66 @@ export function subscribe(fn) {
 }
 
 export function update(patch) {
+  const kindBefore = formatKind(state);
   Object.assign(state, patch);
+  const kind = formatKind(state);
+  if (kind !== kindBefore) {
+    const sheet = sheetDefaults(kindBefore, kind);
+    Object.assign(state, sheet);
+    patch = { ...patch, ...sheet };
+  }
   for (const fn of listeners) fn(state, patch);
   clearTimeout(saveTimer);
-  saveTimer = setTimeout(() => saveJSON('state', { ...state, invitation: undefined }), 300);
+  saveTimer = setTimeout(() => saveJSON('state', { ...state, invitation: undefined, forms: undefined }), 300);
 }
 
-/** Switch between the elves' note and the birthday invitation, with sensible defaults. */
+/** Which list of formats applies: notes, invitations, toolbox, or labels (a toolbox template). */
+export function formatKind(s = state) {
+  if (s.mode === 'tools' && s.toolsTab === 'models' && getForm(s.formId).sheet) return getForm(s.formId).sheet;
+  return s.mode;
+}
+
+/** Does the sheet carry the elves' signature (names section, "one child / several")? */
+export function usesElves(s = state) {
+  if (s.mode === 'invite') return false;
+  return !(s.mode === 'tools' && s.toolsTab === 'models' && !getForm(s.formId).elves);
+}
+
+/** Format, orientation and "fill the sheet" when moving to another kind of sheet. */
+function sheetDefaults(from, to) {
+  const out = {};
+  if (to === 'invite') Object.assign(out, { format: 'a6', fillSheet: true });
+  else if (to === 'label') Object.assign(out, { format: 'etiquette', fillSheet: true, orientation: 'landscape' });
+  else {
+    // The invitation's A6 card and the labels do not follow into the notes.
+    const fromCard = from === 'label' || (from === 'invite' && state.format === 'a6');
+    if (fromCard || !FORMATS_BY_MODE[to].includes(state.format)) out.format = 'a4';
+    out.fillSheet = false;
+  }
+  if (from === 'label') out.orientation = 'portrait';
+  return out;
+}
+
+/** Switch between the elves' note, the invitation and the toolbox, with sensible defaults. */
 export function setMode(mode) {
   if (mode === state.mode) return;
   const patch = { mode };
   if (mode === 'invite') {
-    patch.format = 'a6';
-    patch.fillSheet = true;
     if (getUniverse(state.universe).group === 'noel') Object.assign(patch, universePatch(state.occasion));
-  } else {
-    // The invitation's A6 card does not follow into the notes.
-    const fromCard = state.mode === 'invite' && state.format === 'a6';
-    if (fromCard || !FORMATS_BY_MODE[mode].includes(state.format)) patch.format = 'a4';
-    patch.fillSheet = false;
-    if (OCCASIONS.includes(state.universe)) Object.assign(patch, universePatch('lutins'));
+  } else if (OCCASIONS.includes(state.universe)) {
+    Object.assign(patch, universePatch('lutins'));
   }
   update(patch);
+}
+
+/** A field of a toolbox template ("Modèles"); kept in memory only. */
+export function setFormField(id, key, value) {
+  update({ forms: { ...state.forms, [id]: { ...(state.forms[id] || {}), [key]: value } } });
+}
+
+/** Back to the examples of a template. */
+export function resetForm(id) {
+  update({ forms: { ...state.forms, [id]: {} } });
 }
 
 /**

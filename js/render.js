@@ -3,6 +3,7 @@
 // so the preview, the print sheet and the PNG are the same picture.
 import { REF_SIZE, layoutText, messageBlocks } from './layout.js';
 import { invitationBlocks } from './invitation.js';
+import { formBlocks } from './forms.js';
 import { effectiveWeight, familyOf, fontString, getFont, isLoaded, supportsOutline } from './fonts.js';
 import { resolveInk } from './palettes.js';
 import { colorSequence, ensureContrast, mulberry32 } from './color.js';
@@ -96,16 +97,17 @@ export function buildScene(state) {
     if (font.replace) for (const [missing, sub] of Object.entries(font.replace)) out = out.split(missing).join(sub);
     return out;
   };
+  const signature = () =>
+    state.showSignature ? signatureUnits(state.signers, t('signature.prefix'), t('signature.and')).map(prepare) : [];
   let blocks;
   if (state.mode === 'invite') {
     blocks = invitationBlocks(state.invitation || {}, (v) => prepare(v.normalize('NFC')), state.occasion);
+  } else if (state.mode === 'form') {
+    blocks = formBlocks(state, { prepare: (v) => prepare(v.normalize('NFC')), signature: signature(), align: state.align });
   } else {
     const text = prepare((state.text || '').normalize('NFC'));
     const paragraphs = trimEmpty(text.replace(/\r\n?/g, '\n').split('\n').map((p) => p.trim()));
-    const signature = state.showSignature
-      ? signatureUnits(state.signers, t('signature.prefix'), t('signature.and')).map(prepare)
-      : [];
-    blocks = messageBlocks({ paragraphs, signature, align: state.align });
+    blocks = messageBlocks({ paragraphs, signature: signature(), align: state.align });
   }
 
   const m = measurerFor(font, weight);

@@ -23,6 +23,7 @@ export const UNIVERSES = [
   u('sirenes', 'aventure', 'sirenes', 'pacifico', 'sirenes', 'corners', true, 'festive'),
   u('chevaliers', 'aventure', 'chevaliers', 'almendra', 'chevaliers', 'corners', true, 'double'),
   u('police', 'aventure', 'police', 'elite', 'police', 'corners', true, 'candy'),
+  u('voleurs', 'aventure', 'voleurs', 'bungee', 'voleurs', 'corners', true, 'candy'),
   u('medecin', 'aventure', 'medecin', 'patrick', 'medecin', 'corners', true, 'simple'),
 
   u('magie', 'heros', 'magie', 'hennypenny', 'magie', 'corners', true, 'double'),

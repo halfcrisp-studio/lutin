@@ -2,7 +2,8 @@ import { INK_BLACK, ensureContrast } from './color.js';
 
 // Every color reaches a contrast of at least 3:1 on white paper, except the
 // pastel sets: their light fill is drawn with a thin border in a darker shade
-// of the same hue (that border reaches the contrast instead).
+// of the same hue (that border reaches the contrast instead). A set may give its
+// own border colors (`lines`): the thieves' yellow is bordered in black.
 export const PALETTE_GROUPS = ['simple', 'festive', 'pastel', 'vivid', 'universe'];
 export const PASTEL_LINE_CONTRAST = 3.2;
 
@@ -37,6 +38,7 @@ export const PALETTES = [
   { id: 'chiots', group: 'universe', colors: ['#1E40AF', '#D32F2F', '#E65100', '#B45309'] },
   { id: 'princesse', group: 'universe', pastel: true, colors: ['#F48FB1', '#CE93D8', '#FFD54F', '#90CAF9'] },
   { id: 'police', group: 'universe', colors: ['#0D47A1', '#C62828', '#1565C0', INK_BLACK] },
+  { id: 'voleurs', group: 'universe', pastel: true, colors: ['#FFD600', INK_BLACK, '#FFC400'], lines: [INK_BLACK] },
   { id: 'pyjama', group: 'universe', pastel: true, colors: ['#B39DDB', '#90CAF9', '#F8BBD0', '#FFE082'] },
   { id: 'fete', group: 'universe', colors: ['#D81B60', '#7B1FA2', '#0277BD', '#E65100', '#2E7D32'] },
   { id: 'boum', group: 'universe', colors: ['#AA00FF', '#C51162', '#00838F', '#6200EA', INK_BLACK] },
@@ -67,12 +69,18 @@ export function pastelLine(color) {
   return ensureContrast(color, PASTEL_LINE_CONTRAST);
 }
 
+/** Line colors (borders, decor, frame) matching `fills`: the set's own, pastel shades or the fills. */
+export function linesOf(palette, fills = palette.colors) {
+  if (palette.lines) return fills.map((_, i) => palette.lines[i % palette.lines.length]);
+  return palette.pastel ? fills.map(pastelLine) : fills;
+}
+
 /**
  * Everything the renderer needs: `fills` for the letters, `lines` for strokes
  * (decorations, frame, pastel borders) and whether the set is pastel.
  */
 export function resolveInk(state) {
   const fills = resolveColors(state);
-  const pastel = !!(PALETTES.find((p) => p.id === state.paletteId) || {}).pastel;
-  return { fills, lines: pastel ? fills.map(pastelLine) : fills, pastel };
+  const palette = PALETTES.find((p) => p.id === state.paletteId) || {};
+  return { fills, lines: linesOf(palette, fills), pastel: !!palette.pastel };
 }

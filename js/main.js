@@ -21,7 +21,8 @@ let frameId = 0;
 let timerId = 0;
 
 function sceneState() {
-  // The toolbox shows its ready-made message as a note.
+  // The toolbox shows its ready-made message as a note, or its template with fields.
+  if (state.mode === 'tools' && state.toolsTab === 'models') return { ...state, mode: 'form' };
   if (state.mode === 'tools') return { ...state, mode: 'note', text: toolMessage(state) };
   return { ...state, text: messageText() };
 }
@@ -120,7 +121,8 @@ async function onImage() {
     const note = exportNote();
     const blob = await notePngBlob(note);
     note.width = 1;
-    const name = `${state.mode === 'invite' ? 'invitation' : 'lutin'}-${new Date().toISOString().slice(0, 10)}.png`;
+    const kind = state.mode === 'invite' ? 'invitation' : state.mode === 'tools' && state.toolsTab === 'models' ? state.formId : 'lutin';
+    const name = `${kind}-${new Date().toISOString().slice(0, 10)}.png`;
     if (!prefersShare()) download(blob, name);
     else if ((await shareFile(blob, name)) === 'blocked') showImageDialog(blob, name);
   } finally {

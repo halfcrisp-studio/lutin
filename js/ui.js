@@ -1,11 +1,11 @@
 // Controls panel. Built once; each control re-syncs from the state on change.
 import { t } from './i18n.js';
-import { SIZE_MAX_PT, SIZE_MIN_PT, addElf, messageText, removeElf, setInvitationField, setMode, setOccasion, state, toggleSigner, update } from './state.js';
+import { SIZE_MAX_PT, SIZE_MIN_PT, addElf, formatKind, messageText, removeElf, setInvitationField, setMode, setOccasion, state, toggleSigner, update, usesElves } from './state.js';
 import { OCCASIONS } from './invitation.js';
 import { FORMATS_BY_MODE, SHEET_CELLS } from './formats.js';
 import { formatNames } from './signature.js';
 import { UNIVERSES, UNIVERSE_GROUPS, universePatch } from './universes.js';
-import { PALETTES, PALETTE_GROUPS, pastelLine, resolveColors, resolveInk } from './palettes.js';
+import { PALETTES, PALETTE_GROUPS, linesOf, resolveColors, resolveInk } from './palettes.js';
 import {
   DEFAULT_FONT_ID,
   FONT_GROUPS,
@@ -180,7 +180,7 @@ function paletteSwatches(p) {
   return h(
     'span',
     { class: 'swatches' },
-    ...colors.slice(0, 6).map((c) => h('span', { class: 'swatch', style: { background: c, boxShadow: p.pastel ? `inset 0 0 0 2px ${pastelLine(c)}` : '' } })),
+    ...colors.slice(0, 6).map((c, i) => h('span', { class: 'swatch', style: { background: c, boxShadow: p.pastel ? `inset 0 0 0 2px ${linesOf(p, colors)[i]}` : '' } })),
   );
 }
 
@@ -427,7 +427,7 @@ function layoutSection(hooks) {
     'layout',
     'section.layout',
     false,
-    // Formats depend on what is being made (notes: A5 or larger; invitations: cards).
+    // Formats depend on what is being made (notes, invitation cards, labels…).
     ...Object.entries(FORMATS_BY_MODE).map(([mode, formats]) =>
       showIf(
         field(
@@ -438,7 +438,7 @@ function layoutSection(hooks) {
             (v) => update({ format: v }),
           ),
         ),
-        () => state.mode === mode,
+        () => formatKind(state) === mode,
       ),
     ),
     fillToggle(),
@@ -596,7 +596,7 @@ export function initUI(root, hooks) {
   root.replaceChildren(
     universeSection(),
     showIf(toolboxSection(), () => state.mode === 'tools'),
-    showIf(namesSection(), () => state.mode !== 'invite'),
+    showIf(namesSection(), () => usesElves(state)),
     showIf(messageSection(), isNote),
     showIf(inviteSection(), () => state.mode === 'invite'),
     styleSection(),

@@ -1,10 +1,10 @@
 // Key logic checks, run in a browser: open dev/tests.html (the page prints ALL OK or the failures).
 import { layoutText, tokenize } from '../js/layout.js';
 import { formatNames, signatureUnits } from '../js/signature.js';
-import { PALETTES, pastelLine } from '../js/palettes.js';
+import { PALETTES, linesOf } from '../js/palettes.js';
 import { colorSequence, contrastWithWhite, ensureContrast } from '../js/color.js';
 import { renderTemplate } from '../js/templates.js';
-import { EXCUSES, IDEAS, LETTERS } from '../js/toolbox-fr.js';
+import { EXCUSES, FORM_EXAMPLES, IDEAS, LETTERS } from '../js/toolbox-fr.js';
 import { remindersIcs } from '../js/toolbox.js';
 
 const failures = [];
@@ -41,7 +41,7 @@ check('signature units', signatureUnits(['Lutin Farceur', 'Biscotte']).join('|')
 
 // Colors.
 // Pastel fills are light on purpose: their border (pastelLine) must reach the contrast.
-for (const p of PALETTES) for (const c of p.colors || []) check(`contrast ${p.id} ${c}`, contrastWithWhite(p.pastel ? pastelLine(c) : c) >= 3);
+for (const p of PALETTES) if (p.colors) (p.pastel ? linesOf(p) : p.colors).forEach((c, i) => check(`contrast ${p.id} ${p.colors[i]}`, contrastWithWhite(c) >= 3));
 check('light color darkened', contrastWithWhite(ensureContrast('#ffee58')) >= 3);
 const next = colorSequence(['#a00000', '#00a000', '#0000a0'], 42);
 let prev = '';
@@ -57,7 +57,8 @@ check('no color twice in a row', !repeat);
 check('template plural', renderTemplate("{s:j'ai|nous avons} un cadeau pour {d:toi|vous}", { signers: 2, recipients: 1 }) === 'nous avons un cadeau pour toi');
 
 // Toolbox texts: every form (1 or several elves x 1 or several children) renders cleanly.
-for (const item of [...IDEAS, ...EXCUSES, ...LETTERS]) {
+const formItems = Object.entries(FORM_EXAMPLES).flatMap(([id, f]) => Object.entries(f).map(([k, msg]) => ({ id: `${id}.${k}`, msg })));
+for (const item of [...IDEAS, ...EXCUSES, ...LETTERS, ...formItems]) {
   for (const signers of [1, 2]) for (const recipients of [1, 2]) {
     const text = renderTemplate(item.msg, { signers, recipients });
     if (/[{}|]/.test(text)) failures.push(`template ${item.id} s${signers} d${recipients}: ${text}`);

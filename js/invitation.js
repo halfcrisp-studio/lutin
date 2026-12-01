@@ -33,7 +33,7 @@ export function ageLine(name, age, occasion = 'anniversaire') {
 // French typography: a number stays with the word after it ("7 ans", "12 décembre",
 // "14 h") and phone number groups stay together ("06 00 00 00 00").
 const NBSP = ' ';
-const keepNumbersTogether = (s) => s.replace(/(\d)[ \t]+(?=[\p{L}\d])/gu, `$1${NBSP}`);
+export const keepNumbersTogether = (s) => s.replace(/(\d)[ \t]+(?=[\p{L}\d])/gu, `$1${NBSP}`);
 const clean = (v) => keepNumbersTogether(String(v || '').trim());
 
 /** Text blocks of the card: title, who and how old, message, details with icons, reply. */

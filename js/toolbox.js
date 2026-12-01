@@ -1,10 +1,11 @@
 // Elf toolbox logic: idea of the night (filters, random pick, done ideas),
 // SOS (zero-prep ideas + excuses), key letters, calendar reminders.
+// The templates with fields ("Modèles" tab) are in forms.js.
 import { EXCUSES, IDEAS, LETTERS, MATERIALS } from './toolbox-fr.js';
 import { renderTemplate } from './templates.js';
 
 export { EXCUSES, IDEAS, LETTERS, MATERIALS };
-export const TOOL_TABS = ['idea', 'sos', 'letters', 'reminders'];
+export const TOOL_TABS = ['idea', 'sos', 'letters', 'models', 'reminders'];
 export const SOS_IDEAS = IDEAS.filter((i) => i.sos);
 
 /** Ideas matching the filters ("up to N minutes", "up to this much mess", material). */

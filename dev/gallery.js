@@ -5,10 +5,8 @@ import { universePatch } from '../js/universes.js';
 import { loadAllFonts } from '../js/fonts.js';
 import { t } from '../js/i18n.js';
 import { exampleInvitation } from '../js/invitation.js';
-import { LETTERS, toolMessage } from '../js/toolbox.js';
 
 const example = t('message.example');
-const ordonnance = LETTERS.find((l) => l.id === 'ordonnance');
 const base = { ...DEFAULTS, text: example, frame: true, decor: true, signers: ['Lutin Farceur', 'Biscotte'] };
 
 const variants = [
@@ -29,10 +27,15 @@ const variants = [
   ['Invitation A6, Anniversaire', { ...base, ...universePatch('anniversaire'), mode: 'invite', invitation: exampleInvitation(), format: 'a6' }],
   ['Invitation A5 paysage, Princesses', { ...base, ...universePatch('princesse'), mode: 'invite', invitation: { ...exampleInvitation(), name: 'Léonie', age: '5' }, format: 'a5', orientation: 'landscape' }],
   ['Princesses et Fées', { ...base, ...universePatch('princesse'), signers: ['Fée Paillette'] }],
-  ['Policiers et Voleurs', { ...base, ...universePatch('police'), signers: ['Inspecteur Lutin'] }],
+  ['Police', { ...base, ...universePatch('police'), signers: ['Inspecteur Lutin'] }],
+  ['Voleurs', { ...base, ...universePatch('voleurs'), signers: ['Lutin Masqué'] }],
   ['Médecins et Infirmiers', { ...base, ...universePatch('medecin'), signers: ['Docteur Lutin', 'Infirmier Biscotte'] }],
-  ['Ordonnance (boîte à outils), un enfant', { ...base, ...universePatch('medecin'), signers: ['Docteur Lutin'], text: toolMessage({ signers: ['Docteur Lutin'], recipients: 1 }, ordonnance) }],
-  ['Ordonnance A5, plusieurs enfants et lutins', { ...base, ...universePatch('medecin'), format: 'a5', text: toolMessage({ signers: base.signers, recipients: 2 }, ordonnance) }],
+  ['Ordonnance, un enfant', { ...base, ...universePatch('medecin'), mode: 'form', formId: 'ordonnance', forms: {}, recipients: 1, signers: ['Docteur Lutin'] }],
+  ['Ordonnance A5, champs changés', { ...base, ...universePatch('medecin'), mode: 'form', formId: 'ordonnance', forms: { ordonnance: { patient: 'Pour : Léo', diagnosis: 'Diagnostic : un gros rhume de lutin.', treatment: 'Traitement :\n2 bisous magiques\n1 histoire avant de dormir\n1 chocolat chaud' } }, format: 'a5' }],
+  ['Étiquette sac, Dinosaures', { ...base, ...universePatch('dino'), mode: 'form', formId: 'etiquette', forms: {}, format: 'etiquette', orientation: 'landscape' }],
+  ['Étiquette cadeau, Lutins de Noël', { ...base, ...universePatch('lutins'), frame: true, mode: 'form', formId: 'etiquette', forms: { etiquette: { top: 'Pour', name: 'Mamie', bottom: 'De la part des lutins' } }, format: 'etiquette', orientation: 'landscape' }],
+  ['Étiquette école, Princesses, ligne du bas', { ...base, ...universePatch('princesse'), mode: 'form', formId: 'etiquette', forms: { etiquette: { top: 'Cette trousse appartient à', name: 'Léonie', bottom: 'Classe de CP' } }, format: 'etiquette', orientation: 'landscape' }],
+  ['Étiquette A6, Voleurs', { ...base, ...universePatch('voleurs'), mode: 'form', formId: 'etiquette', forms: { etiquette: { top: 'Ce coffre appartient à', name: 'Arthur' } }, format: 'a6', orientation: 'landscape' }],
   ['Mot A6, Médecins et Infirmiers', { ...base, ...universePatch('medecin'), format: 'a6', signers: ['Docteur Lutin'] }],
   ['Mot A6 paysage, Lutins de Noël', { ...base, ...universePatch('lutins'), format: 'a6', orientation: 'landscape' }],
   ["Contour à colorier, cadre sucre d'orge", { ...base, outline: true, frameStyle: 'candy' }],

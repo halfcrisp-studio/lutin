@@ -1,7 +1,10 @@
-// "Elf toolbox" panel: idea of the night, SOS, key letters, calendar reminders.
+// "Elf toolbox" panel: idea of the night, SOS, key letters, templates with fields
+// (prescription, labels), calendar reminders.
 import { t } from './i18n.js';
 import { field, h, onSync, section, segmented, showIf, toggle } from './dom.js';
-import { state, update } from './state.js';
+import { resetForm, setFormField, state, update, usesElves } from './state.js';
+import { FORM_IDS, formValue, getForm } from './forms.js';
+import { LABEL_PRESETS } from './toolbox-fr.js';
 import {
   EXCUSES,
   LETTERS,
@@ -170,13 +173,64 @@ function lettersPanel() {
       'div',
       { class: 'tool-panel' },
       h('p', { class: 'hint' }, t('tools.letters.intro')),
-      pickList(() => LETTERS, () => state.letterId, (id) => {
-        const style = LETTERS.find((l) => l.id === id)?.universe;
-        update({ letterId: id, ...(style ? universePatch(style) : {}) });
-      }),
+      pickList(() => LETTERS, () => state.letterId, (id) => update({ letterId: id })),
       h('div', { class: 'row wrap' }, editButton()),
     ),
     tab('letters'),
+  );
+}
+
+/** Style of a template, applied when it is picked (the prescription is medical). */
+const formStyle = (id) => (getForm(id).universe ? universePatch(getForm(id).universe) : {});
+
+function modelsPanel() {
+  const inputs = [];
+  const fieldInput = (id, key) => {
+    const inputId = `form-${id}-${key}`;
+    const input = getForm(id).multiline.includes(key)
+      ? h('textarea', { id: inputId, class: 'textarea textarea-small', rows: key === 'treatment' ? 5 : 3 })
+      : h('input', { id: inputId, type: 'text', class: 'text-input', autocomplete: 'off', maxlength: 120 });
+    input.addEventListener('input', () => setFormField(id, key, input.value));
+    inputs.push([id, key, input]);
+    return h('label', { class: 'field', for: inputId }, h('span', { class: 'field-label' }, t(`tools.form.${id}.${key}`)), input);
+  };
+  const presetButtons = LABEL_PRESETS.map((p) => [
+    p,
+    h('button', { type: 'button', class: 'chip', onclick: () => setFormField('etiquette', 'top', p.top) }, t(`tools.label.${p.id}`)),
+  ]);
+  onSync(() => {
+    for (const [id, key, input] of inputs) if (document.activeElement !== input) input.value = formValue(state, id, key);
+    const top = formValue(state, 'etiquette', 'top');
+    for (const [p, b] of presetButtons) b.setAttribute('aria-pressed', String(p.top === top));
+  });
+  const fieldsOf = (id) =>
+    showIf(
+      h(
+        'div',
+        { class: 'tool-panel' },
+        ...(id === 'etiquette' ? [field('tools.label.for', h('div', { class: 'chips' }, ...presetButtons.map(([, b]) => b)))] : []),
+        ...getForm(id).fields.map((key) => fieldInput(id, key)),
+      ),
+      () => state.formId === id,
+    );
+  return showIf(
+    h(
+      'div',
+      { class: 'tool-panel' },
+      h('p', { class: 'hint' }, t('tools.models.intro')),
+      field(
+        'tools.models.pick',
+        segmented(
+          FORM_IDS.map((id) => ({ value: id, label: t(`tools.form.${id}`) })),
+          () => state.formId,
+          (v) => update({ formId: v, ...formStyle(v) }),
+        ),
+      ),
+      ...FORM_IDS.map(fieldsOf),
+      h('div', { class: 'row wrap' }, h('button', { type: 'button', class: 'btn btn-quiet', onclick: () => resetForm(state.formId) }, t('tools.models.reset'))),
+      h('p', { class: 'hint' }, t('invite.privacy')),
+    ),
+    tab('models'),
   );
 }
 
@@ -217,7 +271,7 @@ export function toolboxSection() {
     segmented(
       TOOL_TABS.map((v) => ({ value: v, label: t(`tools.tab.${v}`) })),
       () => state.toolsTab,
-      (v) => update({ toolsTab: v }),
+      (v) => update({ toolsTab: v, ...(v === 'models' && v !== state.toolsTab ? formStyle(state.formId) : {}) }),
     ),
     showIf(
       field(
@@ -231,11 +285,12 @@ export function toolboxSection() {
           (v) => update({ recipients: v }),
         ),
       ),
-      () => state.toolsTab !== 'reminders',
+      () => state.toolsTab !== 'reminders' && usesElves(state),
     ),
     ideaPanel(),
     sosPanel(),
     lettersPanel(),
+    modelsPanel(),
     remindersPanel(),
   );
 }

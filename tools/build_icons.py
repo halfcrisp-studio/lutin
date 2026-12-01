@@ -33,6 +33,8 @@ ICONS = [
     # doctors and nurses
     "stethoscope", "syringe", "bandage", "thermometer", "heart-pulse",
     "briefcase-medical", "ambulance",
+    # thieves
+    "flashlight", "lock-open",
 ]
 # our name -> (Iconify prefix, icon name, indexes of drawn elements to drop)
 ICONIFY = {
