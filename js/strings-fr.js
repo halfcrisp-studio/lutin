@@ -2,6 +2,7 @@
 export default {
   'app.title': 'Lutin',
   'app.tagline': 'Des petits mots magiques à imprimer',
+  'app.documentTitle': 'Lutin · petits mots magiques à imprimer',
 
   // Main navigation: what do I make? (short names on phones)
   'nav.label': 'Que veux-tu faire ?',
@@ -323,13 +324,12 @@ export default {
   'tools.form.etiquette.top': 'Ligne du haut',
   'tools.form.etiquette.name': 'Prénom ou nom (en grand)',
   'tools.form.etiquette.bottom': 'Ligne du bas (classe, téléphone…), facultative',
-    'tools.preset.etiquette.sac': 'Un sac',
+  'tools.preset.etiquette.sac': 'Un sac',
   'tools.preset.etiquette.trousse': 'Une trousse',
   'tools.preset.etiquette.cahier': 'Un cahier',
   'tools.preset.etiquette.livre': 'Un livre',
   'tools.preset.etiquette.gouter': 'La boîte à goûter',
   'tools.preset.etiquette.cadeau': 'Un cadeau',
-  'tools.tab.reminders': 'Rappels',
   'who.recipients': 'Le mot s’adresse à',
   'who.recipients.one': 'un enfant',
   'who.recipients.many': 'plusieurs enfants',
@@ -374,6 +374,7 @@ export default {
   'tools.reminders.done': 'Fichier prêt : {count} rappels. Ouvre-le pour les ajouter à ton agenda.',
   'tools.reminders.hint': 'Le fichier s’ouvre avec l’agenda du téléphone (Calendrier, Google Agenda…). Rien n’est envoyé.',
   'tools.reminders.title': 'Pense au lutin !',
+  'tools.reminders.file': 'rappels-lutin.ics',
   'tools.reminders.description': 'Une idée du soir et le mot qui va avec :',
   'section.names': 'Les lutins',
   'section.message': 'Le message',
@@ -523,10 +524,18 @@ export default {
   'layout.format.a5': 'A5 (demi-feuille)',
   'layout.format.a6': 'Carte A6 (quart de feuille)',
   'layout.format.etiquette': 'Étiquette (10 par feuille)',
+  'layout.format.letter': 'Letter (feuille américaine)',
+  'layout.format.half': 'Demi-Letter (demi-feuille)',
+  'layout.format.quarter': 'Carte quart de Letter (quart de feuille)',
+  'layout.format.label': 'Étiquette américaine (10 par feuille)',
   'layout.format.short.a4': 'A4',
   'layout.format.short.a5': 'A5',
   'layout.format.short.a6': 'A6',
   'layout.format.short.etiquette': 'Étiquette',
+  'layout.format.short.letter': 'Letter',
+  'layout.format.short.half': 'Demi-Letter',
+  'layout.format.short.quarter': 'Quart de Letter',
+  'layout.format.short.label': 'Étiquette US',
   'layout.orientation': 'Sens',
   'layout.orientation.portrait': 'Portrait',
   'layout.orientation.landscape': 'Paysage',
@@ -645,10 +654,16 @@ export default {
   'theme.toDark': 'Passer en mode nuit',
   'theme.toLight': 'Passer en mode jour',
 
+  'language.code': 'EN',
+  'language.label': 'Passer en anglais',
+
   'footer.privacy': 'Confidentialité',
   'footer.legal': 'Mentions légales',
   'footer.credits': 'Crédits',
   'footer.note': 'Rien n’est envoyé : tout se passe dans ton navigateur.',
 
-  'preview.label': 'Aperçu de la feuille',
+  'controls.label': 'Réglages',
+  'default.elf1': 'Lutin Farceur', // the two elves a new visitor starts with
+  'default.elf2': 'Biscotte',
+  'app.description': 'Crée en quelques secondes un message de lutin à imprimer : police ballon, lettres colorées, décor de Noël. Gratuit, sans compte, rien n’est envoyé.',
 };

@@ -1,4 +1,6 @@
 /* Simple text pages (privacy, legal notice, credits): same day / night looks as the app. */
+/* Pages with both languages: js/page-lang.js says which one is shown, the other is hidden. */
+html[data-page-lang='fr'] :lang(en), html[data-page-lang='en'] :lang(fr) { display: none; }
 :root { --bg: #faf6f0; --ink: #2a2522; --muted: #6d645c; --accent: #c62828; --line: #e7ddd1; }
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme='light']) { --bg: #13213f; --ink: #e9edf7; --muted: #c3cbe2; --accent: #f2c14e; --line: #2b3d66; }

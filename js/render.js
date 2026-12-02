@@ -10,7 +10,7 @@ import { colorSequence, ensureContrast, mulberry32 } from './color.js';
 import { signatureUnits } from './signature.js';
 import { buildDecor, buildFrame, drawDecorItem, drawFrame, getDecorSet } from './decor.js';
 import { noteSizePx, ptToPx } from './formats.js';
-import { t } from './i18n.js';
+import { locale, t } from './i18n.js';
 import { getPhoto } from './photos.js';
 
 // ---------- Measuring ----------
@@ -43,7 +43,7 @@ export function measurerFor(font, weight) {
   return m;
 }
 
-const segmenter = typeof Intl !== 'undefined' && Intl.Segmenter ? new Intl.Segmenter('fr', { granularity: 'grapheme' }) : null;
+const segmenter = typeof Intl !== 'undefined' && Intl.Segmenter ? new Intl.Segmenter(locale, { granularity: 'grapheme' }) : null;
 export function graphemes(s) {
   return segmenter ? Array.from(segmenter.segment(s), (x) => x.segment) : Array.from(s);
 }
@@ -96,7 +96,7 @@ export function buildScene(state) {
 
   // Text as drawn: uppercase option, and substitutes for characters the font lacks.
   const prepare = (s) => {
-    let out = state.uppercase ? s.toLocaleUpperCase('fr-FR') : s;
+    let out = state.uppercase ? s.toLocaleUpperCase(locale) : s;
     if (font.replace) for (const [missing, sub] of Object.entries(font.replace)) out = out.split(missing).join(sub);
     return out;
   };

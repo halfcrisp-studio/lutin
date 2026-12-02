@@ -1,4 +1,4 @@
-// Full-resolution outputs: the note as PNG, and the A4 sheet sent to the printer.
+// Full-resolution outputs: the note as PNG, and the sheet (A4 or US Letter) sent to the printer.
 // Everything here is synchronous on purpose: phones only allow printing and
 // sharing straight from the tap, without waiting in between.
 import { drawScene } from './render.js';
@@ -66,12 +66,12 @@ function composePage(items, cols, rows, scale) {
 export const pageScaleFor = (pages) => (pages <= 2 ? 1 : pages <= 4 ? 0.75 : pages <= 8 ? 0.55 : 0.45);
 
 /**
- * The printed pages are A4 portrait sheets divided into cells: one for A4, two halves
- * for A5, four quarters for A6, ten labels. One note with `fill` is copied into every
+ * The printed pages are portrait sheets (A4, or US Letter in English) divided into cells:
+ * one for a whole sheet, two halves, four quarters, ten labels. One note with `fill` is copied into every
  * cell; several notes (a set, a batch) go one per cell, as many pages as needed.
  */
 export function composePrintSheets(notes, format, fill, scale) {
-  const [cols, rows] = SHEET_CELLS[format] || SHEET_CELLS.a4;
+  const [cols, rows] = SHEET_CELLS[format] || SHEET_CELLS[SHEET_FORMAT];
   const cells = cols * rows;
   const items = notes.length === 1 && fill ? Array.from({ length: cells }, () => notes[0]) : notes;
   const count = Math.max(1, Math.ceil(items.length / cells));

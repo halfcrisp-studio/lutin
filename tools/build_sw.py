@@ -8,7 +8,7 @@ import pathlib
 import re
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
-PATTERNS = ["*.html", "icon.svg", "manifest.webmanifest", "css/*.css", "js/*.js", "fonts/*.woff2", "icons/*.png"]
+PATTERNS = ["*.html", "icon.svg", "*.webmanifest", "css/*.css", "js/*.js", "fonts/*.woff2", "icons/*.png"]
 
 
 def main() -> None:

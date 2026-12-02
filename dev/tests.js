@@ -4,25 +4,32 @@ import { formatNames, signatureUnits } from '../js/signature.js';
 import { PALETTES, linesOf } from '../js/palettes.js';
 import { colorSequence, contrastWithWhite, ensureContrast } from '../js/color.js';
 import { renderTemplate } from '../js/templates.js';
-import { EXCUSES, FORM_EXAMPLES, IDEAS, LETTERS } from '../js/toolbox-fr.js';
+import { EXCUSES, FORM_EXAMPLES, IDEAS, LETTERS } from '../js/content.js';
+import * as TOOLBOX_FR from '../js/toolbox-fr.js';
+import * as TOOLBOX_EN from '../js/toolbox-en.js';
 import { IDEAS_TABS, MATERIALS, TOOLS_TABS, filteredIdeas, fold, remindersIcs, searchIdeas, seasonInfo } from '../js/toolbox.js';
 import { NIGHTS, fillPlan, nightDate, otherIdeaFor, planText, seasonYear, shoppingList, shoppingText } from '../js/plan.js';
 import { LOOK_KEYS, SLOTS, pickLook, slotOf, splitLook, startLook } from '../js/looks.js';
 import { UNIVERSES, UNIVERSE_GROUPS, universePatch } from '../js/universes.js';
-import { FORMATS, SHEET_CELLS } from '../js/formats.js';
+import { ALL_FORMATS, FORMATS, SHEET_CELLS, SHEET_FORMAT, SHEET_MM, localFormat, noteSizePx } from '../js/formats.js';
 import { DECOR_SETS } from '../js/decor.js';
 import { FONTS, loadAllFonts } from '../js/fonts.js';
 import { FORMS, FORM_IDS, editableFields, formBlocks, formCount, formValue, isSet } from '../js/forms.js';
 import { OCCASIONS } from '../js/invitation.js';
-import { MODES, PANELS } from '../js/state.js';
+import { DEFAULTS, MODES, PANELS, sanitizeLook } from '../js/state.js';
 import { buildScene } from '../js/render.js';
 import fr from '../js/strings-fr.js';
+import en from '../js/strings-en.js';
+import { locale } from '../js/i18n.js';
 import { slotState } from './slots.js';
 
 const failures = [];
 const check = (name, ok) => {
   if (!ok) failures.push(name);
 };
+// Everything below runs in the language of the page (dev/tests.html?lang=en for English).
+const idea = (id) => IDEAS.find((i) => i.id === id);
+const need = (id, k = 0) => idea(id).needs[k];
 
 // Fake font: every character is 0.6 em wide.
 const measure = (s) => [...s].length * 600;
@@ -86,10 +93,10 @@ check('slot of a note, idea box, letters, reminders', ['note', 'ideas'].every((m
 check('slot of an invitation', slotOf({ mode: 'invite' }) === 'invite');
 check('slot of each template', FORM_IDS.every((id) => slotOf({ mode: 'tools', toolsTab: 'models', formId: id }) === id));
 for (const slot of SLOTS) check(`start look of ${slot} has every look setting`, LOOK_KEYS.every((k) => k in startLook(slot, { occasion: 'pyjama', universe: 'pirates' })));
-check('invitation starts with its party universe, A6, four per sheet', (() => { const l = startLook('invite', { occasion: 'pyjama' }); return l.universe === 'pyjama' && l.format === 'a6' && l.fillSheet; })());
+check('invitation starts with its party universe, A6, four per sheet', (() => { const l = startLook('invite', { occasion: 'pyjama' }); return l.universe === 'pyjama' && l.format === localFormat('a6') && l.fillSheet; })());
 check('prescription starts with its suggested universe', startLook('ordonnance').universe === 'medecin');
-check('get-well card starts with its universe, A5', (() => { const l = startLook('retablissement'); return l.universe === 'retablissement' && l.format === 'a5'; })());
-check('label adopts the look in use, as a landscape sheet of ten', (() => { const l = startLook('etiquette', { ...startLook('note'), ...universePatch('pirates') }); return l.universe === 'pirates' && l.format === 'etiquette' && l.orientation === 'landscape' && l.fillSheet; })());
+check('get-well card starts with its universe, A5', (() => { const l = startLook('retablissement'); return l.universe === 'retablissement' && l.format === localFormat('a5'); })());
+check('label adopts the look in use, as a landscape sheet of ten', (() => { const l = startLook('etiquette', { ...startLook('note'), ...universePatch('pirates') }); return l.universe === 'pirates' && l.format === localFormat('etiquette') && l.orientation === 'landscape' && l.fillSheet; })());
 check('a look copy does not share its color list', (() => { const a = startLook('note'); const b = pickLook(a); b.customColors.push('#000000'); return a.customColors.length === 3; })());
 check('patch split: look settings apart', (() => { const [look, rest] = splitLook({ mode: 'invite', fontId: 'chewy', format: 'a5' }); return look.fontId === 'chewy' && look.format === 'a5' && rest.mode === 'invite' && !('mode' in look); })());
 
@@ -97,7 +104,8 @@ check('patch split: look settings apart', (() => { const [look, rest] = splitLoo
 check('fold: accents and case do not matter', fold('Pâtes ÉTÉ') === 'pates ete');
 check('every idea has its time, mess, material and needs', IDEAS.every((i) => [2, 10, 30].includes(i.time) && [0, 1, 2].includes(i.mess) && MATERIALS.includes(i.mat) && Array.isArray(i.needs)));
 const ideaState = (extra = {}) => ({ plan: {}, doneIdeas: [], myIdeas: [], favIdeas: [], favOnly: false, hideDone: false, ideaQuery: '', ideaFilters: { time: 'all', mess: 'all', mat: 'all' }, signers: ['A'], recipients: 2, ...extra });
-check('search finds by text without accents', searchIdeas(ideaState({ ideaQuery: 'pate' })).some((i) => i.id === 'message-pates') && searchIdeas(ideaState({ ideaQuery: 'farine' })).length >= 2);
+const WORDS = locale === 'en' ? { pasta: 'pasta', flour: 'flour' } : { pasta: 'pate', flour: 'farine' };
+check('search finds by text without accents', searchIdeas(ideaState({ ideaQuery: WORDS.pasta })).some((i) => i.id === 'message-pates') && searchIdeas(ideaState({ ideaQuery: WORDS.flour })).length >= 2);
 check('search narrows the list but not the filters', filteredIdeas(ideaState({ ideaQuery: 'zzzz' })).length === 0 && filteredIdeas(ideaState({ ideaQuery: 'zzzz' }), { search: false }).length === IDEAS.length);
 check('favorites filter', filteredIdeas(ideaState({ favOnly: true, favIdeas: ['frigo'] })).map((i) => i.id).join() === 'frigo');
 const mine = { id: 'my-1', title: 'Camping au salon', how: 'Une tente', msg: 'Coucou', time: 10, mess: 0, mat: 'rien', needs: ['Lampe'], mine: true };
@@ -113,10 +121,10 @@ check('plan: another idea is never one already planned', (() => { const st = ide
 check('plan: season year rolls over after Christmas', seasonYear(new Date(2026, 11, 26)) === 2027 && seasonYear(new Date(2026, 11, 20)) === 2026 && seasonYear(new Date(2026, 5, 1)) === 2026);
 const planned = ideaState({ plan: { 3: 'bain-guimauves', 4: 'bataille-peluches', 5: 'ange-farine', 6: 'bonhomme-pq' }, doneIdeas: ['bain-guimauves'] });
 const shop = shoppingList(planned, { from: 1 });
-check('shopping: items of the nights to come, done nights left out', shop.some((x) => x.item === 'Guimauves' && x.count === 1) && shop.some((x) => x.item === 'Farine') && !shop.some((x) => x.item === 'Guimauves' && x.count === 2));
-check('shopping: nights already past are left out', !shoppingList(planned, { from: 6 }).some((x) => x.item === 'Farine') && shoppingList(planned, { from: 6 }).length === 1);
-check('shopping: the same item adds up', shoppingList(ideaState({ plan: { 1: 'bataille-peluches', 2: 'chocolat-chaud' } })).find((x) => x.item === 'Guimauves').count === 2);
-check('shopping text and plan text', shoppingText(ideaState({ plan: { 1: 'bataille-peluches', 2: 'chocolat-chaud' } })) === '- Guimauves (×2)' && planText(ideaState({ plan: { 2: 'frigo' } })).split('\n').length === 24 && planText(ideaState({ plan: { 2: 'frigo' } })).split('\n')[1] === '2. Pause au frais');
+check('shopping: items of the nights to come, done nights left out', shop.some((x) => x.item === need('bain-guimauves') && x.count === 1) && shop.some((x) => x.item === need('ange-farine')) && !shop.some((x) => x.item === need('bain-guimauves') && x.count === 2));
+check('shopping: nights already past are left out', !shoppingList(planned, { from: 6 }).some((x) => x.item === need('ange-farine')) && shoppingList(planned, { from: 6 }).length === 1);
+check('shopping: the same item adds up', shoppingList(ideaState({ plan: { 1: 'bataille-peluches', 2: 'chocolat-chaud' } })).find((x) => x.item === need('bataille-peluches')).count === 2);
+check('shopping text and plan text', shoppingText(ideaState({ plan: { 1: 'bataille-peluches', 2: 'chocolat-chaud' } })) === `- ${need('bataille-peluches')} (×2)` && planText(ideaState({ plan: { 2: 'frigo' } })).split('\n').length === 24 && planText(ideaState({ plan: { 2: 'frigo' } })).split('\n')[1] === `2. ${idea('frigo').title}`);
 
 // ---- Writing lines, room for a photo, sets ----
 const box = { x: 0, y: 0, w: 3000, h: 3000 };
@@ -130,20 +138,22 @@ check('photo room: a third of the box, text below it', photoLine && Math.abs(pho
 const setState = (id, forms = {}) => ({ formId: id, forms, signers: ['A'], recipients: 2, plan: {}, card: 0, doneIdeas: [] });
 check('sets: coupons, place cards, treasure hunt', isSet('bons') && isSet('marqueplace') && isSet('chasse') && !isSet('ordonnance') && formCount(setState('bons')) === 10 && formCount(setState('marqueplace')) === 4 && formCount(setState('chasse')) === 7);
 check('sets: one card per line, a final card for the hunt', formCount(setState('chasse', { chasse: { clues: 'a\nb\nc', final: '' } })) === 3 && formCount(setState('chasse', { chasse: { clues: 'a\nb\nc', final: 'Bravo' } })) === 4 && formCount(setState('bons', { bons: { items: '' } })) === 1);
-check('sets: each card has its own text and the right number', formBlocks(setState('chasse'), {}).some((b) => (b.paragraphs || []).some((p) => p.includes('n°1'))) && formBlocks({ ...setState('chasse'), card: 2 }, {}).some((b) => (b.paragraphs || []).some((p) => p.includes('n°3'))));
+check('sets: each card has its own text and the right number', formBlocks(setState('chasse'), {}).some((b) => (b.paragraphs || []).some((p) => p.includes(`${FORM_EXAMPLES.chasse.step}1`))) && formBlocks({ ...setState('chasse'), card: 2 }, {}).some((b) => (b.paragraphs || []).some((p) => p.includes(`${FORM_EXAMPLES.chasse.step}3`))));
 check('sets: coupons carry the elves signature', formBlocks(setState('bons'), { signature: ['Signé A'] }).some((b) => b.signature) && !formBlocks(setState('chasse'), { signature: ['Signé A'] }).some((b) => b.signature));
 check('templates: lines and photo are not fields', FORM_IDS.every((id) => editableFields(FORMS[id]).every((k) => !k.startsWith('~'))) && formBlocks(setState('lettrepn'), {}).filter((b) => b.rules).length === 2 && formBlocks(setState('recherche'), {}).some((b) => b.photo));
-check('templates: the plan and the list are computed, unless typed', formValue({ ...setState('plan'), plan: { 1: 'frigo' } }, 'plan', 'list').startsWith('1. Pause au frais') && formValue({ ...setState('plan', { plan: { list: 'à moi' } }), plan: { 1: 'frigo' } }, 'plan', 'list') === 'à moi');
+check('templates: the plan and the list are computed, unless typed', formValue({ ...setState('plan'), plan: { 1: 'frigo' } }, 'plan', 'list').startsWith(`1. ${idea('frigo').title}`) && formValue({ ...setState('plan', { plan: { list: 'à moi' } }), plan: { 1: 'frigo' } }, 'plan', 'list') === 'à moi');
 
 // ---- Universes, formats, names ----
 check('every universe has its palette, font, drawings and names', UNIVERSES.every((u) => {
   const p = universePatch(u.id);
-  return PALETTES.some((x) => x.id === p.paletteId) && FONTS.some((f) => f.id === p.fontId) && DECOR_SETS.some((d) => d.id === p.decorSet) && fr[`universe.${u.id}`] && UNIVERSE_GROUPS.includes(u.group);
+  return PALETTES.some((x) => x.id === p.paletteId) && FONTS.some((f) => f.id === p.fontId) && DECOR_SETS.some((d) => d.id === p.decorSet) && fr[`universe.${u.id}`] && en[`universe.${u.id}`] && UNIVERSE_GROUPS.includes(u.group);
 }));
-check('every universe group has a name and members', UNIVERSE_GROUPS.every((g) => fr[`universe.group.${g}`] && UNIVERSES.some((u) => u.group === g)));
+check('every universe group has a name and members', UNIVERSE_GROUPS.every((g) => fr[`universe.group.${g}`] && en[`universe.group.${g}`] && UNIVERSES.some((u) => u.group === g)));
 check('universe ids are unique', new Set(UNIVERSES.map((u) => u.id)).size === UNIVERSES.length);
 check('each party kind has its universe', OCCASIONS.every((o) => UNIVERSES.some((u) => u.id === o)));
-check('four formats, each with a name and a sheet layout', FORMATS.length === 4 && FORMATS.every((f) => fr[`layout.format.${f}`] && fr[`layout.format.short.${f}`] && SHEET_CELLS[f]));
+check('four formats in the language, each with a name in both languages and a sheet layout', FORMATS.length === 4 && FORMATS.every((f) => SHEET_CELLS[f]) && ALL_FORMATS.every((f) => fr[`layout.format.${f}`] && fr[`layout.format.short.${f}`] && en[`layout.format.${f}`] && en[`layout.format.short.${f}`] && SHEET_CELLS[f]));
+check('formats: the sheet is A4 or US Letter, the four formats are the language\'s own', FORMATS[0] === SHEET_FORMAT && FORMATS.every((f) => localFormat(f) === f) && SHEET_FORMAT === localFormat('a4') && Math.abs(noteSizePx(SHEET_FORMAT, 'portrait').wMm - SHEET_MM[0]) < 0.01 && (locale === 'en' ? SHEET_MM.join() === '215.9,279.4' : SHEET_MM.join() === '210,297'));
+check('formats: a format of the other language becomes its twin (saves, shared links)', (() => { const look = { ...DEFAULTS, format: 'a4' }; const other = { ...DEFAULTS, format: 'letter' }; return sanitizeLook(look).format === localFormat('a4') && sanitizeLook(other).format === localFormat('letter') && FORMATS.includes(sanitizeLook(look).format); })());
 
 // ---- Elf season ----
 const day = (m, d) => seasonInfo(new Date(2026, m, d));
@@ -171,8 +181,59 @@ const sources = await Promise.all(
   ['main', 'ui', 'nav', 'dom', 'theme-ui', 'box-ui', 'ideas-ui', 'tools-ui', 'state', 'invitation', 'theme', 'fonts'].map((f) => fetch(`../js/${f}.js`).then((r) => r.text())),
 );
 const literalKeys = sources.flatMap((src) => [...src.matchAll(/\bt\('([a-zA-Z0-9.]+)'/g)].map((m) => m[1]));
-for (const key of new Set([...literalKeys, ...dynamicKeys])) if (!(key in fr)) failures.push(`missing string: ${key}`);
-for (const key of Object.keys(fr)) if (/\{\w+\}/.test(fr[key]) === false && fr[key].includes('{')) failures.push(`bad placeholder in ${key}`);
+for (const key of new Set([...literalKeys, ...dynamicKeys])) for (const [name, dict] of [['fr', fr], ['en', en]]) if (!(key in dict)) failures.push(`missing string (${name}): ${key}`);
+for (const [name, dict] of [['fr', fr], ['en', en]]) for (const key of Object.keys(dict)) if (/\{\w+\}/.test(dict[key]) === false && dict[key].includes('{')) failures.push(`bad placeholder in ${name} ${key}`);
+
+// French and English hold exactly the same keys with the same {placeholders}; an English text
+// identical to the French one (a long one) is a forgotten translation.
+{
+  const holes = (text) => (String(text).match(/\{\w+\}/g) || []).sort().join();
+  for (const key of Object.keys(fr)) {
+    if (!(key in en)) failures.push(`English misses ${key}`);
+    else {
+      if (holes(fr[key]) !== holes(en[key])) failures.push(`placeholders differ in ${key}: ${holes(fr[key])} / ${holes(en[key])}`);
+      if (!String(en[key]).trim()) failures.push(`empty English text: ${key}`);
+      if (fr[key].length > 25 && fr[key] === en[key]) failures.push(`English text still French: ${key}`);
+    }
+  }
+  for (const key of Object.keys(en)) if (!(key in fr)) failures.push(`French misses ${key}`);
+}
+
+// The toolbox content of both languages: same ideas, ids, numbers and shapes; every message renders cleanly
+// for one or several elves and children; English reads in the first person.
+{
+  const FR = TOOLBOX_FR;
+  const EN = TOOLBOX_EN;
+  const same = (a, b, what) => { if (JSON.stringify(a) !== JSON.stringify(b)) failures.push(`toolbox ${what} differs between French and English`); };
+  same(FR.MATERIALS, EN.MATERIALS, 'materials');
+  same(FR.IDEAS.map((i) => i.id), EN.IDEAS.map((i) => i.id), 'idea ids');
+  EN.IDEAS.forEach((e, k) => {
+    const f = FR.IDEAS[k];
+    same([f.time, f.mess, f.mat, !!f.sos, f.needs.length], [e.time, e.mess, e.mat, !!e.sos, e.needs.length], `idea ${e.id} numbers`);
+    for (const key of ['title', 'how', 'msg']) if (!String(e[key]).trim()) failures.push(`English idea ${e.id} has no ${key}`);
+  });
+  same(FR.EXCUSES.map((x) => x.id), EN.EXCUSES.map((x) => x.id), 'excuse ids');
+  same(FR.LETTERS.map((x) => x.id), EN.LETTERS.map((x) => x.id), 'letter ids');
+  same(Object.keys(FR.FORM_EXAMPLES), Object.keys(EN.FORM_EXAMPLES), 'template ids');
+  for (const id of Object.keys(FR.FORM_EXAMPLES)) {
+    same(Object.keys(FR.FORM_EXAMPLES[id]), Object.keys(EN.FORM_EXAMPLES[id]), `template ${id} fields`);
+    for (const [key, text] of Object.entries(FR.FORM_EXAMPLES[id])) {
+      if (typeof text === 'string' && text.split('\n').length !== EN.FORM_EXAMPLES[id][key].split('\n').length) failures.push(`template ${id}.${key}: not the same number of lines in English`);
+    }
+  }
+  same(Object.keys(FR.FORM_PRESETS), Object.keys(EN.FORM_PRESETS), 'preset groups');
+  for (const group of Object.keys(FR.FORM_PRESETS)) same(FR.FORM_PRESETS[group].map((x) => [x.id, Object.keys(x.values)]), EN.FORM_PRESETS[group].map((x) => [x.id, Object.keys(x.values)]), `presets of ${group}`);
+  const everyText = (value, where, fn) => (typeof value === 'string' ? fn(value, where) : Array.isArray(value) ? value.forEach((x, i) => everyText(x, `${where}[${i}]`, fn)) : value && typeof value === 'object' ? Object.entries(value).forEach(([k, v]) => everyText(v, `${where}.${k}`, fn)) : null);
+  for (const [name, content] of [['fr', FR], ['en', EN]]) {
+    for (const part of ['IDEAS', 'EXCUSES', 'LETTERS', 'FORM_EXAMPLES', 'FORM_PRESETS']) {
+      everyText(content[part], `${name}.${part}`, (text, where) => {
+        for (const signers of [1, 2]) for (const recipients of [1, 2]) if (/[{}|]/.test(renderTemplate(text, { signers, recipients }))) failures.push(`template ${where} s${signers} d${recipients}`);
+      });
+    }
+  }
+  // the elf speaks in the first person, in the second language too: no "he" or "she" about the elf
+  for (const item of [...EN.IDEAS, ...EN.EXCUSES, ...EN.LETTERS]) if (/\b(he|she|his|hers?|him)\b/i.test(renderTemplate(item.msg, { signers: 1, recipients: 1 }))) failures.push(`English message ${item.id} speaks of the elf in the third person`);
+}
 
 // ---- Offline copy: sw.js lists every file the app needs ----
 {
@@ -187,7 +248,7 @@ for (const key of Object.keys(fr)) if (/\{\w+\}/.test(fr[key]) === false && fr[k
     const source = await fetch(`../${file}`).then((r) => r.text());
     for (const m of source.matchAll(/from '\.\/([\w-]+\.js)'/g)) queue.push(`js/${m[1]}`);
   }
-  const needed = [...modules, 'index.html', 'css/app.css', 'icon.svg', 'manifest.webmanifest', 'sw.js'.replace('sw.js', 'icons/icon-512.png'), 'icons/icon-192.png', 'icons/icon-maskable-512.png', 'icons/apple-touch-icon.png', 'fonts/fredoka-vf.woff2', 'fonts/mountains-of-christmas-700.woff2', ...FONTS.map((f) => `fonts/${f.file}`)];
+  const needed = [...modules, 'index.html', 'css/app.css', 'icon.svg', 'manifest.webmanifest', 'manifest-en.webmanifest', 'js/page-lang.js', 'confidentialite.html', 'credits.html', 'mentions-legales.html', 'css/page.css', 'icons/icon-512.png', 'icons/icon-192.png', 'icons/icon-maskable-512.png', 'icons/apple-touch-icon.png', 'fonts/fredoka-vf.woff2', 'fonts/mountains-of-christmas-700.woff2', ...FONTS.map((f) => `fonts/${f.file}`)];
   for (const file of needed) if (!listed.has(file)) failures.push(`offline copy misses ${file} (run: python tools/build_sw.py)`);
   check('offline copy: a version and the start page', /const VERSION = 'lutin-[0-9a-f]{10}'/.test(sw) && listed.has('./'));
 }

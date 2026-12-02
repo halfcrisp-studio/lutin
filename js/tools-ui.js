@@ -7,7 +7,7 @@ import { FORMS, FORM_GROUPS, FORM_IDS, editableFields, formCount, formValue, get
 import { FORM_PRESETS } from './content.js';
 import { LETTERS, TOOLS_TABS, fold, remindersIcs } from './toolbox.js';
 import { batchStates } from './document.js';
-import { SHEET_CELLS } from './formats.js';
+import { SHEET_CELLS, localFormat } from './formats.js';
 import { download } from './sheet.js';
 import { printBatch } from './output.js';
 import { universePatch } from './universes.js';
@@ -39,7 +39,7 @@ const plural = (n, key) => t(`${key}.${n === 1 ? 'one' : 'many'}`, { n });
 function lettersPanel() {
   const message = h('p', { class: 'hint', role: 'status' });
   const printAll = () => {
-    message.textContent = printBatch(batchStates(state, LETTERS), 'a6') ? '' : t('batch.wait');
+    message.textContent = printBatch(batchStates(state, LETTERS), localFormat('a6')) ? '' : t('batch.wait');
   };
   return showIf(
     h(
@@ -201,7 +201,7 @@ function remindersPanel() {
   const add = () => {
     const url = `${location.origin}${location.pathname}`;
     const ics = remindersIcs({ hour: state.reminderHour, title: t('tools.reminders.title'), description: t('tools.reminders.description'), url });
-    download(new Blob([ics.text], { type: 'text/calendar' }), 'rappels-lutin.ics');
+    download(new Blob([ics.text], { type: 'text/calendar' }), t('tools.reminders.file'));
     result.textContent = t('tools.reminders.done', { count: ics.count });
   };
   return showIf(

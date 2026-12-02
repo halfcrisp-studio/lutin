@@ -4,7 +4,7 @@
 // The list below and the version are written by tools/build_sw.py: run it after changing
 // a file of the app (dev/tests.html checks that nothing is missing).
 // <generated>
-const VERSION = 'lutin-0cfd85eb03';
+const VERSION = 'lutin-09c73aab10';
 const FILES = [
   './',
   'confidentialite.html',
@@ -62,6 +62,7 @@ const FILES = [
   'js/nav-icons.js',
   'js/nav.js',
   'js/output.js',
+  'js/page-lang.js',
   'js/palettes.js',
   'js/photo-ui.js',
   'js/photos.js',
@@ -74,16 +75,19 @@ const FILES = [
   'js/signature.js',
   'js/state.js',
   'js/storage.js',
+  'js/strings-en.js',
   'js/strings-fr.js',
   'js/templates.js',
   'js/theme-ui.js',
   'js/theme.js',
+  'js/toolbox-en.js',
   'js/toolbox-fr.js',
   'js/toolbox.js',
   'js/tools-ui.js',
   'js/ui-icons.js',
   'js/ui.js',
   'js/universes.js',
+  'manifest-en.webmanifest',
   'manifest.webmanifest',
   'mentions-legales.html',
 ];

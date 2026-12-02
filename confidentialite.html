@@ -3,35 +3,79 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Confidentialité · Lutin</title>
+  <title data-fr="Confidentialité · Lutin" data-en="Privacy · Elf Notes">Confidentialité · Lutin</title>
+  <script src="js/page-lang.js"></script>
   <link rel="icon" href="icon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="css/page.css">
   <script>try { var s = JSON.parse(localStorage.getItem("lutin.v1.theme")); if (s === "light" || s === "dark") document.documentElement.dataset.theme = s; } catch (e) {}</script>
 </head>
 <body>
 <main>
-  <a class="back" href="./">← Retour</a>
-  <h1>Confidentialité</h1>
+  <a class="back" href="./"><span lang="fr">← Retour</span><span lang="en">← Back</span></a>
 
-  <h2>En bref</h2>
-  <p>Rien n'est collecté. Il n'y a pas de compte, pas de cookie, pas de mesure d'audience et pas de publicité. Le message est dessiné dans ton navigateur et n'est envoyé nulle part.</p>
+  <section lang="fr">
+    <h1>Confidentialité</h1>
 
-  <h2>Aucun prénom d'enfant</h2>
-  <p>Le site ne demande jamais le prénom d'un enfant. Si tu en écris un dans le message, il reste sur ton appareil.</p>
+    <h2>En bref</h2>
+    <p>Rien n'est collecté. Il n'y a pas de compte, pas de cookie, pas de mesure d'audience et pas de publicité. Le message est dessiné dans ton navigateur et n'est envoyé nulle part.</p>
 
-  <h2>Ce que garde ton navigateur</h2>
-  <p>Pour te faire gagner du temps d'un jour à l'autre, ton navigateur garde sur ton appareil :</p>
-  <ul>
-    <li>les noms de tes lutins favoris, ton dernier message et tes réglages (stockage local du navigateur) ;</li>
-    <li>les polices que tu importes (base de données locale du navigateur).</li>
-  </ul>
-  <p>Ces données ne quittent pas ton appareil. Pour les effacer, supprime les données de ce site dans les réglages de ton navigateur.</p>
+    <h2>Aucun prénom d'enfant</h2>
+    <p>Le site ne demande jamais le prénom d'un enfant. Si tu en écris un dans un message ou dans un modèle (étiquette, diplôme…), il reste sur ton appareil.</p>
 
-  <h2>Polices</h2>
-  <p>Les polices sont hébergées sur le site lui-même : aucune requête n'est envoyée à un service tiers (Google Fonts ou autre).</p>
+    <h2>Ce que garde ton navigateur</h2>
+    <p>Pour te faire gagner du temps d'un jour à l'autre, ton navigateur garde sur ton appareil :</p>
+    <ul>
+      <li>tes réglages, ton dernier message, les noms de tes lutins, ton plan des 24 soirs, tes idées favorites et celles que tu écris toi-même, ton choix de langue et de mode jour ou nuit (stockage local du navigateur) ;</li>
+      <li>si tu l'allumes, l'historique de ce que tu as imprimé ou enregistré (éteint au départ, effaçable en un geste) ;</li>
+      <li>la photo de ton lutin, si tu en choisis une, et les polices que tu importes (base de données locale du navigateur) ;</li>
+      <li>une copie du site, pour qu'il marche sans réseau (cache du navigateur).</li>
+    </ul>
+    <p>Ces données ne quittent pas ton appareil. Pour les effacer, supprime les données de ce site dans les réglages de ton navigateur.</p>
 
-  <h2>Hébergement</h2>
-  <p>Le site est hébergé par GitHub Pages. Comme tout hébergeur, GitHub peut enregistrer des données techniques de connexion (comme l'adresse IP) pour assurer la sécurité du service. Voir la <a href="https://docs.github.com/fr/site-policy/privacy-policies/github-general-privacy-statement" rel="noopener">déclaration de confidentialité de GitHub</a>.</p>
+    <h2>La photo du lutin</h2>
+    <p>Elle reste sur ton appareil : elle n'est jamais envoyée, ni mise dans un lien de partage. Elle sert seulement à dessiner la feuille.</p>
+
+    <h2>Les liens de partage</h2>
+    <p>Un lien de partage contient le style du document et, si tu laisses l'option cochée, les textes que tu as écrits. Tout est écrit dans l'adresse, après le « # » : ton navigateur ne transmet pas cette partie au site. Celui qui reçoit le lien voit ce qu'il contient et choisit de l'ouvrir ou non. Quand tu envoies un lien par message ou par e-mail, c'est ce service qui le transporte.</p>
+
+    <h2>Polices</h2>
+    <p>Les polices sont hébergées sur le site lui-même : aucune requête n'est envoyée à un service tiers (Google Fonts ou autre).</p>
+
+    <h2>Hébergement</h2>
+    <p>Le site est hébergé par GitHub Pages. Comme tout hébergeur, GitHub peut enregistrer des données techniques de connexion (comme l'adresse IP) pour assurer la sécurité du service. Voir la <a href="https://docs.github.com/fr/site-policy/privacy-policies/github-general-privacy-statement" rel="noopener">déclaration de confidentialité de GitHub</a>.</p>
+  </section>
+
+  <section lang="en">
+    <h1>Privacy</h1>
+
+    <h2>In short</h2>
+    <p>Nothing is collected. There is no account, no cookie, no analytics and no ads. Your note is drawn in your browser and is not sent anywhere.</p>
+
+    <h2>No child's name</h2>
+    <p>The site never asks for a child's first name. If you type one in a note or in a template (label, diploma…), it stays on your device.</p>
+
+    <h2>What your browser keeps</h2>
+    <p>To save you time from one day to the next, your browser keeps on your device:</p>
+    <ul>
+      <li>your settings, your last note, your elves' names, your 24-night plan, your favorite ideas and the ones you wrote yourself, your choice of language and of day or night look (the browser's local storage);</li>
+      <li>if you turn it on, the history of what you printed or saved (off at the start, and you can clear it in one tap);</li>
+      <li>your elf's photo, if you pick one, and the fonts you import (the browser's local database);</li>
+      <li>a copy of the site, so it works without a network (the browser's cache).</li>
+    </ul>
+    <p>This data never leaves your device. To erase it, clear this site's data in your browser settings.</p>
+
+    <h2>The elf's photo</h2>
+    <p>It stays on your device: it is never sent, nor put in a share link. It is only used to draw the sheet.</p>
+
+    <h2>Share links</h2>
+    <p>A share link holds the document's style and, if you leave the option on, the texts you wrote. Everything is written in the address after the “#”: your browser does not send that part to the site. Whoever receives the link sees what is in it and chooses whether to open it. When you send a link by message or e-mail, that service carries it.</p>
+
+    <h2>Fonts</h2>
+    <p>The fonts are hosted on the site itself: no request is sent to a third-party service (Google Fonts or otherwise).</p>
+
+    <h2>Hosting</h2>
+    <p>The site is hosted by GitHub Pages. Like any host, GitHub may record technical connection data (such as the IP address) to keep the service secure. See <a href="https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement" rel="noopener">GitHub's privacy statement</a>.</p>
+  </section>
 </main>
 </body>
 </html>

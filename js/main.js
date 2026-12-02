@@ -1,4 +1,4 @@
-import { t } from './i18n.js';
+import { locale, switchLocale, t } from './i18n.js';
 import { state, subscribe, update } from './state.js';
 import { DEFAULT_FONT_ID, getFont, isLoaded, loadFont, restoreCustomFonts } from './fonts.js';
 import { buildScene, drawScene } from './render.js';
@@ -6,7 +6,7 @@ import { printStates, saveStates } from './output.js';
 import { sceneState, sceneStates } from './document.js';
 import { initUI, refreshFonts, syncAll } from './ui.js';
 import { icon } from './dom.js';
-import { DPI } from './formats.js';
+import { DPI, SHEET_FORMAT, SHEET_MM } from './formats.js';
 import { initThemeToggle } from './theme.js';
 import { onPhotoChange, restorePhoto } from './photos.js';
 import { handleSharedLink, openZoom } from './dialogs.js';
@@ -134,7 +134,38 @@ function trackNavHeight() {
   sync();
 }
 
+/**
+ * The sheet that goes to the printer is A4 in French and US Letter in English: its size
+ * is set for the page (a hair smaller than the paper, so no blank page follows).
+ */
+function setSheetSize() {
+  const [w, h] = SHEET_MM;
+  const root = document.documentElement.style;
+  root.setProperty('--sheet-w', `${(w - 0.4).toFixed(1)}mm`);
+  root.setProperty('--sheet-h', `${(h - 0.5).toFixed(1)}mm`);
+  const style = document.createElement('style');
+  style.textContent = `@page { size: ${SHEET_FORMAT === 'letter' ? 'letter' : 'A4'} portrait; margin: 0; }`;
+  document.head.append(style);
+}
+
+/** Language of the page itself: document language and title, description, install name, the language button. */
+function localizePage() {
+  document.documentElement.lang = locale;
+  document.title = t('app.documentTitle');
+  document.querySelector('meta[name="description"]').setAttribute('content', t('app.description'));
+  document.querySelector('meta[name="apple-mobile-web-app-title"]').setAttribute('content', t('app.title'));
+  if (locale === 'en') document.querySelector('link[rel="manifest"]').setAttribute('href', 'manifest-en.webmanifest');
+  document.getElementById('controls').setAttribute('aria-label', t('controls.label'));
+  const button = document.getElementById('lang-btn');
+  button.textContent = t('language.code');
+  button.title = t('language.label');
+  button.setAttribute('aria-label', t('language.label'));
+  button.addEventListener('click', switchLocale);
+}
+
 function init() {
+  localizePage();
+  setSheetSize();
   for (const el of document.querySelectorAll('[data-i18n]')) el.textContent = t(el.dataset.i18n);
   preview.setAttribute('aria-label', t('zoom.open'));
   overflowEl.textContent = t('layout.overflow');

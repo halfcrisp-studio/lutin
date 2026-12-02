@@ -5,6 +5,7 @@
 // from its usual look. Every universe and every format works for every slot.
 import { FORMS, FORM_IDS } from './forms.js';
 import { universePatch } from './universes.js';
+import { localFormat } from './formats.js';
 
 export const SLOTS = ['note', 'invite', ...FORM_IDS];
 
@@ -23,7 +24,7 @@ export const STYLE_DEFAULTS = {
   uppercase: false,
   handmade: true,
 };
-export const LAYOUT_DEFAULTS = { format: 'a4', orientation: 'portrait', fillSheet: false, autoSize: true, sizePt: 48, lineHeight: 1.2, align: 'center' };
+export const LAYOUT_DEFAULTS = { format: localFormat('a4'), orientation: 'portrait', fillSheet: false, autoSize: true, sizePt: 48, lineHeight: 1.2, align: 'center' };
 
 /** The look settings of a state (arrays are copied). */
 export function pickLook(s) {
@@ -49,14 +50,15 @@ export function slotOf(s) {
 
 /**
  * The look a document starts from the first time it is opened. `s` is the state in
- * use: the party's kind gives the invitation its universe, and a template without a
- * suggested universe (labels) takes the look in use.
+ * use, with the look settings of the elves' notes: the party's kind gives the
+ * invitation its universe, and a template without a suggested universe (labels,
+ * signs) takes that look of the notes.
  */
 export function startLook(slot, s = {}) {
   const base = { ...STYLE_DEFAULTS, customColors: [...STYLE_DEFAULTS.customColors], ...LAYOUT_DEFAULTS };
-  if (slot === 'invite') return { ...base, ...universePatch(s.occasion || 'anniversaire'), format: 'a6', fillSheet: true };
+  if (slot === 'invite') return { ...base, ...universePatch(s.occasion || 'anniversaire'), format: localFormat('a6'), fillSheet: true };
   const form = FORMS[slot];
   if (!form) return { ...base, ...universePatch('lutins') };
   const theme = form.suggest ? { ...base, ...universePatch(form.suggest) } : pickLook({ ...base, ...s });
-  return { ...theme, ...LAYOUT_DEFAULTS, ...form.start };
+  return { ...theme, ...LAYOUT_DEFAULTS, ...form.start, format: localFormat(form.start.format) };
 }

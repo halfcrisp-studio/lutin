@@ -18,7 +18,7 @@ const sampleState = (id) => ({
   text: t('theme.sample'),
   showSignature: false,
   signers: [],
-  format: 'a6',
+  format: 'a6', // only the shape of the little picture
   orientation: 'portrait',
   fillSheet: false,
   autoSize: true,

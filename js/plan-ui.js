@@ -10,6 +10,7 @@ import { NIGHTS, doneCount, fillPlan, nightDate, otherIdeaFor, planIdea, planned
 import { batchStates } from './document.js';
 import { printBatch } from './output.js';
 import { goTo } from './nav.js';
+import { localFormat } from './formats.js';
 
 const night = () => state.planNight || tonight();
 const dateLabel = (n) => nightDate(n).toLocaleDateString(locale, { weekday: 'long', day: 'numeric', month: 'long' });
@@ -150,7 +151,7 @@ export function planPanel() {
       const idea = planIdea(state, n);
       if (idea) ideas.push(idea);
     }
-    weekMessage.textContent = !ideas.length ? t('plan.week.none') : printBatch(batchStates(state, ideas, 'a6'), 'a6') ? '' : t('batch.wait');
+    weekMessage.textContent = !ideas.length ? t('plan.week.none') : printBatch(batchStates(state, ideas), localFormat('a6')) ? '' : t('batch.wait');
   };
   onSync(() => {
     const planned = plannedCount(state);

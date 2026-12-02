@@ -4,6 +4,7 @@
 import { messageText } from './state.js';
 import { formCount } from './forms.js';
 import { toolMessage } from './toolbox.js';
+import { localFormat } from './formats.js';
 
 const onModels = (s) => s.mode === 'tools' && s.toolsTab === 'models';
 
@@ -21,5 +22,5 @@ export const cardCount = (s) => (onModels(s) ? formCount(s) : 1);
 export const sceneStates = (s) => Array.from({ length: cardCount(s) }, (_, i) => sceneState(s, i));
 
 /** A note for each of these items (ideas, letters), with the look of the current note, on cards of `format`. */
-export const batchStates = (s, items, format = 'a6') =>
+export const batchStates = (s, items, format = localFormat('a6')) =>
   items.map((item) => ({ ...s, mode: 'note', text: toolMessage(s, item), card: 0, format, orientation: 'portrait' }));

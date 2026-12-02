@@ -1,6 +1,6 @@
 // Tiny DOM helpers shared by the control panels. Each control registers a
 // sync callback that re-reads the state after every change.
-import { t } from './i18n.js';
+import { locale, t } from './i18n.js';
 import { UI_ICONS } from './ui-icons.js';
 
 const syncs = [];
@@ -15,7 +15,7 @@ export function syncAll() {
 // ---------- tiny DOM helpers ----------
 
 /** French typography in the interface: "!", "?", ":" and "»" never start a line. */
-const typo = (s) => s.replace(/ ([!?:;»])/g, '\u00a0$1').replace(/« /g, '«\u00a0');
+const typo = (s) => (locale === 'fr' ? s.replace(/ ([!?:;»])/g, '\u00a0$1').replace(/« /g, '«\u00a0') : s);
 
 export function h(tag, props, ...children) {
   const el = document.createElement(tag);

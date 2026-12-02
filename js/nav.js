@@ -1,6 +1,6 @@
 // Navigation: the bar at the top ("what do I make?"), the theme and format shortcuts
 // under the preview, and the "Où trouver quoi ?" map that lists everything.
-import { t } from './i18n.js';
+import { locale, t } from './i18n.js';
 import { h, icon, onSync } from './dom.js';
 import { MODES, PANELS, setMode, state, update } from './state.js';
 import { SHEET_CELLS } from './formats.js';
@@ -93,7 +93,7 @@ function statusBar() {
     const copies = state.fillSheet && cols * rows > 1 ? t('status.copies', { count: cols * rows }) : '';
     const size = t('status.format', {
       format: t(`layout.format.short.${state.format}`),
-      orientation: t(`layout.orientation.${state.orientation}`).toLocaleLowerCase('fr'),
+      orientation: t(`layout.orientation.${state.orientation}`).toLocaleLowerCase(locale),
     });
     format.text.textContent = size + copies;
     format.b.title = `${t(format.labelKey)} (${size + copies})`;

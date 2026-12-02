@@ -132,6 +132,7 @@ button, input, textarea { font: inherit; color: inherit; }
 .round-btn { width: 44px; height: 44px; border-radius: 50%; border: 1px solid var(--bar-line); background: transparent; color: var(--title-color); cursor: pointer; display: grid; place-items: center; }
 .round-btn:hover { background: var(--secondary-hover); }
 .round-btn svg { width: 22px; height: 22px; }
+.lang-btn { font-family: inherit; font-size: 14px; font-weight: 700; line-height: 1; letter-spacing: .02em; }
 
 /* What do I make? A bar that stays at the top while the page scrolls:
    two things to make (a note, an invitation), two boxes (ideas, tools). */
@@ -443,13 +444,13 @@ button, input, textarea { font: inherit; color: inherit; }
 .map-dialog .row.end { margin-top: 16px; }
 .map-place .chip { padding: 8px 12px; font-size: 14.5px; }
 
-/* Printing: only the prepared A4 sheet, edge to edge (no URL, no date). */
+/* Printing: only the prepared sheet (A4, or US Letter in English: main.js sets its size), edge to edge (no URL, no date). */
 #print-root { display: none; }
 @page { size: A4 portrait; margin: 0; }
 @media print {
   html, body { margin: 0 !important; padding: 0 !important; background: #fff !important; }
   body > :not(#print-root) { display: none !important; }
   #print-root { display: block !important; }
-  .print-page { display: block; width: 209.6mm; height: 296.5mm; break-after: page; page-break-after: always; }
+  .print-page { display: block; width: var(--sheet-w, 209.6mm); height: var(--sheet-h, 296.5mm); break-after: page; page-break-after: always; }
   .print-page:last-child { break-after: auto; page-break-after: auto; }
 }

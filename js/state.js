@@ -3,7 +3,7 @@ import { loadJSON, saveJSON } from './storage.js';
 import { t } from './i18n.js';
 import { PALETTES } from './palettes.js';
 import { DECOR_SETS, FRAME_STYLES, PLACEMENTS } from './decor.js';
-import { FORMATS } from './formats.js';
+import { ALL_FORMATS, localFormat } from './formats.js';
 import { OCCASIONS, exampleInvitation } from './invitation.js';
 import { UNIVERSES, universePatch } from './universes.js';
 import { FORM_IDS, getForm } from './forms.js';
@@ -57,8 +57,8 @@ export const DEFAULTS = {
   recipients: 2, // 1 child or several (forms of the ready-made messages)
   reminderHour: 21,
   // The family's elves; the ones in `signers` sign today's note, in that order.
-  collection: ['Lutin Farceur', 'Biscotte'],
-  signers: ['Lutin Farceur'],
+  collection: [t('default.elf1'), t('default.elf2')],
+  signers: [t('default.elf1')],
   showSignature: true,
   text: null, // null = example message
 };
@@ -134,7 +134,7 @@ export function sanitizeLook(s) {
     outline: !!s.outline,
     uppercase: !!s.uppercase,
     handmade: s.handmade !== false,
-    format: oneOf(s.format, FORMATS, d.format),
+    format: oneOf(localFormat(s.format), ALL_FORMATS, d.format),
     orientation: oneOf(s.orientation, ['portrait', 'landscape'], d.orientation),
     fillSheet: typeof s.fillSheet === 'boolean' ? s.fillSheet : s.copies === 2,
     autoSize: s.autoSize !== false,
@@ -216,6 +216,17 @@ export function messageText() {
 const listeners = new Set();
 let saveTimer = 0;
 
+function saveNow() {
+  clearTimeout(saveTimer);
+  saveTimer = 0;
+  saveJSON('state', Object.fromEntries(Object.entries(state).filter(([k]) => !MEMORY_ONLY.includes(k))));
+}
+
+// The save waits a moment (typing); a change made just before the page goes away
+// (a tap on the language button, a closed tab, an app sent to the background) is kept too.
+addEventListener('pagehide', () => saveTimer && saveNow());
+document.addEventListener('visibilitychange', () => document.visibilityState === 'hidden' && saveTimer && saveNow());
+
 export function subscribe(fn) {
   listeners.add(fn);
   return () => listeners.delete(fn);
@@ -235,7 +246,9 @@ export function update(patch) {
   const slot = slotOf(state);
   if (slot !== before) {
     const looks = { ...state.looks, [before]: lookBefore };
-    const next = looks[slot] || startLook(slot, state);
+    // A document opened for the first time starts from its usual look; one with none of its own
+    // (labels, signs) borrows the look of the elves' notes, not of the document just left.
+    const next = looks[slot] || startLook(slot, { ...state, ...(before === 'note' ? lookBefore : looks.note || lookBefore) });
     delete looks[slot];
     state.looks = looks;
     Object.assign(state, next);
@@ -243,7 +256,7 @@ export function update(patch) {
   Object.assign(state, lookPatch);
   for (const fn of listeners) fn(state, patch);
   clearTimeout(saveTimer);
-  saveTimer = setTimeout(() => saveJSON('state', Object.fromEntries(Object.entries(state).filter(([k]) => !MEMORY_ONLY.includes(k)))), 300);
+  saveTimer = setTimeout(saveNow, 300);
 }
 
 /** Does the sheet carry the elves' signature (names section)? */
