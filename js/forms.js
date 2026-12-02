@@ -195,6 +195,45 @@ export const FORMS = {
     style: {},
     centered: [],
   },
+  // Kindness challenges: one card per challenge, to leave in the morning.
+  defis: {
+    group: 'lutin',
+    design: 'challengeCard',
+    fields: ['title', 'challenges', 'done'],
+    multiline: ['challenges'],
+    elves: false,
+    kids: false,
+    start: { format: 'a6', orientation: 'portrait', fillSheet: false },
+    style: {},
+    centered: [],
+    set: { field: 'challenges', cards: (v) => lines(v.challenges).map(() => []) },
+  },
+  // The front page of the North Pole Gazette.
+  gazette: {
+    group: 'scene',
+    design: 'newspaper',
+    fields: ['name', 'price', 'headline', 'caption', 'article', 'weather', 'ads'],
+    multiline: ['article', 'ads'],
+    elves: false,
+    kids: false,
+    start: { format: 'a4', orientation: 'portrait', fillSheet: false },
+    style: {},
+    centered: [],
+  },
+  // Elf-sized things to cut out: a door, mini book covers, little signs, footprints.
+  accessoires: {
+    group: 'scene',
+    design: 'miniatures',
+    fields: ['kind', 'name', 'books', 'signs'],
+    choices: { kind: ['door', 'books', 'signs', 'footprints'] },
+    multiline: ['books', 'signs'],
+    elves: false,
+    kids: false,
+    start: { format: 'a5', orientation: 'portrait', fillSheet: false },
+    dynamic: { name: (state) => state.signers?.[0] || '' },
+    style: {},
+    centered: [],
+  },
   // Elf scenes (poop museum, floor is lava, spa…): the poster of the scene, and its little
   // cards (museum labels, tickets, North Pole bills). The ideas of the idea box link to them.
   // A real ticket (design: see designs.js): band, film, date, show, room, row, seat, price,

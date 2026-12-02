@@ -260,6 +260,8 @@ check('code: a choice is always one of the options', formValue(withForms('code',
   const place = buildScene(slotState('marqueplace', 'lutins', { card: 1 })).design.filter((it) => it.t === 'text' && it.text === String(FORM_EXAMPLES.marqueplace.names).split('\n')[1]);
   check('designs: letter and list to Santa, his reply, the menu, place cards and gift tags are real documents', ['lettrepn', 'listenoel', 'reponsepn', 'menu', 'marqueplace', 'etiquette'].every((id) => FORMS[id].design && buildScene(slotState(id, 'lutins')).design?.length > 6) &&
     place.length === 2 && place.some((it) => Math.abs(it.rot - Math.PI) < 0.01) && place.some((it) => !it.rot));
+  check('designs: kindness challenges (one card each), the gazette and every kind of elf-sized prop draw', formCount(withForms('defis', {})) === String(FORM_EXAMPLES.defis.challenges).split('\n').length &&
+    buildScene(slotState('gazette', 'lutins')).design.length > 20 && ['door', 'books', 'signs', 'footprints'].every((kind) => buildScene(slotState('accessoires', 'lutins', { forms: { accessoires: { kind } } })).design.length > 6));
   check('ticket: as many as asked, the seat number and the ticket number go up', formCount(withForms('ticket', { ticket: { count: '6' } })) === 6 && ticketSeat('12', 3) === '15' && ticketSeat('B12', 1) === 'B13' && ticketSeat('A', 2) === 'A' && ticketNumber('000247', 2) === '000249' && ticketNumber('N° 99', 1) === '100');
 }
 check('code: the clue follows the code, unless typed', formValue(setState('code'), 'code', 'hint') !== formValue(withForms('code', { code: { mode: 'mirror' } }), 'code', 'hint') && formValue(withForms('code', { code: { hint: 'à moi' } }), 'code', 'hint') === 'à moi');

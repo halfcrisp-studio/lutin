@@ -93,6 +93,14 @@ function sheet(page, refW, refH) {
     flag(x, y, w, h, color, lw) {
       items.push({ t: 'flag', x: X(x), y: Y(y), w: w * k, h: h * k, color, lw: lw * k });
     },
+    /** A door with an arched top. */
+    arch(x, y, w, h, color, lw) {
+      items.push({ t: 'arch', x: X(x), y: Y(y), w: w * k, h: h * k, color, lw: lw * k });
+    },
+    /** An arrow-shaped sign pointing right (or left). */
+    arrowSign(x, y, w, h, right, color, lw) {
+      items.push({ t: 'arrowSign', x: X(x), y: Y(y), w: w * k, h: h * k, right, color, lw: lw * k });
+    },
     /** A striped "caution" band. */
     stripes(x, y, w, h, color) {
       items.push({ t: 'stripes', x: X(x), y: Y(y), w: w * k, h: h * k, color });
@@ -914,7 +922,170 @@ function polaroid(state, page, ink, v) {
   return { items: s.items, overflow: false };
 }
 
-const DESIGNS = { prescription, ticket, boarding, certificate, diploma, wanted, coupon, santaLetter, wishList, santaReply, menuCard, placeCard, giftTag, doorSign, clueCard, eventPoster, smallCard, planner, shopping, pennant, polaroid };
+/** A kindness challenge card: a band, the number in a star, the challenge, "done?" with a box and three stars to colour. */
+function challengeCard(state, page, ink, v) {
+  const s = sheet(page, 1000, 1414);
+  const accent = ink.lines[0];
+  const accent2 = ink.lines[1] || accent;
+  const list = v('challenges').split('\n').map((l) => l.trim()).filter(Boolean);
+  const n = Math.min(Math.max(0, state.card || 0), Math.max(0, list.length - 1));
+  s.rect(30, 30, 940, 1354, { r: 46, stroke: accent, w: 6 });
+  s.rect(70, 70, 860, 120, { r: 26, fill: accent });
+  s.text(v('title').toLocaleUpperCase(locale), 500, 148, 44, 'bungee', { color: WHITE, align: 'center', maxW: 800 });
+  s.icon('star', 500, 430, 380, accent2, { stroke: 1.1 });
+  s.text(String(n + 1), 500, 450, 150, 'bungee', { color: accent, align: 'center', baseline: 'middle' });
+  let size = 64;
+  let lines = s.wrap(list[n] || '', size, 'patrick', 820);
+  while (lines.length > 5 && size > 40) {
+    size -= 4;
+    lines = s.wrap(list[n] || '', size, 'patrick', 820);
+  }
+  lines.slice(0, 5).forEach((line, i) => s.text(line, 500, 720 + i * size * 1.2, size, 'patrick', { color: PEN, align: 'center' }));
+  s.line(120, 1120, 880, 1120, 2, accent, { alpha: 0.4 });
+  s.rect(140, 1170, 50, 50, { r: 8, stroke: accent, w: 4 });
+  s.text(v('done'), 215, 1210, 40, 'andika', { color: DARK, maxW: 400 });
+  for (let i = 0; i < 3; i++) s.icon('star', 700 + i * 80, 1196, 64, accent2, { stroke: 2 });
+  if (state.signers?.[0]) s.text(state.signers[0], 860, 1320, 40, 'dancing', { weight: 700, color: PEN, align: 'right', maxW: 500, rot: -0.05 });
+  return { items: s.items, overflow: false };
+}
+
+/** The front page of the North Pole Gazette: masthead, date and price, headline, photo and caption, two columns with a drop cap, weather and small ads. */
+function newspaper(state, page, ink, v) {
+  const s = sheet(page, 1000, 1414);
+  const accent = ink.lines[0];
+  s.text(v('name').toLocaleUpperCase(locale), 500, 130, 76, 'playfair', { weight: 900, color: DARK, align: 'center', maxW: 900 });
+  s.line(50, 160, 950, 160, 4, DARK);
+  s.line(50, 168, 950, 168, 1.5, DARK);
+  const day = new Date().toLocaleDateString(locale, { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
+  s.text(t('design.news.issue', { n: Math.max(1, Math.min(24, new Date().getDate())) }), 50, 198, 20, 'elite', { color: DARK });
+  s.text(day, 500, 198, 20, 'elite', { color: DARK, align: 'center' });
+  s.text(t('design.news.price', { price: v('price') }), 950, 198, 20, 'elite', { color: DARK, align: 'right' });
+  s.line(50, 214, 950, 214, 1.5, DARK);
+  const head = s.wrap(v('headline').toLocaleUpperCase(locale), 66, 'playfair', 900, 700).slice(0, 2);
+  head.forEach((line, i) => s.text(line, 500, 295 + i * 74, 66, 'playfair', { weight: 700, color: accent, align: 'center', maxW: 900 }));
+  const top = 295 + head.length * 74;
+  s.photo(50, top, 560, 420, { color: DARK, w: 2, label: t('photo.placeholder'), size: 26 });
+  s.wrap(v('caption'), 20, 'andika', 560).slice(0, 2).forEach((line, i) => s.text(line, 50, top + 450 + i * 26, 20, 'andika', { color: GRAY }));
+  // Sidebar: weather and small ads.
+  s.rect(640, top, 310, 200, { stroke: DARK, w: 2 });
+  s.text(t('design.news.weather'), 795, top + 40, 24, 'bungee', { color: accent, align: 'center', spacing: 3 });
+  s.icon('snowflake', 795, top + 100, 60, accent, { stroke: 2 });
+  s.wrap(v('weather'), 22, 'andika', 280).slice(0, 2).forEach((line, i) => s.text(line, 795, top + 160 + i * 26, 22, 'andika', { color: DARK, align: 'center' }));
+  s.rect(640, top + 220, 310, 200 + 80, { stroke: DARK, w: 2 });
+  s.text(t('design.news.ads'), 795, top + 260, 22, 'bungee', { color: accent, align: 'center', spacing: 2 });
+  let ay = top + 300;
+  for (const ad of v('ads').split('\n').map((l) => l.trim()).filter(Boolean).slice(0, 4)) {
+    const lines = s.wrap(ad, 19, 'elite', 280).slice(0, 3);
+    lines.forEach((line, i) => s.text(line, 655, ay + i * 23, 19, 'elite', { color: DARK }));
+    ay += lines.length * 23 + 14;
+  }
+  // The article in two columns, a drop cap in front.
+  const y0 = top + 530;
+  s.line(50, y0 - 30, 950, y0 - 30, 1.5, DARK);
+  const text = v('article');
+  const first = text.charAt(0);
+  s.text(first, 50, y0 + 70, 110, 'playfair', { weight: 900, color: accent });
+  const capW = s.width(first, 110, 'playfair', 900) + 12;
+  const words = text.slice(1);
+  const colW = 430;
+  const lh = 30;
+  const maxLines = Math.floor((1360 - y0) / lh);
+  const lines = [];
+  // The first three lines leave room for the drop cap.
+  let rest = words;
+  for (let i = 0; i < 3 && rest; i++) {
+    const [line, more] = takeLine(s, rest, 22, colW - capW);
+    lines.push({ text: line, x: 50 + capW });
+    rest = more;
+  }
+  while (rest && lines.length < maxLines * 2) {
+    const [line, more] = takeLine(s, rest, 22, colW);
+    lines.push({ text: line, x: null });
+    rest = more;
+  }
+  lines.forEach((l, i) => {
+    const col = i < maxLines ? 0 : 1;
+    const row = col ? i - maxLines : i;
+    const x = l.x !== null ? l.x : col ? 520 : 50;
+    s.text(l.text, x, y0 + 24 + row * lh, 22, 'andika', { color: DARK });
+  });
+  s.line(500, y0, 500, 1360, 1, DARK, { alpha: 0.5 });
+  return { items: s.items, overflow: !!rest };
+}
+
+/** The words that fit on one line of `width`, and what is left. */
+function takeLine(s, text, size, width) {
+  const words = text.trim().split(/[ \t]+/);
+  let line = '';
+  let k = 0;
+  for (; k < words.length; k++) {
+    const next = line ? `${line} ${words[k]}` : words[k];
+    if (line && s.width(next, size, 'andika') > width) break;
+    line = next;
+  }
+  return [line, words.slice(k).join(' ')];
+}
+
+/** Elf-sized things to cut out: a door, mini book covers, little signs or footprints. */
+function miniatures(state, page, ink, v) {
+  const s = sheet(page, 1000, 1414);
+  const accent = ink.lines[0];
+  const accent2 = ink.lines[1] || accent;
+  const elf = getDecorSet(state.decorSet).icons[0] || 'star';
+  const kind = v('kind');
+  const list = (key) => v(key).split('\n').map((l) => l.trim()).filter(Boolean);
+  if (kind === 'door') {
+    // An arched door with its frame, panels, knob, a little window, a mat and a name plate.
+    s.arch(230, 260, 540, 900, accent, 10);
+    s.arch(270, 300, 460, 860, accent, 3);
+    s.circle(500, 420, 70, { stroke: accent, w: 5 });
+    s.line(430, 420, 570, 420, 3, accent);
+    s.line(500, 350, 500, 490, 3, accent);
+    for (const y of [560, 820]) s.rect(320, y, 360, 220, { r: 14, stroke: accent, w: 3 });
+    s.circle(660, 800, 22, { fill: accent2 });
+    s.rect(380, 1060, 240, 70, { r: 10, stroke: accent2, w: 3 });
+    s.text(v('name'), 500, 1106, 34, 'dancing', { weight: 700, color: PEN, align: 'center', maxW: 220 });
+    s.rect(180, 1180, 640, 110, { r: 30, stroke: accent2, w: 5 });
+    s.text(t('design.mini.welcome'), 500, 1250, 44, 'bungee', { color: accent2, align: 'center', maxW: 600 });
+    s.icon(elf, 500, 180, 90, accent2, { stroke: 2 });
+    s.text(t('design.mini.cut'), 500, 1370, 20, 'andika', { color: GRAY, align: 'center' });
+  } else if (kind === 'books') {
+    // Six covers to fold around a little box: front, spine, back.
+    list('books').slice(0, 6).forEach((title, i) => {
+      const x = 60 + (i % 2) * 450;
+      const y = 80 + Math.floor(i / 2) * 430;
+      const color = ink.lines[i % ink.lines.length];
+      s.rect(x, y, 420, 400, { r: 8, stroke: color, w: 4 });
+      s.line(x + 180, y, x + 180, y + 400, 2, color, { dash: [8, 8] });
+      s.line(x + 240, y, x + 240, y + 400, 2, color, { dash: [8, 8] });
+      s.wrap(title, 30, 'playfair', 160, 700).slice(0, 4).forEach((line, k) => s.text(line, x + 330, y + 120 + k * 36, 30, 'playfair', { weight: 700, color, align: 'center', maxW: 160 }));
+      s.icon(elf, x + 330, y + 320, 60, color, { stroke: 2 });
+      s.text(title, x + 210, y + 200, 22, 'andika', { color, align: 'center', rot: -Math.PI / 2, baseline: 'middle', maxW: 360 });
+      s.icon('star', x + 90, y + 200, 50, color, { stroke: 2, alpha: 0.5 });
+    });
+  } else if (kind === 'signs') {
+    // Little arrow signs on a post, to stick on a toothpick.
+    list('signs').slice(0, 8).forEach((text, i) => {
+      const x = 60 + (i % 2) * 450;
+      const y = 90 + Math.floor(i / 2) * 320;
+      const color = ink.lines[i % ink.lines.length];
+      s.arrowSign(x, y, 420, 150, i % 2 === 0, color, 5);
+      s.text(text, x + 210, y + 92, 40, state.fontId, { color, align: 'center', maxW: 320 });
+      s.line(x + 210, y + 150, x + 210, y + 270, 6, GRAY, { dash: [14, 10] });
+    });
+  } else {
+    // Footprints to cut out, along a winding path.
+    for (let i = 0; i < 14; i++) {
+      const x = 180 + (i % 2) * 120 + Math.sin(i / 2) * 280 + 220;
+      const y = 120 + i * 90;
+      s.icon('footprints', x, y, 110, accent, { stroke: 2, rot: 0.35 * Math.cos(i / 2) });
+    }
+    s.text(t('design.mini.cut'), 500, 1380, 20, 'andika', { color: GRAY, align: 'center' });
+  }
+  return { items: s.items, overflow: false };
+}
+
+const DESIGNS = { prescription, ticket, boarding, certificate, diploma, wanted, coupon, santaLetter, wishList, santaReply, menuCard, placeCard, giftTag, doorSign, clueCard, eventPoster, smallCard, planner, shopping, pennant, polaroid, challengeCard, newspaper, miniatures };
 
 /** The drawing items of a template with its own design (state.formId), in sheet pixels. */
 export function buildDesign(state, page, ink, kind) {
@@ -1115,6 +1286,40 @@ export function drawDesign(ctx, items) {
       drawPhotoFrame(ctx, it);
     } else if (it.t === 'matrix') {
       drawMatrix(ctx, it);
+    } else if (it.t === 'arch') {
+      const r = it.w / 2;
+      ctx.beginPath();
+      ctx.moveTo(it.x, it.y + it.h);
+      ctx.lineTo(it.x, it.y + r);
+      ctx.arc(it.x + r, it.y + r, r, Math.PI, 0);
+      ctx.lineTo(it.x + it.w, it.y + it.h);
+      ctx.closePath();
+      ctx.strokeStyle = it.color;
+      ctx.lineWidth = it.lw;
+      ctx.lineJoin = 'round';
+      ctx.stroke();
+    } else if (it.t === 'arrowSign') {
+      const { x, y, w, h } = it;
+      const tip = h * 0.45;
+      ctx.beginPath();
+      if (it.right) {
+        ctx.moveTo(x, y);
+        ctx.lineTo(x + w - tip, y);
+        ctx.lineTo(x + w, y + h / 2);
+        ctx.lineTo(x + w - tip, y + h);
+        ctx.lineTo(x, y + h);
+      } else {
+        ctx.moveTo(x + w, y);
+        ctx.lineTo(x + tip, y);
+        ctx.lineTo(x, y + h / 2);
+        ctx.lineTo(x + tip, y + h);
+        ctx.lineTo(x + w, y + h);
+      }
+      ctx.closePath();
+      ctx.strokeStyle = it.color;
+      ctx.lineWidth = it.lw;
+      ctx.lineJoin = 'round';
+      ctx.stroke();
     } else if (it.t === 'flag') {
       ctx.beginPath();
       ctx.moveTo(it.x, it.y);

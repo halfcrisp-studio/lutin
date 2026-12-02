@@ -19,6 +19,8 @@ canvas { display: block; }
 <div class="row" id="b2"></div>
 <div class="row" id="c1"></div>
 <div class="row" id="d1"></div>
+<div class="row" id="e1"></div>
+<div class="row" id="e2"></div>
 <script type="module">
 import { buildScene, drawScene } from '../js/render.js';
 import { loadAllFonts } from '../js/fonts.js';
@@ -62,6 +64,12 @@ show('d1', slotState('plan', 'lutins', { plan: { 1: 'frigo', 2: 'peche-evier', 3
 show('d1', slotState('courses', 'lutins', { plan: { 22: 'peche-evier', 23: 'bar-chocolat', 24: 'spa' } }), 340, 'courses');
 show('d1', slotState('banderole', 'perenoel', { card: 1 }), 300, 'banderole');
 show('d1', slotState('souvenirs', 'lutins'), 300, 'carte souvenir (sans photo)');
+show('e1', slotState('defis', 'lutins', { card: 2 }), 300, 'défi gentil n° 3');
+show('e1', slotState('gazette', 'lutins'), 420, 'gazette du Pôle Nord');
+show('e1', slotState('accessoires', 'perenoel'), 300, 'porte de lutin');
+show('e2', slotState('accessoires', 'lutins', { forms: { accessoires: { kind: 'books' } } }), 300, 'mini-livres');
+show('e2', slotState('accessoires', 'painepices', { forms: { accessoires: { kind: 'signs' } } }), 300, 'mini-panneaux');
+show('e2', slotState('accessoires', 'lutins', { forms: { accessoires: { kind: 'footprints' } } }), 300, 'traces de pas');
 </script>
 </body>
 </html>

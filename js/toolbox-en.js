@@ -436,6 +436,26 @@ export const FORM_EXAMPLES = {
     title: 'Elf joke of the day',
     jokes: 'Why can’t Christmas trees knit? Because they always drop their needles!\nWhat do you call a snowman with a six-pack? An abdominal snowman!\nWhat do elves learn in school? The elf-abet!\nHow does a snowman get around? By riding an icicle!\nWhat do you get when you cross a snowman and a vampire? Frostbite!\nWhy is Santa so good at karate? Because he has a black belt!\nWhat do reindeer hang on their Christmas trees? Horn-aments!\nWhat is every elf’s favorite kind of music? Wrap music!\nWho delivers presents to baby sharks at Christmas? Santa Jaws!\nWhat did one snowman say to the other snowman? Do you smell carrots?\nWhy did the gingerbread man go to the doctor? He was feeling crummy!\nWhat falls but never gets hurt? Snow!\nWhat is Santa’s favorite letter? The one you are going to write him!\nWhy does the elf never move when you look? Because it’s playing freeze tag!',
   },
+  defis: {
+    title: 'Elf kindness challenge',
+    challenges: 'Give someone in the house a surprise hug.\nSay three kind things at dinner tonight.\nHelp set the table without being asked.\nDraw a picture for someone you love.\nTidy up your toys while singing a Christmas song.\nSay thank you five times today.\nLeave a kind little note under a pillow.\nShare your snack with someone.\nDraw a picture for Grandma or Grandpa.\nHelp make dinner.\nMake someone who looks tired laugh.\nPick a toy to give to a child who needs one.\nWater the plants in the house.\nMake a Christmas card for your teacher.\nPut a few seeds outside for the birds.\nLet someone go first.\nMake your bed all by yourself.\nSing a Christmas song to the whole family.\nSay hello with a big smile to a neighbor.\nPrepare a little surprise for the elf.\nRead a story to someone smaller, or to a stuffed animal.\nPick up three pieces of litter outside, with a grown-up.\nSay “I love you” to someone in the house.\nThank the elf for all the mischief!',
+    done: 'Challenge done!',
+  },
+  gazette: {
+    name: 'The North Pole Gazette',
+    price: '1 kiss',
+    headline: 'Elf spotted in the kitchen!',
+    caption: 'The suspect, photographed early in the morning by the fridge.',
+    article: 'Big commotion at the North Pole last night: a mischievous elf was seen building an igloo out of sugar cubes. According to our sources, the elf also tasted the cookies and hid two socks in the Christmas tree. Santa, asked by our newsroom, says he is very proud of this little team. The children of the house are asked to keep their eyes open: more mischief is expected in the coming days. Important reminder: do not touch the elf, or the magic could fade away!',
+    weather: 'Snowflakes in the morning, hot cocoa in the afternoon.',
+    ads: 'Looking for a reindeer to walk. Write to the North Pole.\nFree: lonely sock, very good condition.\nToy workshop hiring: patience and good humor required.',
+  },
+  accessoires: {
+    kind: 'door',
+    name: 'Jolly Elf',
+    books: 'Mischief for Dummies\nThe Big Book of Pranks\nMy Secret Diary\nMagic Cookie Recipes\nMap of the North Pole\nHow Not to Get Touched',
+    signs: 'North Pole: 3,000 mi\nElf Workshop\nShh! Elf Sleeping\nKeep Out\nMischief This Way\nSecret Hideout\nToy Factory\nReindeer Exit',
+  },
   affiche: {
     title: 'POOP MUSEUM',
     sub: 'One of a kind in the world',

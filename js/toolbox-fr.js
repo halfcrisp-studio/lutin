@@ -434,6 +434,26 @@ export const FORM_EXAMPLES = {
     title: 'La blague du lutin',
     jokes: 'Pourquoi les sapins de Noël ne savent-ils pas tricoter ? Parce qu’ils perdent toujours leurs aiguilles !\nComment appelle-t-on un chat tombé dans un pot de peinture le jour de Noël ? Un chat-peint de Noël !\nQue dit une imprimante dans l’eau ? J’ai papier !\nQuel est le comble pour un électricien ? Ne pas être au courant !\nQue dit un oignon quand il se cogne ? Aïe !\nPourquoi les plongeurs plongent-ils toujours en arrière ? Parce que sinon, ils tombent dans le bateau !\nQu’est-ce qui a des dents mais ne mange jamais ? Un peigne !\nQuel est l’animal le plus heureux ? Le hibou, parce que sa femme est chouette !\nQue fait une fraise sur un cheval ? Tagada, tagada !\nPourquoi les poissons n’aiment-ils pas jouer au tennis ? Parce qu’ils ont peur du filet !\nQu’est-ce qui est petit, carré et jaune ? Un petit carré jaune !\nQue dit un bonhomme de neige à un autre bonhomme de neige ? « Tu ne sens pas la carotte ? »\nQuelle est la lettre préférée du Père Noël ? Celle que tu vas lui écrire !\nPourquoi le lutin ne bouge-t-il jamais quand tu le regardes ? Parce qu’il joue à 1, 2, 3, soleil !',
   },
+  defis: {
+    title: 'Défi gentil du lutin',
+    challenges: 'Faire un câlin surprise à quelqu’un de la maison.\nDire trois choses gentilles à table ce soir.\nAider à mettre la table sans qu’on le demande.\nFaire un dessin pour quelqu’un qu’on aime.\nRanger ses jouets en chantant une chanson de Noël.\nDire merci cinq fois aujourd’hui.\nLaisser un petit mot gentil sous un oreiller.\nPartager son goûter avec quelqu’un.\nFaire un dessin pour Papi ou Mamie.\nAider à préparer le repas.\nFaire rire quelqu’un qui a l’air fatigué.\nChoisir un jouet à donner à un enfant qui en a besoin.\nArroser les plantes de la maison.\nPréparer une carte de Noël pour la maîtresse ou le maître.\nPoser quelques graines dehors pour les oiseaux.\nLaisser passer quelqu’un devant soi.\nFaire son lit tout seul.\nChanter une chanson de Noël à toute la famille.\nDire bonjour avec un grand sourire à un voisin.\nPréparer une petite surprise pour le lutin.\nLire une histoire à un plus petit, ou à un doudou.\nRamasser trois papiers par terre dehors, avec un adulte.\nDire « je t’aime » à quelqu’un de la maison.\nRemercier le lutin pour toutes ses bêtises !',
+    done: 'Défi réussi !',
+  },
+  gazette: {
+    name: 'La Gazette du Pôle Nord',
+    price: '1 bisou',
+    headline: 'Un lutin aperçu dans la cuisine !',
+    caption: 'Le suspect, photographié au petit matin près du frigo.',
+    article: 'Grande agitation cette nuit au Pôle Nord : un lutin farceur a été aperçu en train de construire un igloo en morceaux de sucre. Selon nos informations, il aurait aussi goûté aux biscuits et caché deux chaussettes dans le sapin. Le Père Noël, interrogé par notre rédaction, se dit très fier de cette petite équipe. Les enfants de la maison sont invités à ouvrir l’œil : d’autres bêtises sont attendues dans les prochains jours. Rappel important : on ne touche pas au lutin, sous peine de lui faire perdre sa magie !',
+    weather: 'Flocons le matin, chocolat chaud l’après-midi.',
+    ads: 'Cherche renne pour promenade. Écrire au Pôle Nord.\nÀ donner : chaussette orpheline, très bon état.\nAtelier de jouets recrute : patience et bonne humeur exigées.',
+  },
+  accessoires: {
+    kind: 'door',
+    name: 'Lutin Farceur',
+    books: 'Les bêtises pour les nuls\nLe grand livre des farces\nMon journal secret\nRecettes de biscuits magiques\nCarte du Pôle Nord\nComment ne pas se faire toucher',
+    signs: 'Pôle Nord : 3 000 km\nAtelier du lutin\nChut ! Lutin endormi\nDéfense d’entrer\nPar ici les bêtises\nCachette secrète\nFabrique de jouets\nSortie des rennes',
+  },
   affiche: {
     title: 'MUSÉE DU CACA',
     sub: 'Collection unique au monde',
