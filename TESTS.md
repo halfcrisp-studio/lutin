@@ -6,8 +6,9 @@ Vérifié sans appareil : rendu des thèmes et des options (planches `dev/galler
 - La barre du haut (Un mot · Invitation · Idées · Outils) reste en haut quand on descend dans la page.
 - Le bouton « ? » ouvre « Où trouver quoi ? » ; un toucher sur « SOS » ou « Rappels » y emmène.
 - Sous l'aperçu, les cinq onglets (Contenu, Thème, Style, Décor, Format) se voient sans glisser et restent collés sous la barre quand on descend dans « Style ».
-- Thème : les vignettes se dessinent en une ou deux secondes ; toucher « Pirates » change l'aperçu.
-- Faire un mot en Pirates, passer à l'invitation (style Anniversaire), revenir au mot : Pirates est toujours là. Même chose avec un format (mot en A6, invitation en A6, retour au mot).
+- Thème : les cinq vignettes de Noël se dessinent en une ou deux secondes ; toucher « Jour du Grincheux » change l'aperçu.
+- Faire un mot en Jour du Grincheux, passer à l'invitation, revenir au mot : le Grincheux est toujours là. Même chose avec un format (mot en A6, invitation en A5, retour au mot).
+- Un téléphone qui avait gardé un thème mis de côté (Pirates…) revient sur Lutins de Noël sans erreur.
 - Les pastilles sous l'aperçu : toucher « A4 · portrait » ouvre l'onglet Format.
 - Boîte à outils > Modèles > Ordonnance : choisir le thème Licornes ; un bandeau propose « Médecins et Infirmiers », « Appliquer » le remet.
 - Fermer et rouvrir le site : le dernier écran, le thème et le format de chaque document sont revenus.
@@ -19,10 +20,10 @@ Vérifié sans appareil : rendu des thèmes et des options (planches `dev/galler
 - Ajouter 4 lutins, en toucher 2 : la signature les cite dans l'ordre des touchers.
 - Fermer et rouvrir le site : la collection de lutins, ceux qui signent et le dernier message sont toujours là.
 
-## Séance 1 bis : invitation (5 min)
-- Passer en « Une invitation d'anniversaire », changer prénom, âge, date : la carte se met à jour.
-- Imprimer en A6 : 4 cartes sur la feuille, traits de coupe sur les bords.
-- Enregistrer l'image : une seule carte, à envoyer par message.
+## Séance 1 bis : invitation des lutins (5 min)
+- Passer en « Une invitation » : « Les lutins vous invitent… au petit-déjeuner du Pôle Nord ! », signée par les lutins qui signent. Toucher « Balade des illuminations » : le thème et tous les exemples suivent, sauf un champ déjà changé.
+- Ne cocher qu'un lutin et un enfant : un nouvel exemple dit « Le lutin t'invite… ».
+- Imprimer : une carte A5 ; enregistrer l'image : une seule carte.
 - Fermer et rouvrir : les champs de l'invitation sont revenus à l'exemple (rien n'est gardé).
 
 ## Séance 1 ter : boîtes à idées et à outils (10 min)

@@ -106,7 +106,10 @@ export function buildScene(state) {
     state.showSignature ? signatureUnits(state.signers, t('signature.prefix'), t('signature.and')).map(prepare) : [];
   let blocks;
   if (state.mode === 'invite') {
-    blocks = invitationBlocks(state.invitation || {}, (v) => prepare(v.normalize('NFC')), state.occasion);
+    // The elves invite the children: their invitation is signed like their notes.
+    blocks = invitationBlocks(state.invitation || {}, (v) => prepare(v.normalize('NFC')));
+    const sig = signature();
+    if (sig.length) blocks.push({ units: sig, scale: 0.62, align: 'right', gapBefore: 0.5, signature: true });
   } else if (state.mode === 'form') {
     blocks = formBlocks(state, { prepare: (v) => prepare(v.normalize('NFC')), signature: signature(), align: state.align });
   } else {

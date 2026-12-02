@@ -38,7 +38,7 @@ import { mulberry32 } from './color.js';
 //  list instead of typed (a list, or a function of the state) · "~art" a big line
 //  drawing to colour in (art: { field, share }) · "~grid" the photos of the 24 nights
 //  (grid: { share }) · mirror: the whole card drawn as in a mirror.
-export const FORM_GROUPS = ['lutin', 'scene', 'noel', 'fete', 'jeux', 'plans', 'pratique'];
+export const FORM_GROUPS = ['lutin', 'scene', 'noel', 'fete', 'jeux', 'plans'];
 
 const MAX_CARDS = 48;
 const clean = (text) => keepNumbersTogether(String(text).trim());
@@ -135,7 +135,6 @@ export const FORMS = {
     multiline: ['traits', 'warning'],
     elves: false,
     kids: false,
-    suggest: 'police',
     start: { format: 'a4', orientation: 'portrait', fillSheet: false },
     photo: { share: 0.34, ratio: 0.8 },
     style: { title: [1.5, 0], subtitle: [0.7, 0.05], '~photo': [0, 0.35], elf: [0.95, 0.4], seen: [0.6, 0.4], traits: [0.6, 0.25], reward: [0.7, 0.45], warning: [0.55, 0.5] },
@@ -183,7 +182,6 @@ export const FORMS = {
     multiline: ['diagnosis', 'treatment'],
     elves: true,
     kids: true,
-    suggest: 'medecin',
     start: { format: 'a4', orientation: 'portrait', fillSheet: false },
     style: { title: [1.15, 0], office: [0.6, 0.05], patient: [0.75, 0.6], diagnosis: [0.75, 0.45], treatment: [0.75, 0.45], closing: [0.65, 0.45] },
     centered: ['title', 'office'],
@@ -544,7 +542,7 @@ export const FORMS = {
     dynamic: { list: (state) => shoppingText(state, tonight()) },
   },
   etiquette: {
-    group: 'pratique',
+    group: 'noel',
     fields: ['top', 'name', 'bottom'],
     multiline: [],
     elves: false,
@@ -552,18 +550,6 @@ export const FORMS = {
     start: { format: 'etiquette', orientation: 'landscape', fillSheet: true },
     style: { top: [0.6, 0], name: [1.5, 0.1], bottom: [0.55, 0.25] },
     centered: ['top', 'name', 'bottom'],
-  },
-  retablissement: {
-    group: 'pratique',
-    fields: ['title', 'to', 'message', 'from'],
-    multiline: ['message'],
-    elves: false,
-    kids: false,
-    suggest: 'retablissement',
-    start: { format: 'a5', orientation: 'portrait', fillSheet: false },
-    style: { title: [1.25, 0], to: [0.8, 0.45], message: [0.8, 0.45], from: [0.7, 0.55] },
-    centered: ['title', 'to'],
-    right: ['from'],
   },
 };
 export const FORM_IDS = Object.keys(FORMS);

@@ -3,6 +3,7 @@
 // look. Moving from one to another restores the look it had, so tuning the elves'
 // notes is never lost by making an invitation; the first time, a document starts
 // from its usual look. Every universe and every format works for every slot.
+import { OCCASION_THEME } from './invitation.js';
 import { FORMS, FORM_IDS } from './forms.js';
 import { universePatch } from './universes.js';
 import { localFormat } from './formats.js';
@@ -57,7 +58,7 @@ export function slotOf(s) {
  */
 export function startLook(slot, s = {}) {
   const base = { ...STYLE_DEFAULTS, customColors: [...STYLE_DEFAULTS.customColors], ...LAYOUT_DEFAULTS };
-  if (slot === 'invite') return { ...base, ...universePatch(s.occasion || 'anniversaire'), format: localFormat('a6'), fillSheet: true };
+  if (slot === 'invite') return { ...base, ...universePatch(OCCASION_THEME[s.occasion] || 'lutins'), format: localFormat('a5'), fillSheet: false };
   const form = FORMS[slot];
   if (!form) return { ...base, ...universePatch('lutins') };
   const theme = form.suggest ? { ...base, ...universePatch(form.suggest) } : pickLook({ ...base, ...s });

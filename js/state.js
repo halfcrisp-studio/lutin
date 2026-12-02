@@ -4,7 +4,7 @@ import { t } from './i18n.js';
 import { PALETTES } from './palettes.js';
 import { DECOR_SETS, FRAME_STYLES, PLACEMENTS } from './decor.js';
 import { ALL_FORMATS, localFormat } from './formats.js';
-import { OCCASIONS, exampleInvitation } from './invitation.js';
+import { OCCASIONS, OCCASION_THEME, exampleInvitation } from './invitation.js';
 import { UNIVERSES, universePatch } from './universes.js';
 import { FORM_IDS, getForm } from './forms.js';
 import { IDEAS_TABS, MATERIALS, TOOLS_TABS } from './toolbox.js';
@@ -29,7 +29,7 @@ export const DEFAULTS = {
   ...startLook('note'), // the look of the document in use (theme, text style, sheet layout)
   mode: 'note', // 'note' (message from the elves), 'invite' (party invitation), 'ideas' (idea box) or 'tools' (toolbox)
   panel: 'content', // tab under the preview: content, theme, style, decor or format (not saved)
-  occasion: 'anniversaire', // kind of party for invitations
+  occasion: 'petitdej', // what the elves invite the children to (invitations)
   looks: {}, // looks of the other documents (see looks.js): { invite: {...}, etiquette: {...} }
   card: 0, // which card of a set (coupons, place cards, treasure hunt) the preview shows (not saved)
   notePhoto: false, // the elf's photo on the notes
@@ -215,7 +215,7 @@ const usable = saved && typeof saved === 'object' && !Array.isArray(saved);
 export const state = sanitize(usable ? migrate({ ...DEFAULTS, ...saved }) : DEFAULTS);
 // Invitation and template fields (first name, age, date, address…) are never
 // saved: memory only.
-state.invitation = exampleInvitation(state.occasion);
+state.invitation = exampleInvitation(state.occasion, inviteCounts());
 state.forms = {};
 
 /** The message actually shown: the example until the user types their own. */
@@ -271,7 +271,6 @@ export function update(patch) {
 
 /** Does the sheet carry the elves' signature (names section)? */
 export function usesElves(s = state) {
-  if (s.mode === 'invite') return false;
   if (s.mode === 'ideas' && s.ideasTab === 'album') return false;
   if (s.mode === 'tools') {
     if (s.toolsTab === 'reminders') return false;
@@ -282,6 +281,7 @@ export function usesElves(s = state) {
 
 /** Does the text have forms "one child / several children" ("Le mot s'adresse à")? */
 export function usesRecipients(s = state) {
+  if (s.mode === 'invite') return true;
   if (s.mode === 'ideas') return s.ideasTab !== 'album';
   if (s.mode !== 'tools') return false;
   if (s.toolsTab === 'letters') return true;
@@ -322,17 +322,22 @@ export function resetForm(id) {
   update({ forms: { ...state.forms, [id]: {} } });
 }
 
+/** How many elves sign and children are invited (for the examples of the invitations). */
+function inviteCounts(s = state) {
+  return { signers: Math.max(1, s.signers.length), recipients: s.recipients };
+}
+
 /**
- * Pick the kind of party: its style is applied, and the example title and
- * message follow unless the parent already wrote their own.
+ * Pick what the elves invite the children to: its theme is applied, and every example
+ * field follows unless the parent already wrote their own.
  */
 export function setOccasion(occasion) {
   if (occasion === state.occasion || !OCCASIONS.includes(occasion)) return;
-  const before = exampleInvitation(state.occasion);
-  const after = exampleInvitation(occasion);
+  const before = exampleInvitation(state.occasion, inviteCounts());
+  const after = exampleInvitation(occasion, inviteCounts());
   const invitation = { ...state.invitation };
-  for (const k of ['title', 'message']) if (invitation[k] === before[k]) invitation[k] = after[k];
-  update({ occasion, invitation, ...universePatch(occasion) });
+  for (const k of Object.keys(after)) if (invitation[k] === before[k]) invitation[k] = after[k];
+  update({ occasion, invitation, ...universePatch(OCCASION_THEME[occasion]) });
 }
 
 export function setInvitationField(key, value) {

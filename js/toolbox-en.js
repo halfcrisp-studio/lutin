@@ -340,9 +340,9 @@ export const FORM_EXAMPLES = {
     list: 'Nothing to buy for now: add nights to the plan.',
   },
   etiquette: {
-    top: 'This bag belongs to',
-    name: 'Camille',
-    bottom: '',
+    top: 'To',
+    name: 'Sam',
+    bottom: 'From the elves',
   },
   code: {
     mode: 'shift',
@@ -413,12 +413,6 @@ export const FORM_EXAMPLES = {
     items: 'Santa poop: dark chocolate from the North Pole\nReindeer poop: small but precious\nSnowman poop: all white and very cold\nUnicorn poop: every color of the rainbow\nGrumpy poop: green, of course\nElf poop: tiny and full of glitter\nDragon poop: careful, it’s hot!\nPenguin poop: brought back from the ice',
     bottom: 'Do not touch',
   },
-  retablissement: {
-    title: 'Get well soon!',
-    to: 'For you',
-    message: "We're thinking of you so much.\nGet lots of rest, take care of yourself, and feel better soon: we can't wait to see you feeling great again!",
-    from: 'Hugs and kisses from the whole family',
-  },
 };
 
 // One tap fills fields: the label's top line, the sign's text, a whole treasure hunt.
@@ -448,18 +442,13 @@ export const FORM_PRESETS = {
   ],
   banderole: [
     { id: 'noel', values: { text: 'MERRY CHRISTMAS' } },
-    { id: 'anniversaire', values: { text: 'HAPPY BIRTHDAY' } },
     { id: 'lutin', values: { text: 'WELCOME ELF' } },
     { id: 'bravo', values: { text: 'HOORAY' } },
   ],
   etiquette: [
-    { id: 'sac', values: { top: 'This bag belongs to' } },
-    { id: 'trousse', values: { top: 'This pencil case belongs to' } },
-    { id: 'cahier', values: { top: 'This notebook belongs to' } },
-    { id: 'livre', values: { top: 'This book belongs to' } },
-    { id: 'gouter', values: { top: 'This lunch box belongs to' } },
-    { id: 'cadeau', values: { top: 'For' } },
+    { id: 'cadeau', values: { top: 'To', bottom: 'From the elves' } },
     { id: 'renne', values: { top: 'Caution!', name: 'Reindeer Poop', bottom: 'Collected at the North Pole' } },
+    { id: 'ouvrir', values: { top: 'Open on', name: 'December 24', bottom: 'Signed: the elves' } },
   ],
   panneau: [
     { id: 'touch', values: { text: 'Do not touch me!', sub: 'The elf is on a mission' } },
@@ -476,24 +465,6 @@ export const FORM_PRESETS = {
         step: 'Clue #',
         clues: 'Go where the milk stays nice and cold: a clue is waiting for you there.\nI sparkle at the very top of the tree… look right below me.\nWhere we brush our teeth, look behind the toothpaste.\nLook near your favorite shoes.\nYou rest your head there every night: slide your hand under the pillow.\nLast clue! The treasure is hidden where we hang the coats.',
         final: 'You did it! The elf left a treasure for you!',
-      },
-    },
-    {
-      id: 'paques',
-      values: {
-        title: 'Easter egg hunt',
-        step: 'Clue #',
-        clues: 'The Easter Bunny has been here! Start by looking where we put our boots.\nAn egg is hiding near the flowers or houseplants.\nLook where the toys are kept, right behind the biggest one.\nNear where we eat, under a chair, there is a clue.\nLast clue! The big basket is hidden where we hang the coats.',
-        final: "You did it! You found all of the Easter Bunny's eggs!",
-      },
-    },
-    {
-      id: 'pirates',
-      values: {
-        title: 'Pirate treasure hunt',
-        step: 'Clue #',
-        clues: 'Ahoy, matey! Your map starts where we keep the boots.\nThe captain hid the second clue where our ship sails at bathtime: the bathtub!\nTake three steps toward the big chest: open the toy closet.\nMystery Island is where we sleep: look under the blanket.\nLast clue! The treasure is right near the kitchen, where the yummy food is.',
-        final: 'Well done, matey! The treasure is yours!',
       },
     },
   ],
@@ -578,3 +549,57 @@ export const REBUS_WORDS = [
   ['bandage', 'bandage'],
   ['mask', 'venetian-mask'],
 ];
+
+// Invitations from the elves (the invitation tab): the example of each field, for each thing
+// the elves invite the children to. The top line is the same for all.
+export const INVITE_EXAMPLES = {
+  title: '{s:The elf invites|The elves invite} you…',
+  petitdej: {
+    event: 'to a North Pole breakfast!',
+    message: 'Come in your pajamas: hot cocoa, pancakes and surprises are waiting for you.',
+    date: 'Tomorrow morning',
+    time: 'As soon as you wake up',
+    place: 'In the kitchen',
+    rsvp: 'Dress code: pajamas and slippers',
+  },
+  cinema: {
+    event: 'to a Christmas movie night!',
+    message: 'Popcorn, a cozy blanket and a Christmas movie picked by {s:me|us}. Get comfy!',
+    date: 'Tonight',
+    time: 'After dinner',
+    place: 'In the living room',
+    rsvp: 'Bring: {d:your favorite stuffed animal|your favorite stuffed animals}',
+  },
+  biscuits: {
+    event: 'to the Christmas cookie workshop!',
+    message: 'We will knead, cut and decorate cookies… and taste a few!',
+    date: 'Saturday',
+    time: 'At 3 p.m.',
+    place: 'In the kitchen',
+    rsvp: 'Dress code: apron and clean hands',
+  },
+  sapin: {
+    event: 'to decorate the tree!',
+    message: '{s:I|We} need help: the ornaments, the tinsel and the star are waiting for you!',
+    date: 'This weekend',
+    time: 'At 4 p.m.',
+    place: 'By the Christmas tree',
+    rsvp: 'Special mission: put the star on top',
+  },
+  illuminations: {
+    event: 'to see the Christmas lights!',
+    message: 'We are going out to admire the Christmas lights in the neighborhood, with hot cocoa to warm up.',
+    date: 'Tonight',
+    time: 'When it gets dark',
+    place: 'Meet at the front door',
+    rsvp: 'Dress code: hat, scarf and gloves',
+  },
+  pyjama: {
+    event: 'to a Christmas pajama party!',
+    message: 'Stories, hot cocoa and flashlights: the coziest night of the winter!',
+    date: 'Friday night',
+    time: 'At 7 p.m.',
+    place: 'In the living room',
+    rsvp: 'Dress code: your best pajamas',
+  },
+};

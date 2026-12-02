@@ -9,14 +9,14 @@ import { t } from '../js/i18n.js';
 export function slotState(slot, universe, overrides = {}) {
   const base = {
     ...DEFAULTS,
-    ...startLook(slot, { occasion: 'anniversaire' }),
+    ...startLook(slot, { occasion: 'petitdej' }),
     ...universePatch(universe),
     signers: ['Lutin Farceur', 'Biscotte'],
     showSignature: true,
     text: t('message.example'),
     ...overrides,
   };
-  if (slot === 'invite') return { ...base, mode: 'invite', occasion: 'anniversaire', invitation: exampleInvitation('anniversaire') };
+  if (slot === 'invite') return { ...base, mode: 'invite', occasion: 'petitdej', invitation: exampleInvitation('petitdej', { signers: 2, recipients: 2 }) };
   if (slot === 'note') return { ...base, mode: 'note' };
   return { ...base, mode: 'form', formId: slot, forms: overrides.forms || {} };
 }

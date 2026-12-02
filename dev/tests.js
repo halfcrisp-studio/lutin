@@ -24,7 +24,7 @@ import { bingoPool, rebusText } from '../js/forms.js';
 import { albumImage, albumKey, albumNights, removeAlbumPhoto, setAlbumPhoto } from '../js/album.js';
 import { sceneState } from '../js/document.js';
 import { getDecorSet } from '../js/decor.js';
-import { OCCASIONS } from '../js/invitation.js';
+import { OCCASIONS, OCCASION_THEME, exampleInvitation } from '../js/invitation.js';
 import { DEFAULTS, MODES, PANELS, sanitizeLook, usesElves, usesRecipients } from '../js/state.js';
 import { buildScene, drawScene } from '../js/render.js';
 import fr from '../js/strings-fr.js';
@@ -101,11 +101,10 @@ check('slots: note, invitation and every template', SLOTS.join() === ['note', 'i
 check('slot of a note, idea box, letters, reminders', ['note', 'ideas'].every((m) => slotOf({ mode: m }) === 'note') && slotOf({ mode: 'tools', toolsTab: 'letters' }) === 'note' && slotOf({ mode: 'tools', toolsTab: 'reminders' }) === 'note');
 check('slot of an invitation', slotOf({ mode: 'invite' }) === 'invite');
 check('slot of each template', FORM_IDS.every((id) => slotOf({ mode: 'tools', toolsTab: 'models', formId: id }) === id));
-for (const slot of SLOTS) check(`start look of ${slot} has every look setting`, LOOK_KEYS.every((k) => k in startLook(slot, { occasion: 'pyjama', universe: 'pirates' })));
-check('invitation starts with its party universe, A6, four per sheet', (() => { const l = startLook('invite', { occasion: 'pyjama' }); return l.universe === 'pyjama' && l.format === localFormat('a6') && l.fillSheet; })());
-check('prescription starts with its suggested universe', startLook('ordonnance').universe === 'medecin');
-check('get-well card starts with its universe, A5', (() => { const l = startLook('retablissement'); return l.universe === 'retablissement' && l.format === localFormat('a5'); })());
-check('label adopts the look in use, as a landscape sheet of ten', (() => { const l = startLook('etiquette', { ...startLook('note'), ...universePatch('pirates') }); return l.universe === 'pirates' && l.format === localFormat('etiquette') && l.orientation === 'landscape' && l.fillSheet; })());
+for (const slot of SLOTS) check(`start look of ${slot} has every look setting`, LOOK_KEYS.every((k) => k in startLook(slot, { occasion: 'pyjama', universe: 'grognon' })));
+check('invitation starts with the theme of what the elves invite to, one A5 card', (() => { const l = startLook('invite', { occasion: 'illuminations' }); return l.universe === 'neige' && l.format === localFormat('a5') && !l.fillSheet; })());
+check('a template suggests only a theme that exists', FORM_IDS.every((id) => !FORMS[id].suggest || UNIVERSES.some((u) => u.id === FORMS[id].suggest)) && startLook('billet').universe === 'perenoel');
+check('label adopts the look in use, as a landscape sheet of ten', (() => { const l = startLook('etiquette', { ...startLook('note'), ...universePatch('grognon') }); return l.universe === 'grognon' && l.format === localFormat('etiquette') && l.orientation === 'landscape' && l.fillSheet; })());
 check('a look copy does not share its color list', (() => { const a = startLook('note'); const b = pickLook(a); b.customColors.push('#000000'); return a.customColors.length === 3; })());
 check('patch split: look settings apart', (() => { const [look, rest] = splitLook({ mode: 'invite', fontId: 'chewy', format: 'a5' }); return look.fontId === 'chewy' && look.format === 'a5' && rest.mode === 'invite' && !('mode' in look); })());
 
@@ -168,7 +167,7 @@ check('code: scramble keeps the first and last letters and the letters, the same
   return w[0] === 'l' && w.at(-1) === 'n' && [...w].sort().join('') === [...'lutin'].sort().join('') && w !== 'lutin' && w === scrambleWord('lutin') && scrambleWord('abc') === 'abc' && scrambleWord('book') === 'book' && scrambleWords('un lutin !') === scrambleWords('un lutin !');
 })());
 check('code: the alphabets, numbers, Morse and the pirate code have a key card', CODE_MODES.every((m) => hasKey(m) === ['shift', 'atbash', 'numbers', 'morse', 'pigpen'].includes(m)) && CODE_MODES.length === 9);
-const withForms = (id, forms, extra = {}) => ({ ...setState(id), forms, decorSet: 'pirates', ...extra });
+const withForms = (id, forms, extra = {}) => ({ ...setState(id), forms, decorSet: 'cadeaux', ...extra });
 check('code: the message and, for a code with a key, a key card; one card for the other codes', formCount(setState('code')) === 2 && ['atbash', 'numbers', 'morse', 'pigpen'].every((mode) => formCount(withForms('code', { code: { mode } })) === 2) && ['reverse', 'scramble', 'vowels', 'mirror'].every((mode) => formCount(withForms('code', { code: { mode } })) === 1));
 check('code: a choice is always one of the options', formValue(withForms('code', { code: { mode: 'nope' } }), 'code', 'mode') === 'shift' && formValue(withForms('code', { code: { mode: 'mirror' } }), 'code', 'mode') === 'mirror' && choiceList('code', 'mode', setState('code')).join() === CODE_MODES.join());
 {
@@ -221,7 +220,7 @@ check('code: a choice is always one of the options', formValue(withForms('code',
   check('maze: a perfect maze, its way through crosses no wall, the same seed gives the same maze', ok && mazeSize('easy').join() === '6,8' && mazeSize('easy', 'landscape').join() === '8,6');
   const st = withForms('labyrinthe', {});
   const block = formBlocks(st, {}).find((b) => b.photo?.puzzle);
-  check('maze: the goal is a drawing of the theme (a treasure for the pirates), the answer key on a second card when asked', block && block.photo.puzzle.endIcon === 'treasure-chest' && !block.photo.puzzle.path && formCount(withForms('labyrinthe', { labyrinthe: { solution: 'yes' } })) === 2);
+  check('maze: the goal is a drawing of the theme (a gift), the answer key on a second card when asked', block && block.photo.puzzle.endIcon === 'gift' && !block.photo.puzzle.path && formCount(withForms('labyrinthe', { labyrinthe: { solution: 'yes' } })) === 2);
 }
 {
   // Rebus: known words become drawings (plurals, elisions), the others stay.
@@ -239,10 +238,10 @@ check('code: a choice is always one of the options', formValue(withForms('code',
   // Bingo: one card per player (no drawing twice on a card), then the sheet of drawings to pull from a hat.
   const st = withForms('bingo', { bingo: { players: 'A\nB\nC', size: '4' } });
   const cards = Array.from({ length: formCount(st) }, (_, card) => formBlocks({ ...st, card }, {}).find((b) => b.photo?.grid).photo.grid.items.map((it) => it.art));
-  const pool = bingoPool('pirates', 4);
+  const pool = bingoPool('cadeaux', 4);
   check('bingo: a card per player with different drawings, all of them on the sheet to draw from', cards.length === 4 && cards.slice(0, 3).every((c) => c.length === 16 && new Set(c).size === 16 && c.every((a) => pool.includes(a))) && cards[3].length === 20 && cards[0].join() !== cards[1].join() && pool.every((a) => ICONS[a]));
   const cal = formBlocks(withForms('calendrier', {}), {}).find((b) => b.photo?.grid).photo.grid;
-  check('calendar: 24 numbered boxes with drawings of the theme', cal.items.length === 24 && cal.items.map((it) => it.label).join() === Array.from({ length: 24 }, (_, i) => i + 1).join() && cal.items.every((it) => getDecorSet('pirates').icons.includes(it.art)));
+  check('calendar: 24 numbered boxes with drawings of the theme', cal.items.length === 24 && cal.items.map((it) => it.label).join() === Array.from({ length: 24 }, (_, i) => i + 1).join() && cal.items.every((it) => getDecorSet('cadeaux').icons.includes(it.art)));
 }
 check('code: the clue follows the code, unless typed', formValue(setState('code'), 'code', 'hint') !== formValue(withForms('code', { code: { mode: 'mirror' } }), 'code', 'hint') && formValue(withForms('code', { code: { hint: 'à moi' } }), 'code', 'hint') === 'à moi');
 {
@@ -259,11 +258,11 @@ check('banner: one card per visible character, spaces make none', formCount(with
 check('banner: each card holds one big letter', formBlocks({ ...withForms('banderole', { banderole: { text: 'JOY' } }), card: 1 }, {}).map((b) => b.paragraphs.join('')).join() === 'O' && formBlocks({ ...withForms('banderole', { banderole: { text: 'JOY' } }), card: 2 }, {})[0].scale > 2);
 check('colouring page: the drawings are those of the theme, and a big drawing is in the page', (() => {
   const st = withForms('coloriage', {});
-  const icons = getDecorSet('pirates').icons;
+  const icons = getDecorSet('cadeaux').icons;
   const art = formBlocks(st, {}).find((b) => b.photo?.art);
   return choiceList('coloriage', 'drawing', st).join() === icons.join() && art && art.photo.art === icons[0] && formValue(withForms('coloriage', { coloriage: { drawing: icons[2] } }), 'coloriage', 'drawing') === icons[2] && formValue(withForms('coloriage', { coloriage: { drawing: 'zzz' } }), 'coloriage', 'drawing') === icons[0];
 })());
-check('colouring page: the choice does not write itself on the page', !formBlocks(withForms('coloriage', {}), {}).some((b) => (b.paragraphs || []).some((p) => p === 'shield' || p === 'pirate-flag')));
+check('colouring page: the choice does not write itself on the page', !formBlocks(withForms('coloriage', {}), {}).some((b) => (b.paragraphs || []).some((p) => p === 'gift' || p === 'bell')));
 check('poster of the nights: a grid of 24, 4 x 6 upright and 6 x 4 across, wider cells', (() => {
   const grid = (orientation) => formBlocks({ ...withForms('album', {}), orientation }, {}).find((b) => b.photo?.grid).photo;
   const up = grid('portrait');
@@ -324,7 +323,9 @@ check('every universe has its palette, font, drawings and names', UNIVERSES.ever
 }));
 check('every universe group has a name and members', UNIVERSE_GROUPS.every((g) => fr[`universe.group.${g}`] && en[`universe.group.${g}`] && UNIVERSES.some((u) => u.group === g)));
 check('universe ids are unique', new Set(UNIVERSES.map((u) => u.id)).size === UNIVERSES.length);
-check('each party kind has its universe', OCCASIONS.every((o) => UNIVERSES.some((u) => u.id === o)));
+check('each invitation has an elves theme', OCCASIONS.every((o) => UNIVERSES.some((u) => u.id === OCCASION_THEME[o])));
+check('invitations: the elves invite; every example reads well for one or several elves and children', OCCASIONS.every((o) => [1, 2].every((signers) => [1, 2].every((recipients) => Object.values(exampleInvitation(o, { signers, recipients })).every((v) => v && !/[{}|]/.test(v))))) &&
+  (locale === 'en' ? exampleInvitation('petitdej', { signers: 2 }).title === 'The elves invite you…' : exampleInvitation('petitdej', { signers: 1, recipients: 1 }).title === 'Le lutin t’invite…' && exampleInvitation('petitdej', { signers: 2, recipients: 2 }).title === 'Les lutins vous invitent…'));
 check('four formats in the language, each with a name in both languages and a sheet layout', FORMATS.length === 4 && FORMATS.every((f) => SHEET_CELLS[f]) && ALL_FORMATS.every((f) => fr[`layout.format.${f}`] && fr[`layout.format.short.${f}`] && en[`layout.format.${f}`] && en[`layout.format.short.${f}`] && SHEET_CELLS[f]));
 check('formats: the sheet is A4 or US Letter, the four formats are the language\'s own', FORMATS[0] === SHEET_FORMAT && FORMATS.every((f) => localFormat(f) === f) && SHEET_FORMAT === localFormat('a4') && Math.abs(noteSizePx(SHEET_FORMAT, 'portrait').wMm - SHEET_MM[0]) < 0.01 && (locale === 'en' ? SHEET_MM.join() === '215.9,279.4' : SHEET_MM.join() === '210,297'));
 check('formats: a format of the other language becomes its twin (saves, shared links)', (() => { const look = { ...DEFAULTS, format: 'a4' }; const other = { ...DEFAULTS, format: 'letter' }; return sanitizeLook(look).format === localFormat('a4') && sanitizeLook(other).format === localFormat('letter') && FORMATS.includes(sanitizeLook(look).format); })());

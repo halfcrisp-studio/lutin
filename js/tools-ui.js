@@ -31,7 +31,6 @@ export const MODEL_ICONS = {
   plan: 'calendar-days',
   courses: 'shopping-basket',
   etiquette: 'tag',
-  retablissement: 'heart-handshake',
   code: 'lock-keyhole',
   coloriage: 'palette',
   banderole: 'flag-triangle-right',

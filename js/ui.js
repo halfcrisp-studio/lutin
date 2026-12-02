@@ -182,7 +182,7 @@ function inviteContent() {
         ),
       ),
       fieldInput('title'),
-      h('div', { class: 'field-row' }, fieldInput('name', { max: 40 }), fieldInput('age', { numeric: true, max: 3, small: true })),
+      fieldInput('event'),
       fieldInput('message', { multiline: true }),
       fieldInput('date'),
       fieldInput('time'),

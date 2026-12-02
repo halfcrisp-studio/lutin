@@ -338,9 +338,9 @@ export const FORM_EXAMPLES = {
     list: 'Rien à acheter pour l’instant : ajoute des soirs dans le plan.',
   },
   etiquette: {
-    top: 'Ce sac appartient à',
+    top: 'Pour',
     name: 'Camille',
-    bottom: '',
+    bottom: 'De la part des lutins',
   },
   code: {
     mode: 'shift',
@@ -411,12 +411,6 @@ export const FORM_EXAMPLES = {
     items: 'Crotte de Père Noël : chocolat noir du Pôle Nord\nCrotte de renne : petite mais précieuse\nCrotte de bonhomme de neige : toute blanche et toute froide\nCrotte de licorne : aux couleurs de l’arc-en-ciel\nCrotte de Grincheux : verte, évidemment\nCrotte de lutin : minuscule et pleine de paillettes\nCrotte de dragon : attention, ça brûle !\nCrotte de pingouin : rapportée de la banquise',
     bottom: 'Ne pas toucher',
   },
-  retablissement: {
-    title: 'Bon rétablissement !',
-    to: 'Pour toi',
-    message: 'On pense très fort à toi.\nRepose-toi bien, prends soin de toi et guéris vite : on a hâte de te revoir en pleine forme !',
-    from: 'Plein de bisous de toute la famille',
-  },
 };
 
 // One tap fills fields: the label's top line, the sign's text, a whole treasure hunt.
@@ -446,18 +440,13 @@ export const FORM_PRESETS = {
   ],
   banderole: [
     { id: 'noel', values: { text: 'JOYEUX NOËL' } },
-    { id: 'anniversaire', values: { text: 'JOYEUX ANNIVERSAIRE' } },
     { id: 'lutin', values: { text: 'BIENVENUE LUTIN' } },
     { id: 'bravo', values: { text: 'BRAVO' } },
   ],
   etiquette: [
-    { id: 'sac', values: { top: 'Ce sac appartient à' } },
-    { id: 'trousse', values: { top: 'Cette trousse appartient à' } },
-    { id: 'cahier', values: { top: 'Ce cahier appartient à' } },
-    { id: 'livre', values: { top: 'Ce livre appartient à' } },
-    { id: 'gouter', values: { top: 'Cette boîte à goûter appartient à' } },
-    { id: 'cadeau', values: { top: 'Pour' } },
+    { id: 'cadeau', values: { top: 'Pour', bottom: 'De la part des lutins' } },
     { id: 'renne', values: { top: 'Attention !', name: 'Crottes de renne', bottom: 'Ramassées au Pôle Nord' } },
+    { id: 'ouvrir', values: { top: 'À ouvrir le', name: '24 décembre', bottom: 'Signé : les lutins' } },
   ],
   panneau: [
     { id: 'touch', values: { text: 'Ne me touche pas !', sub: 'Le lutin est en mission' } },
@@ -474,24 +463,6 @@ export const FORM_PRESETS = {
         step: 'Indice n°',
         clues: 'Va là où l’on garde le lait bien frais : un indice t’y attend.\nJe brille tout en haut du sapin… regarde juste en dessous.\nLà où l’on se lave les dents, regarde sous la serviette.\nCherche près de tes chaussures préférées.\nTu y poses ta tête chaque soir : glisse la main sous l’oreiller.\nDernier indice ! Le trésor est caché là où l’on range les manteaux.',
         final: 'Bravo ! Le lutin a laissé un trésor pour toi !',
-      },
-    },
-    {
-      id: 'paques',
-      values: {
-        title: 'Chasse aux œufs',
-        step: 'Indice n°',
-        clues: 'Les cloches sont passées ! Commence par chercher là où l’on met les bottes.\nUn œuf se cache près des fleurs ou des plantes de la maison.\nRegarde là où l’on range les jouets, juste derrière le plus gros.\nPrès de l’endroit où l’on mange, sous une chaise, il y a un indice.\nDernier indice ! Le grand panier est caché là où l’on range les manteaux.',
-        final: 'Bravo ! Tu as trouvé tous les œufs des cloches !',
-      },
-    },
-    {
-      id: 'pirates',
-      values: {
-        title: 'Chasse au trésor des pirates',
-        step: 'Indice n°',
-        clues: 'Moussaillon, ta carte commence là où l’on range les bottes.\nLe capitaine a caché le deuxième indice près du bateau des bains : la baignoire !\nTrois pas vers le grand coffre : ouvre le placard aux jouets.\nL’île mystérieuse est là où l’on dort : regarde sous la couverture.\nDernier indice ! Le trésor est tout près de la cuisine, là où il fait bon manger.',
-        final: 'Bravo, moussaillon ! Le trésor est à toi !',
       },
     },
   ],
@@ -572,3 +543,57 @@ export const REBUS_WORDS = [
   ['pansement', 'bandage'],
   ['masque', 'venetian-mask'],
 ];
+
+// Invitations from the elves (the "Une invitation" tab): the example of each field, for each thing
+// the elves invite the children to. The top line is the same for all.
+export const INVITE_EXAMPLES = {
+  title: '{s:Le lutin|Les lutins} {d:t’|vous }{s:invite|invitent}…',
+  petitdej: {
+    event: 'au petit-déjeuner du Pôle Nord !',
+    message: '{d:Viens|Venez} en pyjama : chocolat chaud, crêpes et surprises {d:t’attendent|vous attendent}.',
+    date: 'Demain matin',
+    time: 'Dès le réveil',
+    place: 'Dans la cuisine',
+    rsvp: 'Tenue : pyjama et chaussons',
+  },
+  cinema: {
+    event: 'à une soirée cinéma de Noël !',
+    message: 'Pop-corn, plaid et un film de Noël choisi par {s:moi|nous}. {d:Installe-toi|Installez-vous} bien !',
+    date: 'Ce soir',
+    time: 'Après le dîner',
+    place: 'Dans le salon',
+    rsvp: 'À apporter : {d:ton doudou préféré|vos doudous préférés}',
+  },
+  biscuits: {
+    event: 'à l’atelier biscuits de Noël !',
+    message: 'On va pétrir, découper et décorer des biscuits… et en goûter quelques-uns !',
+    date: 'Samedi',
+    time: 'À 15 h',
+    place: 'Dans la cuisine',
+    rsvp: 'Tenue : tablier et mains propres',
+  },
+  sapin: {
+    event: 'à décorer le sapin !',
+    message: '{s:J’ai|Nous avons} besoin d’aide : les boules, les guirlandes et l’étoile {d:t’attendent|vous attendent} !',
+    date: 'Ce week-end',
+    time: 'À 16 h',
+    place: 'Au pied du sapin',
+    rsvp: 'Mission spéciale : poser l’étoile tout en haut',
+  },
+  illuminations: {
+    event: 'à la balade des illuminations !',
+    message: 'On part admirer les lumières de Noël du quartier, avec un chocolat chaud pour se réchauffer.',
+    date: 'Ce soir',
+    time: 'À la nuit tombée',
+    place: 'Rendez-vous devant la porte',
+    rsvp: 'Tenue : bonnet, écharpe et gants',
+  },
+  pyjama: {
+    event: 'à une soirée pyjama de Noël !',
+    message: 'Histoires, chocolat chaud et lampe de poche : la soirée la plus douillette de l’hiver !',
+    date: 'Vendredi soir',
+    time: 'À 19 h',
+    place: 'Dans le salon',
+    rsvp: 'Tenue : {d:ton plus beau pyjama|vos plus beaux pyjamas}',
+  },
+};

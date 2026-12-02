@@ -4,7 +4,7 @@ import { INK_BLACK, ensureContrast } from './color.js';
 // pastel sets: their light fill is drawn with a thin border in a darker shade
 // of the same hue (that border reaches the contrast instead). A set may give its
 // own border colors (`lines`): the thieves' yellow is bordered in black.
-export const PALETTE_GROUPS = ['simple', 'festive', 'pastel', 'vivid', 'universe'];
+export const PALETTE_GROUPS = ['simple', 'festive', 'pastel', 'vivid'];
 export const PASTEL_LINE_CONTRAST = 3.2;
 
 export const PALETTES = [
@@ -16,6 +16,7 @@ export const PALETTES = [
   { id: 'pain', group: 'festive', colors: ['#8B4513', '#B71C1C', '#2E7D32', '#A0522D'] },
   { id: 'givre', group: 'festive', colors: ['#0277BD', '#283593', '#5E35B1', '#00838F'] },
   { id: 'dore', group: 'festive', colors: ['#9C7A00', '#B71C1C', '#1B5E20'] },
+  { id: 'grognon', group: 'festive', colors: ['#4C8C00', '#2E7D32', '#3E7B00', '#1B5E20'] },
 
   { id: 'pastel', group: 'pastel', pastel: true, colors: ['#F8BBD0', '#C5CAE9', '#B2DFDB', '#FFCCBC', '#B3E5FC', '#E1BEE7'] },
   { id: 'macarons', group: 'pastel', pastel: true, colors: ['#F4A6B7', '#A8D8B9', '#FFD59E', '#A7C7E7', '#D7B8F3'] },
@@ -27,34 +28,7 @@ export const PALETTES = [
   { id: 'ocean', group: 'vivid', colors: ['#01579B', '#0277BD', '#00838F', '#00695C'] },
   { id: 'foret', group: 'vivid', colors: ['#33691E', '#5D4037', '#2E7D32', '#827717'] },
   { id: 'tropical', group: 'vivid', colors: ['#D81B60', '#E65100', '#00897B', '#1565C0'] },
-  { id: 'halloween', group: 'vivid', colors: ['#E65100', '#6A1B9A', '#2E7D32', INK_BLACK] },
   { id: 'chocolat', group: 'vivid', colors: ['#4E342E', '#6D4C41', '#8D6E63', '#BF360C'] },
-
-  { id: 'heros', group: 'universe', colors: ['#D50000', '#0D47A1', '#E65100', '#212121'] },
-  { id: 'araignee', group: 'universe', colors: ['#C62828', '#1565C0', INK_BLACK] },
-  { id: 'grognon', group: 'universe', colors: ['#4C8C00', '#2E7D32', '#3E7B00', '#1B5E20'] },
-  { id: 'magie', group: 'universe', colors: ['#7B1E2B', '#9C6B00', '#1A237E', '#00695C'] },
-  { id: 'idoles', group: 'universe', colors: ['#7B1FA2', '#D6007A', '#00838F', INK_BLACK] },
-  { id: 'chiots', group: 'universe', colors: ['#1E40AF', '#D32F2F', '#E65100', '#B45309'] },
-  { id: 'princesse', group: 'universe', pastel: true, colors: ['#F48FB1', '#CE93D8', '#FFD54F', '#90CAF9'] },
-  { id: 'police', group: 'universe', colors: ['#0D47A1', '#C62828', '#1565C0', INK_BLACK] },
-  { id: 'voleurs', group: 'universe', pastel: true, colors: ['#FFD600', INK_BLACK, '#FFC400'], lines: [INK_BLACK] },
-  { id: 'pyjama', group: 'universe', pastel: true, colors: ['#B39DDB', '#90CAF9', '#F8BBD0', '#FFE082'] },
-  { id: 'fete', group: 'universe', colors: ['#D81B60', '#7B1FA2', '#0277BD', '#E65100', '#2E7D32'] },
-  { id: 'boum', group: 'universe', colors: ['#AA00FF', '#C51162', '#00838F', '#6200EA', INK_BLACK] },
-  { id: 'pirates', group: 'universe', colors: ['#5D4037', '#B71C1C', INK_BLACK, '#9C7A00'] },
-  { id: 'dino', group: 'universe', colors: ['#33691E', '#E65100', '#5D4037', '#00695C'] },
-  { id: 'espace', group: 'universe', colors: ['#1A237E', '#6A1B9A', '#00838F', '#C2185B'] },
-  { id: 'sirenes', group: 'universe', colors: ['#00838F', '#00796B', '#7B1FA2', '#D81B60'] },
-  { id: 'chevaliers', group: 'universe', colors: ['#1A237E', '#B71C1C', '#9C7A00', '#424242'] },
-  { id: 'medecin', group: 'universe', colors: ['#1565C0', '#00838F', '#2E7D32', '#C2185B'] },
-  { id: 'paques', group: 'universe', colors: ['#D81B60', '#2E7D32', '#B26A00', '#1565C0', '#8E24AA'] },
-  { id: 'galette', group: 'universe', colors: ['#9C7A00', '#6A1B9A', '#B71C1C', '#1B5E20'] },
-  { id: 'amour', group: 'universe', colors: ['#C2185B', '#D32F2F', '#AD1457', '#880E4F'] },
-  { id: 'rentree', group: 'universe', colors: ['#1565C0', '#C62828', '#B26A00', '#2E7D32'] },
-  { id: 'cirque', group: 'universe', colors: ['#C62828', '#B26A00', '#1565C0', '#2E7D32', '#6A1B9A'] },
-  { id: 'souris', group: 'universe', colors: ['#5C6BC0', '#D81B60', '#00897B', '#8D6E63'] },
-  { id: 'jardin', group: 'universe', colors: ['#2E7D32', '#C2185B', '#6A1B9A', '#E65100'] },
 ];
 
 export function getPalette(id) {
