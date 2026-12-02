@@ -148,8 +148,8 @@ const setState = (id, forms = {}) => ({ formId: id, forms, signers: ['A'], recip
 check('sets: coupons, place cards, treasure hunt', isSet('bons') && isSet('marqueplace') && isSet('chasse') && !isSet('ordonnance') && formCount(setState('bons')) === 10 && formCount(setState('marqueplace')) === 4 && formCount(setState('chasse')) === 7);
 check('sets: one card per line, a final card for the hunt', formCount(setState('chasse', { chasse: { clues: 'a\nb\nc', final: '' } })) === 3 && formCount(setState('chasse', { chasse: { clues: 'a\nb\nc', final: 'Bravo' } })) === 4 && formCount(setState('bons', { bons: { items: '' } })) === 1);
 check('sets: each card has its own text and the right number', formBlocks(setState('chasse'), {}).some((b) => (b.paragraphs || []).some((p) => p.includes(`${FORM_EXAMPLES.chasse.step}1`))) && formBlocks({ ...setState('chasse'), card: 2 }, {}).some((b) => (b.paragraphs || []).some((p) => p.includes(`${FORM_EXAMPLES.chasse.step}3`))));
-check('sets: coupons carry the elves signature', formBlocks(setState('bons'), { signature: ['Signé A'] }).some((b) => b.signature) && !formBlocks(setState('chasse'), { signature: ['Signé A'] }).some((b) => b.signature));
-check('templates: lines and photo are not fields', FORM_IDS.every((id) => editableFields(FORMS[id]).every((k) => !k.startsWith('~'))) && formBlocks(setState('lettrepn'), {}).filter((b) => b.rules).length === 2 && formBlocks(setState('recherche'), {}).some((b) => b.photo));
+check('sets: the treasure hunt carries no signature', !formBlocks(setState('chasse'), { signature: ['Signé A'] }).some((b) => b.signature));
+check('templates: lines and photo are not fields', FORM_IDS.every((id) => editableFields(FORMS[id]).every((k) => !k.startsWith('~'))) && formBlocks(setState('lettrepn'), {}).filter((b) => b.rules).length === 2);
 check('templates: the plan and the list are computed, unless typed', formValue({ ...setState('plan'), plan: { 1: 'frigo' } }, 'plan', 'list').startsWith(`1. ${idea('frigo').title}`) && formValue({ ...setState('plan', { plan: { list: 'à moi' } }), plan: { 1: 'frigo' } }, 'plan', 'list') === 'à moi');
 
 // ---- Secret messages, colouring page, letter banner, album of the nights ----
@@ -251,6 +251,11 @@ check('code: a choice is always one of the options', formValue(withForms('code',
   const texts = (scene) => scene.design.filter((it) => it.t === 'text').map((it) => it.text);
   check('designs: the prescription and the ticket are drawn by their design; the doctor is the first elf; the third ticket has the third seat', rx.design && !rx.overflow && rx.runs.length === 0 && texts(rx).some((x) => x.includes('Lutin Farceur')) &&
     tk.design && texts(tk).includes(ticketSeat(FORM_EXAMPLES.ticket.seat, 2)) && texts(tk).some((x) => x.includes(ticketNumber(FORM_EXAMPLES.ticket.number, 2))) && formBlocks(withForms('ordonnance', {}), {}).length === 0);
+  // Batch A: each draws its own document; the coupon of card 3 shows the third offer and number; the passenger and the elf come from the first elf.
+  const texts2 = (slot, extra = {}) => buildScene(slotState(slot, 'lutins', extra)).design.filter((it) => it.t === 'text').map((it) => it.text);
+  const offers = String(FORM_EXAMPLES.bons.items).split('\n');
+  check('designs: boarding pass, certificate, diploma, wanted poster and coupons are real documents', ['billet', 'adoption', 'diplome', 'recherche', 'bons'].every((id) => FORMS[id].design && buildScene(slotState(id, 'lutins')).design?.length > 10) &&
+    texts2('billet').includes('Lutin Farceur') && texts2('recherche').some((x) => x.includes('LUTIN FARCEUR')) && texts2('bons', { card: 2 }).join(' ').includes(offers[2]) && texts2('bons', { card: 2 }).some((x) => x.includes('003')));
   check('ticket: as many as asked, the seat number and the ticket number go up', formCount(withForms('ticket', { ticket: { count: '6' } })) === 6 && ticketSeat('12', 3) === '15' && ticketSeat('B12', 1) === 'B13' && ticketSeat('A', 2) === 'A' && ticketNumber('000247', 2) === '000249' && ticketNumber('N° 99', 1) === '100');
 }
 check('code: the clue follows the code, unless typed', formValue(setState('code'), 'code', 'hint') !== formValue(withForms('code', { code: { mode: 'mirror' } }), 'code', 'hint') && formValue(withForms('code', { code: { hint: 'à moi' } }), 'code', 'hint') === 'à moi');

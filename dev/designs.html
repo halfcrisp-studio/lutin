@@ -13,6 +13,8 @@ canvas { display: block; }
 <p>Les modèles à identité propre (designs.js), dessinés comme dans l’appli.</p>
 <div class="row" id="rx"></div>
 <div class="row" id="tk"></div>
+<div class="row" id="a1"></div>
+<div class="row" id="a2"></div>
 <script type="module">
 import { buildScene, drawScene } from '../js/render.js';
 import { loadAllFonts } from '../js/fonts.js';
@@ -35,6 +37,12 @@ const presets = FORM_PRESETS.ticket;
 show('tk', slotState('ticket', 'lutins', { forms: { ticket: presets[0].values } }), 560, 'ticket cinéma, lutins');
 show('tk', slotState('ticket', 'perenoel', { forms: { ticket: presets[1].values }, card: 1 }), 560, 'ticket concert, Père Noël, 2e');
 show('tk', slotState('ticket', 'painepices', { forms: { ticket: presets[2].values } }), 560, 'ticket spectacle, pain d’épices');
+show('a1', slotState('billet', 'perenoel'), 560, 'billet d’arrivée (carte d’embarquement)');
+show('a1', slotState('bons', 'lutins'), 520, 'bon du lutin n° 1');
+show('a1', slotState('bons', 'grognon', { card: 4 }), 520, 'bon du lutin n° 5, Grincheux');
+show('a2', slotState('adoption', 'lutins', { recipients: 1 }), 600, 'certificat d’adoption');
+show('a2', slotState('diplome', 'perenoel'), 600, 'diplôme');
+show('a2', slotState('recherche', 'lutins'), 420, 'avis de recherche');
 </script>
 </body>
 </html>
