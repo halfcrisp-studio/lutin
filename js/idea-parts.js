@@ -15,9 +15,12 @@ export function openPrintable(form, presetId) {
   goTo({ mode: 'tools', toolsTab: 'models', formId: form, forms, card: 0 }, { scroll: true });
 }
 
-/** The papers that go with an idea (the poster of its scene, its little cards…), one tap each. */
+/**
+ * The papers that go with an idea (the poster of its scene, its little cards…), one tap each.
+ * An empty string when there are none: the cards use replaceChildren, which would write "null".
+ */
 export function printLinks(idea) {
-  if (!idea?.print?.length) return null;
+  if (!idea?.print?.length) return '';
   return h(
     'div',
     { class: 'idea-print' },
