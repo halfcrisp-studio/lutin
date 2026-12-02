@@ -1,6 +1,6 @@
 # Tests à faire
 
-Vérifié sans appareil : rendu des thèmes et des options (planches `dev/gallery.html` et `dev/matrix.html`), mise en page sur écran de téléphone, impression PDF d'Edge (une seule page A4, sans marge, A5 en deux exemplaires), vérifications de `dev/tests.html` (dont chaque thème sur chaque document et dans chaque format). Le 01/12, après le rangement de la navigation : parcours automatisé sur écran de téléphone et de bureau (barre du haut, onglets, un look par document, thèmes partout, anciennes sauvegardes), impression et image depuis chaque écran.
+Vérifié sans appareil : rendu des thèmes et des options (planches `dev/gallery.html` et `dev/matrix.html`), mise en page sur écran de téléphone, impression PDF d'Edge (une seule page A4, sans marge, A5 en deux exemplaires), vérifications de `dev/tests.html` (dont chaque thème sur chaque document et dans chaque format). Le 01/12, après le rangement de la navigation : parcours automatisé sur écran de téléphone et de bureau (barre du haut, onglets, un look par document, thèmes partout, anciennes sauvegardes), impression et image depuis chaque écran. Le 02/12, après les douze ajouts : six parcours automatisés (plan et courses, modèles et ensembles, photo, partage par lien et liens piégés, historique, installation et hors-ligne, anglais et US Letter), `dev/tests.html` en français et en anglais (aussi `?lang=en`), absence de débordement de 320 à 1280 px dans les deux langues, impression vérifiée sur un vrai PDF (A4 et Letter : une page, pas de page blanche). Tout cela dans un navigateur de test sans écran : **rien n'a été vu sur un vrai téléphone ni une vraie imprimante**, d'où les séances ci-dessous.
 
 ## Séance 0 : s'y retrouver (5 min, téléphone)
 - La barre du haut (Un mot · Invitation · Idées · Outils) reste en haut quand on descend dans la page.
@@ -30,6 +30,38 @@ Vérifié sans appareil : rendu des thèmes et des options (planches `dev/galler
 - Cocher deux lutins puis « un enfant » : les phrases changent de forme (nous / tu).
 - Rappels : sur iPhone et Android, le fichier s'ouvre dans l'agenda et ajoute les rappels jusqu'au 24.
 - Relire les textes (idées, excuses, lettres) : ton, fautes, idées à retirer.
+
+## Séance 1 quater : plan des 24 soirs et courses (10 min, téléphone)
+- Boîte à idées > Plan : « Remplir les soirs vides » remplit les 24 cases ; la case du jour est en évidence ; toucher un soir permet de changer l'idée (« Une autre idée », « Choisir… ») ou de l'effacer.
+- Cocher une idée « faite » : elle n'est plus proposée ailleurs ; « Remplir les soirs vides » ne touche pas aux soirs déjà choisis.
+- Liste de courses : les quantités s'additionnent (Guimauves ×3) ; cocher un article le barre ; fermer et rouvrir le site : les cases cochées sont gardées.
+- « Voir le plan à imprimer » et « Voir la liste à imprimer » : une feuille lisible, à poser sur le frigo.
+- « Imprimer les 7 prochains soirs » : 7 petites cartes (4 par feuille, donc 2 feuilles), chacune avec son mot ; vérifier que la découpe suit les traits sur la vraie feuille.
+- Mes idées : ajouter une bêtise avec son mot ; elle apparaît dans « Une autre idée », dans le choix d'un soir du plan et dans la recherche ; un cœur la garde en favori.
+
+## Séance 1 quinquies : modèles, photo, ensembles (15 min, téléphone)
+- Boîte à outils > Modèles > « Changer de modèle » : le catalogue en tuiles (groupes Lutin, Noël, Jeux, Plans, Pratique), la recherche trouve « chasse », « bons ».
+- Billet d'arrivée et avis de recherche avec photo : choisir une photo du lutin (galerie et appareil photo, sur iPhone et Android) ; elle s'affiche dans un cadre arrondi ; fermer et rouvrir le site : elle est toujours là ; « Retirer » la supprime.
+- Bons du lutin : 10 cartes (une par ligne), parcourues avec ‹ › sous l'aperçu ; imprimer : 10 cartes sur 2 feuilles A4 ou une seule en « Remplir la feuille » ; chasse au trésor : 7 cartes numérotées, « Indice n°1 » à « Indice n°6 » puis la carte finale.
+- Lettre au Père Noël : les lignes pour écrire sont assez espacées pour un enfant ; réponse du Père Noël : se lit bien.
+- Les trois départs de la chasse (Noël, Pâques, Pirates) remplissent bien les indices.
+- Enregistrer l'image d'un ensemble : une image par feuille, dans la feuille de partage du téléphone.
+
+## Séance 1 sexies : partage, plein écran, historique (10 min, deux appareils)
+- Toucher l'aperçu : il s'ouvre en grand ; un ensemble garde sa pagination ; un toucher ferme.
+- « Partager » : copier le lien, l'envoyer à un autre téléphone (message, e-mail) ; le lien s'ouvre sans erreur, pose la question « Ouvrir ? » en citant le texte, et rien ne change avant le « Ouvrir ». Avec la case « Inclure les textes saisis » décochée, le lien est plus court et ne contient aucun texte.
+- Historique : éteint au départ ; l'allumer, imprimer deux mots, « Rouvrir » le premier ; « Tout effacer » vide la liste.
+
+## Séance 4 : installation et hors-ligne (10 min, téléphone)
+- iPhone, Safari : Partager > « Sur l'écran d'accueil » ; Android, Chrome : « Installer l'appli » (ou le bandeau du bouton « ? » > « Sur ton téléphone »). L'icône (un sapin rouge sur fond crème) s'ouvre sans barre d'adresse.
+- Couper le wifi et les données, ouvrir l'icône : l'appli démarre, les polices et les thèmes s'affichent, le plan marche, « Imprimer » ouvre la fenêtre d'impression.
+- Remettre le réseau, rouvrir l'appli : après un nouveau déploiement, la nouvelle version arrive à la deuxième ouverture au plus.
+
+## Séance 5 : anglais et US Letter (10 min)
+- Ouvrir le site avec `?lang=en` (ou avec un téléphone réglé en anglais) : tout est en anglais, le nom est « Elf Notes », le bouton « FR » repasse en français et l'appli s'en souvient. Dans l'autre sens, « EN ».
+- Formats : « Letter », « Half letter », « Quarter-letter card », « Label » ; imprimer sur du papier Letter : rien de rogné, 4 cartes par feuille pour le quart de feuille, 10 étiquettes de 2 x 4 in (2 colonnes, 5 rangées).
+- Relire les textes anglais (idées, lettres, modèles) avec quelqu'un dont c'est la langue : voir [A_TRANCHER.md](A_TRANCHER.md).
+- Un lien de partage créé en français s'ouvre en anglais (et l'inverse) : le format A4 devient Letter, et inversement.
 
 ## Séance 2 : vraie imprimante (10 min)
 - A4 portrait avec cadre festif : rien n'est rogné sur les bords, pas d'URL ni de date imprimées.
