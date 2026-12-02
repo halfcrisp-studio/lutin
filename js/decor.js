@@ -1,6 +1,7 @@
 // Frames and decorations: line drawings only (no solid areas), to save ink and
 // to stay colorable. Geometry is built in sheet units, drawing works at any scale.
 import { ICON_BOX, ICONS } from './decor-icons.js';
+import { GLYPHS } from './glyphs.js';
 import { colorSequence, mulberry32 } from './color.js';
 import { MM } from './formats.js';
 
@@ -201,7 +202,7 @@ const pathCache = new Map();
 function iconPaths(name) {
   let list = pathCache.get(name);
   if (!list) {
-    list = (ICONS[name] || []).map((d) => new Path2D(d));
+    list = (ICONS[name] || GLYPHS[name] || []).map((d) => new Path2D(d));
     pathCache.set(name, list);
   }
   return list;

@@ -39,6 +39,13 @@ export const MODEL_ICONS = {
   souvenirs: 'book-image',
   affiche: 'presentation',
   cartons: 'tickets',
+  motsmeles: 'text-search',
+  labyrinthe: 'route',
+  calendrier: 'calendar-heart',
+  rebus: 'puzzle',
+  bingo: 'grid-3x3',
+  tupreferes: 'scale',
+  blagues: 'laugh',
 };
 const tab = (name) => () => state.mode === 'tools' && state.toolsTab === name;
 const plural = (n, key) => t(`${key}.${n === 1 ? 'one' : 'many'}`, { n });
@@ -202,7 +209,7 @@ function modelsPanel() {
   const inputs = [];
   const fieldInput = (id, key) => {
     const inputId = `form-${id}-${key}`;
-    const rows = ['items', 'clues', 'names', 'list', 'promises'].includes(key) ? 6 : key === 'treatment' ? 5 : 3;
+    const rows = ['items', 'clues', 'names', 'list', 'promises', 'words', 'questions', 'jokes'].includes(key) ? 6 : key === 'treatment' ? 5 : 3;
     const input = getForm(id).multiline.includes(key)
       ? h('textarea', { id: inputId, class: 'textarea textarea-small', rows })
       : h('input', { id: inputId, type: 'text', class: 'text-input', autocomplete: 'off', maxlength: 120 });
@@ -213,9 +220,19 @@ function modelsPanel() {
   onSync(() => {
     for (const [id, key, input] of inputs) if (id === state.formId && document.activeElement !== input) input.value = formValue(state, id, key);
   });
+  // A game made by the app (word search, maze, bingo) can be drawn again with another seed.
+  const reroll = (id) =>
+    getForm(id).reroll ? h('div', { class: 'row wrap' }, h('button', { type: 'button', class: 'btn', onclick: () => setFormField(id, 'seed', String(1 + Math.floor(Math.random() * 1e9))) }, icon('dices'), t('tools.models.reroll'))) : null;
   const fieldsOf = (id) =>
     showIf(
-      h('div', { class: 'tool-panel' }, presetsOf(id), ...editableFields(getForm(id)).map((key) => (getForm(id).choices?.[key] ? choiceInput(id, key) : fieldInput(id, key)))),
+      h(
+        'div',
+        { class: 'tool-panel' },
+        presetsOf(id),
+        ...editableFields(getForm(id)).map((key) => (getForm(id).choices?.[key] ? choiceInput(id, key) : fieldInput(id, key))),
+        getForm(id).fieldsHint ? h('p', { class: 'hint' }, getForm(id).fieldsHint()) : null,
+        reroll(id),
+      ),
       () => state.formId === id,
     );
   return showIf(

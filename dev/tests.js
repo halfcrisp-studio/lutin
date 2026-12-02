@@ -15,7 +15,12 @@ import { ALL_FORMATS, FORMATS, SHEET_CELLS, SHEET_FORMAT, SHEET_MM, localFormat,
 import { DECOR_SETS } from '../js/decor.js';
 import { FONTS, loadAllFonts } from '../js/fonts.js';
 import { FORMS, FORM_GROUPS, FORM_IDS, choiceList, editableFields, formBlocks, formCount, formValue, isSet } from '../js/forms.js';
-import { CODE_MODES, atbashText, encode, hasKey, keyPairs, reverseWords, scrambleWord, scrambleWords, shiftText } from '../js/cipher.js';
+import { CODE_MODES, MORSE, atbashText, encode, hasKey, keyPairs, morseText, numberText, pigpenText, reverseWords, scrambleWord, scrambleWords, shiftText, vowelsEaten } from '../js/cipher.js';
+import { E, N, S, W, gridWord, maze, mazeSize, wordSearch } from '../js/puzzles.js';
+import { GLYPHS, pigpenId } from '../js/glyphs.js';
+import { ICONS } from '../js/decor-icons.js';
+import { inlineDrawing, wordParts } from '../js/layout.js';
+import { bingoPool, rebusText } from '../js/forms.js';
 import { albumImage, albumKey, albumNights, removeAlbumPhoto, setAlbumPhoto } from '../js/album.js';
 import { sceneState } from '../js/document.js';
 import { getDecorSet } from '../js/decor.js';
@@ -162,10 +167,83 @@ check('code: scramble keeps the first and last letters and the letters, the same
   const w = scrambleWord('lutin');
   return w[0] === 'l' && w.at(-1) === 'n' && [...w].sort().join('') === [...'lutin'].sort().join('') && w !== 'lutin' && w === scrambleWord('lutin') && scrambleWord('abc') === 'abc' && scrambleWord('book') === 'book' && scrambleWords('un lutin !') === scrambleWords('un lutin !');
 })());
-check('code: only the two alphabets have a key card', CODE_MODES.every((m) => hasKey(m) === (m === 'shift' || m === 'atbash')) && CODE_MODES.length === 5);
+check('code: the alphabets, numbers, Morse and the pirate code have a key card', CODE_MODES.every((m) => hasKey(m) === ['shift', 'atbash', 'numbers', 'morse', 'pigpen'].includes(m)) && CODE_MODES.length === 9);
 const withForms = (id, forms, extra = {}) => ({ ...setState(id), forms, decorSet: 'pirates', ...extra });
-check('code: the message and, for an alphabet, a key card; one card for the other codes', formCount(setState('code')) === 2 && formCount(withForms('code', { code: { mode: 'atbash' } })) === 2 && ['reverse', 'scramble', 'mirror'].every((mode) => formCount(withForms('code', { code: { mode } })) === 1));
+check('code: the message and, for a code with a key, a key card; one card for the other codes', formCount(setState('code')) === 2 && ['atbash', 'numbers', 'morse', 'pigpen'].every((mode) => formCount(withForms('code', { code: { mode } })) === 2) && ['reverse', 'scramble', 'vowels', 'mirror'].every((mode) => formCount(withForms('code', { code: { mode } })) === 1));
 check('code: a choice is always one of the options', formValue(withForms('code', { code: { mode: 'nope' } }), 'code', 'mode') === 'shift' && formValue(withForms('code', { code: { mode: 'mirror' } }), 'code', 'mode') === 'mirror' && choiceList('code', 'mode', setState('code')).join() === CODE_MODES.join());
+{
+  // The new codes: numbers, Morse and the pirate code read back with their key card; the elf eats the vowels.
+  const message = 'Rendez-vous à minuit !';
+  const plain = 'RENDEZVOUSAMINUIT';
+  const keyOf = (mode) => Object.fromEntries(keyPairs(mode).map((pair) => [pair.slice(0, pair.lastIndexOf('=')), pair.slice(pair.lastIndexOf('=') + 1)]));
+  const numbers = keyOf('numbers');
+  const morse = keyOf('morse');
+  const pirate = keyOf('pigpen');
+  const readNumbers = numberText(message).split(/[^0-9]+/).filter(Boolean).map((n) => numbers[n]).join('');
+  const readMorse = morseText(message).split(/[ /]+/).filter((x) => x && x !== '!').map((c) => morse[c]).join('');
+  const readPirate = [...pigpenText(message).matchAll(/[^]*/gu)].map((m) => pirate[m[0]]).join('');
+  check('code: numbers, Morse and the pirate code decode with their key cards', readNumbers === plain && readMorse === plain && readPirate === plain && numberText('Lutin') === '12-21-20-9-14' && morseText('SOS !') === '••• ––– ••• !' && Object.keys(MORSE).length === 36);
+  check('code: the pirate code has 26 different drawings, one per letter', new Set(Object.values(GLYPHS).map((d) => d.join('|'))).size === 26 && [...'ABCDEFGHIJKLMNOPQRSTUVWXYZ'].every((c) => GLYPHS[pigpenId(c)]) && pigpenText('A b!') === `${inlineDrawing('pig-a')} ${inlineDrawing('pig-b')}!`);
+  check('code: the elf eats the vowels (accented ones too), the rest stays', vowelsEaten('Le lutin a mangé les voyelles, œuf !') === 'L_ l_t_n _ m_ng_ l_s v_y_ll_s, ___f !');
+}
+{
+  // Word search: every word is really in the grid, read the way the level allows; the same seed gives the same grid.
+  const words = ['Lutin', 'Sapin', 'Cadeau', 'Étoile', 'Renne', 'Traîneau', 'Neige', 'Bonnet', 'Chaussette', 'Père Noël'];
+  const readable = (ws) => ws.placed.every(({ word, x, y, dx, dy }) => [...word].every((c, i) => ws.grid[y + dy * i][x + dx * i] === c));
+  const levels = ['easy', 'medium', 'hard'].map((level) => wordSearch(words, { level, seed: 7 }));
+  const easyDirs = levels[0].placed.every((p) => (p.dx === 1 && p.dy === 0) || (p.dx === 0 && p.dy === 1));
+  const mediumDirs = levels[1].placed.every((p) => p.dx >= 0 && p.dy >= 0);
+  const same = JSON.stringify(wordSearch(words, { seed: 3 })) === JSON.stringify(wordSearch(words, { seed: 3 }));
+  const other = JSON.stringify(wordSearch(words, { seed: 3 }).grid) !== JSON.stringify(wordSearch(words, { seed: 4 }).grid);
+  check('word search: every word fits and reads in the grid, easy and medium never backwards, same seed same grid', levels.every((ws) => ws.placed.length === words.length && readable(ws) && ws.grid.every((row) => /^[A-Z]+$/.test(row) && row.length === ws.size)) && easyDirs && mediumDirs && same && other);
+  check('word search: words without accents or spaces, in the order written, too long ones left out', gridWord('Père Noël') === 'PERENOEL' && levels[1].placed.map((p) => p.word).join() === words.map(gridWord).join() && wordSearch(['abcdefghijklmnopq', 'lutin'], {}).placed.map((p) => p.word).join() === 'LUTIN');
+  const st = withForms('motsmeles', {});
+  check('word search: the grid on the sheet, the answer key on a second card when asked', formCount(st) === 1 && formBlocks(st, {}).some((b) => b.photo?.puzzle?.kind === 'wordsearch' && !b.photo.puzzle.placed) && formCount(withForms('motsmeles', { motsmeles: { solution: 'yes' } })) === 2 && formBlocks({ ...withForms('motsmeles', { motsmeles: { solution: 'yes' } }), card: 1 }, {}).some((b) => b.photo?.puzzle?.placed?.length) && JSON.stringify(formBlocks(st, {})) !== JSON.stringify(formBlocks(withForms('motsmeles', { motsmeles: { seed: '42' } }), {})));
+}
+{
+  // Maze: one way between any two cells (a tree: cells - 1 openings, every cell reached), and the answer goes through no wall.
+  const ok = [[6, 8, 1], [9, 12, 5], [13, 17, 9]].every(([cols, rows, seed]) => {
+    const m = maze(cols, rows, seed);
+    let openings = 0;
+    for (let y = 0; y < rows; y++) for (let x = 0; x < cols; x++) {
+      if (x < cols - 1 && !(m.walls[y][x] & E)) openings++;
+      if (y < rows - 1 && !(m.walls[y][x] & S)) openings++;
+      if (!(m.walls[y][x] & E) !== (x < cols - 1 && !(m.walls[y][x + 1] & W))) return false;
+      if (!(m.walls[y][x] & S) !== (y < rows - 1 && !(m.walls[y + 1][x] & N))) return false;
+    }
+    const steps = m.path.slice(1).every(([x, y], i) => {
+      const [px, py] = m.path[i];
+      const wall = x > px ? E : x < px ? W : y > py ? S : N;
+      return Math.abs(x - px) + Math.abs(y - py) === 1 && !(m.walls[py][px] & wall);
+    });
+    return openings === cols * rows - 1 && steps && m.path[0].join() === '0,0' && m.path.at(-1).join() === `${cols - 1},${rows - 1}` && JSON.stringify(maze(cols, rows, seed)) === JSON.stringify(m);
+  });
+  check('maze: a perfect maze, its way through crosses no wall, the same seed gives the same maze', ok && mazeSize('easy').join() === '6,8' && mazeSize('easy', 'landscape').join() === '8,6');
+  const st = withForms('labyrinthe', {});
+  const block = formBlocks(st, {}).find((b) => b.photo?.puzzle);
+  check('maze: the goal is a drawing of the theme (a treasure for the pirates), the answer key on a second card when asked', block && block.photo.puzzle.endIcon === 'treasure-chest' && !block.photo.puzzle.path && formCount(withForms('labyrinthe', { labyrinthe: { solution: 'yes' } })) === 2);
+}
+{
+  // Rebus: known words become drawings (plurals, elisions), the others stay.
+  const en1 = locale === 'en';
+  const r = rebusText(en1 ? 'A gift under the trees, by the stars' : 'Un cadeau sous les sapins, près de l’étoile');
+  const enWords = TOOLBOX_EN.REBUS_WORDS;
+  check('rebus: words become drawings, plurals and elisions too, other words stay', r.includes(inlineDrawing('gift')) && r.includes(inlineDrawing('christmas-tree')) && r.includes(en1 ? inlineDrawing('star') : `l’${inlineDrawing('star')}`) && r.startsWith(en1 ? 'A ' : 'Un ') && r.includes(en1 ? ' under the ' : ' sous les ') && rebusText('rien ici') === 'rien ici');
+  check('rebus: every word of both languages has a drawing that exists', [...TOOLBOX_FR.REBUS_WORDS, ...enWords].every(([word, icon]) => word && ICONS[icon]));
+  const parts = wordParts(`l’${inlineDrawing('star')}!`);
+  check('text: a word with a drawing is split into text and drawing', parts.length === 3 && parts[0].text === 'l’' && parts[1].draw === 'star' && parts[2].text === '!' && wordParts('plain')[0].text === 'plain');
+  const blocks = formBlocks(withForms('rebus', {}), {});
+  check('rebus: the message block has room for big drawings', blocks.some((b) => b.drawEm > 1 && b.lineScale > 1 && b.paragraphs.some((p) => p.includes(''))));
+}
+{
+  // Bingo: one card per player (no drawing twice on a card), then the sheet of drawings to pull from a hat.
+  const st = withForms('bingo', { bingo: { players: 'A\nB\nC', size: '4' } });
+  const cards = Array.from({ length: formCount(st) }, (_, card) => formBlocks({ ...st, card }, {}).find((b) => b.photo?.grid).photo.grid.items.map((it) => it.art));
+  const pool = bingoPool('pirates', 4);
+  check('bingo: a card per player with different drawings, all of them on the sheet to draw from', cards.length === 4 && cards.slice(0, 3).every((c) => c.length === 16 && new Set(c).size === 16 && c.every((a) => pool.includes(a))) && cards[3].length === 20 && cards[0].join() !== cards[1].join() && pool.every((a) => ICONS[a]));
+  const cal = formBlocks(withForms('calendrier', {}), {}).find((b) => b.photo?.grid).photo.grid;
+  check('calendar: 24 numbered boxes with drawings of the theme', cal.items.length === 24 && cal.items.map((it) => it.label).join() === Array.from({ length: 24 }, (_, i) => i + 1).join() && cal.items.every((it) => getDecorSet('pirates').icons.includes(it.art)));
+}
 check('code: the clue follows the code, unless typed', formValue(setState('code'), 'code', 'hint') !== formValue(withForms('code', { code: { mode: 'mirror' } }), 'code', 'hint') && formValue(withForms('code', { code: { hint: 'à moi' } }), 'code', 'hint') === 'à moi');
 {
   // Little cards of a scene: "Name : detail" (French) or "Name: detail" (English) puts the detail small under the name.

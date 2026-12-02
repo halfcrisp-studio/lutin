@@ -6,15 +6,18 @@
 // and the album of the nights (poster, memory cards). Fields -> text blocks for the
 // layout engine, like the invitations. The fields may hold a child's first name, so they
 // are never saved (memory only); an untouched field shows its example.
-import { FORM_EXAMPLES } from './content.js';
+import { FORM_EXAMPLES, REBUS_WORDS } from './content.js';
 import { locale, t } from './i18n.js';
 import { renderTemplate } from './templates.js';
 import { keepNumbersTogether } from './invitation.js';
 import { nightDate, planIdea, planText, seasonYear, shoppingText, tonight } from './plan.js';
 import { getDecorSet } from './decor.js';
 import { formatNames } from './signature.js';
-import { CODE_MODES, encode, hasKey, keyPairs } from './cipher.js';
+import { CODE_MODES, drawsLetters, encode, hasKey, keyPairs } from './cipher.js';
 import { NIGHT_COUNT, albumKey, albumNights } from './album.js';
+import { MAZE_LEVELS, MAZE_ROOM, WORD_LEVELS, maze, mazeSize, wordSearch } from './puzzles.js';
+import { inlineDrawing } from './layout.js';
+import { mulberry32 } from './color.js';
 
 // Each template (see the entries below):
 //  group: where it sits in the catalog · fields: what the parent fills, in the order of
@@ -51,6 +54,52 @@ const splitLabel = (line) => {
   const m = String(line).match(/^(.+?)\s*:\s+(.+)$/u);
   return m ? [m[1], m[2]] : [line, ''];
 };
+// A joke card: the question up to its "?", the answer after it.
+const splitJoke = (line) => {
+  const m = String(line).match(/^(.+?\?)\s+(.+)$/u);
+  return m ? [m[1], m[2]] : [line, ''];
+};
+const SOLUTION = ['no', 'yes'];
+// The games made by the app use a seed ("Nouvelle grille" picks another one); 1 until then.
+const seedOf = (state, id) => Number(state.forms?.[id]?.seed) || 1;
+// A grid or a maze is computed once for the same inputs (the preview redraws often).
+const made = new Map();
+const once = (key, make) => {
+  if (!made.has(key)) {
+    if (made.size > 60) made.clear();
+    made.set(key, make());
+  }
+  return made.get(key);
+};
+const shuffled = (list, rng) => {
+  const a = list.slice();
+  for (let i = a.length - 1; i > 0; i--) {
+    const j = Math.floor(rng() * (i + 1));
+    [a[i], a[j]] = [a[j], a[i]];
+  }
+  return a;
+};
+const preferred = (icons, wanted) => wanted.find((w) => icons.includes(w)) || icons[0];
+const MAZE_GOALS = ['gift', 'treasure-chest', 'star', 'crown', 'gem', 'heart', 'cake'];
+// Bingo: the drawings of the theme first, then Christmas ones, so a card never repeats a drawing.
+const BINGO_MORE = ['christmas-tree', 'gift', 'star', 'snowflake', 'candy-cane', 'bell', 'santa-hat', 'christmas-stocking', 'sack', 'cookie', 'teddy-bear', 'moon-star', 'heart', 'lollipop', 'candy', 'mail', 'music', 'balloon', 'crown', 'rocket', 'fish', 'owl', 'sun', 'cloud'];
+export const bingoPool = (decorSet, side) => [...new Set([...getDecorSet(decorSet).icons, ...BINGO_MORE])].slice(0, side === 4 ? 20 : 12);
+
+// A rebus: the words that have a drawing become the drawing ("le cadeau" -> "le" + a gift).
+// Plurals in -s / -x find their singular; "l'étoile" keeps its "l'".
+const fold = (w) => w.replace(/œ/giu, 'oe').normalize('NFD').replace(/\p{M}/gu, '').toLowerCase();
+const REBUS = new Map(REBUS_WORDS.map(([word, icon]) => [fold(word), icon]));
+const rebusIcon = (word) => {
+  const w = fold(word);
+  return REBUS.get(w) || (/[sx]$/.test(w) ? REBUS.get(w.slice(0, -1)) : null) || (/es$/.test(w) ? REBUS.get(w.slice(0, -2)) : null);
+};
+export const rebusText = (text) => String(text).replace(/\p{L}+(?:-\p{L}+)*/gu, (w) => {
+  const icon = rebusIcon(w);
+  return icon ? inlineDrawing(icon) : w;
+});
+/** The words a rebus knows, for the hint under its fields. */
+export const rebusWords = () => [...new Set(REBUS_WORDS.map(([word]) => word))];
+
 // The title of the album papers: the elves' names when there are some.
 const albumTitle = (state) => (state.signers.length ? t('tools.form.album.title.names', { names: formatNames(state.signers, t('signature.and')) }) : '');
 const nightLabel = (n) => t('plan.night.date', { n, date: nightDate(n).toLocaleDateString(locale, { day: 'numeric', month: 'long' }) });
@@ -264,10 +313,144 @@ export const FORMS = {
       hint: 'code',
       sigScale: 0.5,
       cards: (v, { prepare }) => {
-        const cards = [[para(v.title, 0.7), para(encode(v.message, v.mode), 1, { gapBefore: 0.5 }), para(v.hint, 0.5, { gapBefore: 0.7 })].filter(filled)];
-        if (hasKey(v.mode)) cards.push([para(prepare(t('tools.form.code.key.title')), 0.8), para(keyPairs(v.mode).join(' '), 0.85, { gapBefore: 0.5 }), para(prepare(t('tools.form.code.key.how')), 0.5, { gapBefore: 0.6 })]);
+        // The pirate code is drawn letter by letter: drawings a little narrower than a letter, taller lines.
+        const drawn = drawsLetters(v.mode) ? { drawEm: 0.9, lineScale: 1.2 } : {};
+        const cards = [[para(v.title, 0.7), para(encode(v.message, v.mode), 1, { gapBefore: 0.5, ...drawn }), para(v.hint, 0.5, { gapBefore: 0.7 })].filter(filled)];
+        const how = ['numbers', 'morse', 'pigpen'].includes(v.mode) ? `tools.form.code.key.how.${v.mode}` : 'tools.form.code.key.how';
+        if (hasKey(v.mode)) cards.push([para(prepare(t('tools.form.code.key.title')), 0.8), para(keyPairs(v.mode).join(' '), 0.85, { gapBefore: 0.5, ...drawn }), para(prepare(t(how)), 0.5, { gapBefore: 0.6 })]);
         return cards;
       },
+    },
+  },
+  motsmeles: {
+    group: 'jeux',
+    fields: ['level', 'solution', 'title', 'words', 'hint'],
+    choices: { level: WORD_LEVELS, solution: SOLUTION },
+    multiline: ['words', 'hint'],
+    elves: false,
+    kids: false,
+    reroll: true,
+    start: { format: 'a4', orientation: 'portrait', fillSheet: false, decor: false },
+    style: {},
+    centered: ['title', 'words', 'hint'],
+    dynamic: { hint: (state) => t(`tools.form.motsmeles.hint.${formValue(state, 'motsmeles', 'level')}`) },
+    set: {
+      hint: 'puzzle',
+      cards: (v, { state, prepare }) => {
+        const seed = seedOf(state, 'motsmeles');
+        const ws = once(`ws|${v.level}|${seed}|${v.words}`, () => wordSearch(lines(v.words), { level: v.level, seed }));
+        const grid = (solution) => ({ photo: { share: 0.6, ratio: 1, puzzle: { kind: 'wordsearch', size: ws.size, grid: ws.grid, placed: solution ? ws.placed : null } }, gapBefore: 0.45 });
+        const cards = [[para(v.title, 1), grid(false), para(ws.placed.map((p) => p.word).join('   '), 0.5, { gapBefore: 0.5 }), para(v.hint, 0.42, { gapBefore: 0.4 })].filter((b) => !b.paragraphs || filled(b))];
+        if (v.solution === 'yes') cards.push([para(prepare(t('tools.puzzle.solution')), 0.9), grid(true)]);
+        return cards;
+      },
+    },
+  },
+  labyrinthe: {
+    group: 'jeux',
+    fields: ['level', 'drawing', 'solution', 'title', 'hint'],
+    choices: { level: MAZE_LEVELS, drawing: (state) => getDecorSet(state.decorSet).icons, solution: SOLUTION },
+    multiline: ['hint'],
+    elves: false,
+    kids: false,
+    reroll: true,
+    start: { format: 'a4', orientation: 'portrait', fillSheet: false, decor: false },
+    style: {},
+    centered: ['title', 'hint'],
+    dynamic: { drawing: (state) => preferred(getDecorSet(state.decorSet).icons, MAZE_GOALS) },
+    set: {
+      hint: 'puzzle',
+      cards: (v, { state, prepare }) => {
+        const seed = seedOf(state, 'labyrinthe');
+        const [cols, rows] = mazeSize(v.level, state.orientation);
+        const m = once(`mz|${cols}|${rows}|${seed}`, () => maze(cols, rows, seed));
+        const block = (solution) => ({ photo: { share: 0.72, ratio: cols / (rows + MAZE_ROOM), puzzle: { kind: 'maze', cols, rows, walls: m.walls, path: solution ? m.path : null, startIcon: 'footprints', endIcon: v.drawing } }, gapBefore: 0.4 });
+        const cards = [[para(v.title, 1), block(false), para(v.hint, 0.5, { gapBefore: 0.4 })].filter((b) => !b.paragraphs || filled(b))];
+        if (v.solution === 'yes') cards.push([para(prepare(t('tools.puzzle.solution')), 0.9), block(true)]);
+        return cards;
+      },
+    },
+  },
+  calendrier: {
+    group: 'jeux',
+    fields: ['title', '~calendar', 'hint'],
+    multiline: ['hint'],
+    elves: false,
+    kids: false,
+    start: { format: 'a4', orientation: 'portrait', fillSheet: false, outline: true, decor: false },
+    calendar: { share: 0.8 },
+    style: { title: [1.1, 0], '~calendar': [0, 0.45], hint: [0.55, 0.5] },
+    centered: ['title', 'hint'],
+  },
+  rebus: {
+    group: 'jeux',
+    fields: ['title', 'message', 'hint'],
+    multiline: ['message', 'hint'],
+    elves: true,
+    kids: true,
+    rebus: ['message'],
+    fieldsHint: () => t('tools.form.rebus.words', { words: rebusWords().join(', ') }),
+    start: { format: 'a5', orientation: 'landscape', fillSheet: false },
+    style: { title: [0.85, 0], message: [1, 0.6], hint: [0.5, 0.7] },
+    centered: ['title', 'message', 'hint'],
+  },
+  bingo: {
+    group: 'jeux',
+    fields: ['size', 'title', 'players', 'hint'],
+    choices: { size: ['3', '4'] },
+    multiline: ['players', 'hint'],
+    elves: false,
+    kids: false,
+    reroll: true,
+    start: { format: 'a5', orientation: 'portrait', fillSheet: false },
+    style: {},
+    centered: ['title', 'players', 'hint'],
+    set: {
+      hint: 'bingo',
+      cards: (v, { state, prepare }) => {
+        const side = Number(v.size) === 4 ? 4 : 3;
+        const pool = bingoPool(state.decorSet, side);
+        const seed = seedOf(state, 'bingo');
+        const grid = (icons, cols, share) => ({ photo: { share, ratio: cols / Math.ceil(icons.length / cols), grid: { cols, rows: Math.ceil(icons.length / cols), cell: 1, items: icons.map((art) => ({ art })), style: 'color' } }, gapBefore: 0.4 });
+        const players = lines(v.players);
+        const cards = (players.length ? players : ['']).map((name, k) => {
+          const icons = shuffled(pool, mulberry32(seed * 7919 + k * 104729 + 3)).slice(0, side * side);
+          return [para(v.title, 0.9), para(name, 0.7, { gapBefore: 0.2 }), grid(icons, side, 0.6), para(v.hint, 0.4, { gapBefore: 0.4 })].filter((b) => !b.paragraphs || filled(b));
+        });
+        // The drawings to pull out of a hat: every drawing of the game, to cut out.
+        cards.push([para(prepare(t('tools.form.bingo.calls')), 0.8), grid(pool, side === 4 ? 4 : 3, 0.78)]);
+        return cards;
+      },
+    },
+  },
+  tupreferes: {
+    group: 'jeux',
+    fields: ['title', 'questions'],
+    multiline: ['questions'],
+    elves: false,
+    kids: false,
+    start: { format: 'a6', orientation: 'portrait', fillSheet: false },
+    style: {},
+    centered: ['title', 'questions'],
+    set: { field: 'questions', cards: (v) => lines(v.questions).map((q) => [para(v.title, 0.6), para(q, 0.85, { gapBefore: 0.4 })].filter(filled)) },
+  },
+  blagues: {
+    group: 'jeux',
+    fields: ['title', 'jokes'],
+    multiline: ['jokes'],
+    elves: false,
+    kids: false,
+    start: { format: 'a6', orientation: 'portrait', fillSheet: false },
+    style: {},
+    centered: ['title', 'jokes'],
+    set: {
+      field: 'jokes',
+      hint: 'jokes',
+      cards: (v) =>
+        lines(v.jokes).map((joke) => {
+          const [question, answer] = splitJoke(joke);
+          return [para(v.title, 0.5), para(question, 0.85, { gapBefore: 0.35 }), para(answer, 0.6, { gapBefore: 0.7 })].filter(filled);
+        }),
     },
   },
   coloriage: {
@@ -467,6 +650,15 @@ export function formBlocks(state, { prepare = (s) => s, signature = [], align = 
       blocks.push({ photo: { share: form.grid.share, ratio: (cols * cell) / rows, grid: { cols, rows, cell, items } }, gapBefore: form.style['~grid']?.[1] ?? 0.5 });
       continue;
     }
+    if (key === '~calendar') {
+      // The advent calendar: 24 numbered boxes, each with a drawing of the theme to colour in (4 x 6, or 6 x 4 in landscape).
+      const icons = getDecorSet(state.decorSet).icons;
+      const cols = state.orientation === 'landscape' ? 6 : 4;
+      const rows = NIGHT_COUNT / cols;
+      const items = Array.from({ length: NIGHT_COUNT }, (_, i) => ({ art: icons[(i + Math.floor(i / cols)) % icons.length], label: String(i + 1) }));
+      blocks.push({ photo: { share: form.calendar.share, ratio: cols / rows, grid: { cols, rows, cell: 1, items, style: 'outline' } }, gapBefore: form.style['~calendar']?.[1] ?? 0.45 });
+      continue;
+    }
     if (key.startsWith('~rules')) {
       const [scale, gapBefore] = form.style['~rules'] || [0.85, 0.15];
       blocks.push({ rules: Number(key.split(':')[1]) || 1, scale, gapBefore });
@@ -475,9 +667,11 @@ export function formBlocks(state, { prepare = (s) => s, signature = [], align = 
     const text = clean(formValue(state, id, key));
     if (!text) continue;
     const [scale, gapBefore] = form.style[key];
-    const paragraphs = prepare(text).split(/\r?\n/).map((p) => glueLastWord(p.trim()));
+    const rebus = (form.rebus || []).includes(key);
+    const paragraphs = prepare(text).split(/\r?\n/).map((p) => glueLastWord(p.trim())).map((p) => (rebus ? rebusText(p) : p));
     const fixed = (form.centered || []).includes(key) ? 'center' : (form.right || []).includes(key) ? 'right' : (form.left || []).includes(key) ? 'left' : null;
-    blocks.push({ paragraphs, scale, gapBefore, align: fixed || align, icon: form.icons?.[key] });
+    // A rebus: big drawings in the text, so taller lines.
+    blocks.push({ paragraphs, scale, gapBefore, align: fixed || align, icon: form.icons?.[key], ...(rebus ? { drawEm: 1.5, lineScale: 1.4 } : {}) });
   }
   if (form.elves && signature.length) blocks.push({ units: signature, scale: 0.65, align: 'right', gapBefore: 0.5, signature: true });
   return blocks;

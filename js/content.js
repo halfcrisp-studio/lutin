@@ -6,4 +6,4 @@ import * as EN from './toolbox-en.js';
 
 const content = locale === 'en' ? EN : FR;
 
-export const { MATERIALS, IDEAS, EXCUSES, LETTERS, FORM_EXAMPLES, FORM_PRESETS } = content;
+export const { MATERIALS, IDEAS, EXCUSES, LETTERS, FORM_EXAMPLES, FORM_PRESETS, REBUS_WORDS } = content;

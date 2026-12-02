@@ -8,7 +8,8 @@ import { effectiveWeight, familyOf, fontString, getFont, isLoaded, supportsOutli
 import { resolveInk } from './palettes.js';
 import { colorSequence, ensureContrast, mulberry32 } from './color.js';
 import { signatureUnits } from './signature.js';
-import { buildDecor, buildFrame, drawArt, drawDecorItem, drawFrame, getDecorSet } from './decor.js';
+import { buildDecor, buildFrame, drawArt, drawDecorItem, drawFrame, drawIcon, getDecorSet } from './decor.js';
+import { E, MAZE_ROOM, N, S, W } from './puzzles.js';
 import { noteSizePx, ptToPx } from './formats.js';
 import { locale, t } from './i18n.js';
 import { getPhoto } from './photos.js';
@@ -141,9 +142,10 @@ export function buildScene(state) {
   const elfPhoto = getPhoto();
   const photos = runs.photos.map((r) => ({
     ...r,
-    image: r.art || r.grid ? null : r.key ? albumImage(r.key) : elfPhoto,
-    grid: r.grid ? { ...r.grid, items: r.grid.items.map((it) => ({ ...it, image: albumImage(it.key) })) } : null,
+    image: r.art || r.grid || r.puzzle ? null : r.key ? albumImage(r.key) : elfPhoto,
+    grid: r.grid ? { ...r.grid, items: r.grid.items.map((it, i) => ({ ...it, image: it.key ? albumImage(it.key) : null, color: ink.lines[i % ink.lines.length] })) } : null,
     color: ink.lines[0],
+    highlight: ink.fills[ink.fills.length > 1 ? 1 : 0],
   }));
 
   return {
@@ -190,34 +192,28 @@ function buildRuns(layout, o) {
       continue;
     }
     if (line.photo) {
-      const { ratio, h, key, art, grid } = line.photo;
+      const { ratio, h, key, art, grid, puzzle } = line.photo;
       let w = h * ratio;
       let ph = h;
       if (w > line.width * 0.92) {
         w = line.width * 0.92;
         ph = w / ratio;
       }
-      photos.push({ x: line.x + (line.width - w) / 2, y: line.top + (h - ph) / 2, w, h: ph, key, art, grid });
+      photos.push({ x: line.x + (line.width - w) / 2, y: line.top + (h - ph) / 2, w, h: ph, key, art, grid, puzzle });
       continue;
     }
     const s = line.size;
     const k = s / REF_SIZE;
-    for (const tok of line.tokens) {
-      if (tok.icon) {
-        // Small line icon in front of a detail (date, time, place…), centered on the letters.
-        const color = o.iconColors[icons.length % o.iconColors.length];
-        icons.push({ type: 'icon', icon: tok.icon, x: tok.x + tok.width * 0.42, y: line.baseline - s * 0.33, size: s * 0.95, rot: 0, color, stroke: 2 });
-        continue;
-      }
+    const pushWord = (text, x, width) => {
       const wordColor = perLetter ? null : (lastColor = nextColor());
       if (!perLetter && !jitterLetters) {
         const rot = o.handmade ? (rng() - 0.5) * 2 * 0.035 : 0;
         const dy = o.handmade ? (rng() - 0.5) * 2 * 0.03 * s : 0;
-        runs.push({ text: tok.text, x: tok.x, y: line.baseline + dy, w: tok.width, size: s, color: wordColor, rot });
-        continue;
+        runs.push({ text, x, y: line.baseline + dy, w: width, size: s, color: wordColor, rot });
+        return;
       }
       let prefix = '';
-      for (const g of graphemes(tok.text)) {
+      for (const g of graphemes(text)) {
         const x0 = o.measure(prefix) * k;
         prefix += g;
         const x1 = o.measure(prefix) * k;
@@ -229,7 +225,26 @@ function buildRuns(layout, o) {
         }
         const rot = jitterLetters ? (rng() - 0.5) * 2 * 0.07 : 0;
         const dy = jitterLetters ? (rng() - 0.5) * 2 * 0.035 * s : 0;
-        runs.push({ text: g, x: tok.x + x0, y: line.baseline + dy, w: x1 - x0, size: s, color, rot });
+        runs.push({ text: g, x: x + x0, y: line.baseline + dy, w: x1 - x0, size: s, color, rot });
+      }
+    };
+    for (const tok of line.tokens) {
+      if (tok.icon) {
+        // Small line icon in front of a detail (date, time, place…), centered on the letters.
+        const color = o.iconColors[icons.length % o.iconColors.length];
+        icons.push({ type: 'icon', icon: tok.icon, x: tok.x + tok.width * 0.42, y: line.baseline - s * 0.33, size: s * 0.95, rot: 0, color, stroke: 2 });
+        continue;
+      }
+      if (!tok.parts) {
+        pushWord(tok.text, tok.x, tok.width);
+        continue;
+      }
+      // A word with drawings in it (a rebus, the pirate code): each drawing sits on the letters' middle line.
+      for (const part of tok.parts) {
+        if (part.draw) {
+          const color = o.iconColors[icons.length % o.iconColors.length];
+          icons.push({ type: 'icon', icon: part.draw, x: tok.x + part.dx + part.w / 2, y: line.baseline - s * 0.36, size: part.w * 0.86, rot: 0, color, stroke: 2.2 });
+        } else if (part.text.trim()) pushWord(part.text, tok.x + part.dx, part.w);
       }
     }
   }
@@ -259,9 +274,120 @@ function drawGrid(ctx, p, scene) {
   const x0 = p.x + (p.w - (cw * cols + gap * (cols - 1))) / 2;
   const y0 = p.y + (p.h - (ch * rows + gap * (rows - 1))) / 2;
   items.forEach((it, i) => {
-    const rect = { x: x0 + (i % cols) * (cw + gap), y: y0 + Math.floor(i / cols) * (ch + gap), w: cw, h: ch, image: it.image, color: p.color, label: String(it.night) };
-    drawPhoto(ctx, rect, scene);
+    const rect = { x: x0 + (i % cols) * (cw + gap), y: y0 + Math.floor(i / cols) * (ch + gap), w: cw, h: ch, image: it.image, color: p.color, label: it.night ? String(it.night) : it.label };
+    if (it.art) drawArtCell(ctx, rect, it, p.grid.style, scene);
+    else drawPhoto(ctx, rect, scene);
   });
+}
+
+/** A cell with a drawing: to colour in (the advent calendar, with its number) or in colour (a bingo card). */
+function drawArtCell(ctx, rect, it, style, scene) {
+  const side = Math.min(rect.w, rect.h);
+  ctx.save();
+  ctx.lineJoin = 'round';
+  ctx.strokeStyle = rect.color;
+  ctx.lineWidth = Math.max(2, side * 0.025);
+  roundRectPath(ctx, rect.x, rect.y, rect.w, rect.h, side * 0.08);
+  ctx.stroke();
+  if (rect.label) {
+    ctx.fillStyle = rect.color;
+    ctx.font = fontString(scene.font, scene.weight, side * 0.22);
+    ctx.textAlign = 'left';
+    ctx.textBaseline = 'top';
+    ctx.fillText(rect.label, rect.x + side * 0.08, rect.y + side * 0.06);
+  }
+  ctx.restore();
+  const size = side * (rect.label ? 0.56 : 0.68);
+  const cx = rect.x + rect.w / 2;
+  const cy = rect.y + rect.h / 2 + (rect.label ? side * 0.07 : 0);
+  if (style === 'color') drawIcon(ctx, { icon: it.art, x: cx, y: cy, size, rot: 0, color: it.color || rect.color, stroke: 1.8 });
+  else drawArt(ctx, { icon: it.art, x: cx, y: cy, size });
+}
+
+/** A game made by the app, in the room kept for it: a word search or a maze. */
+function drawPuzzle(ctx, p, scene) {
+  if (p.puzzle.kind === 'wordsearch') drawWordSearch(ctx, p, scene);
+  else if (p.puzzle.kind === 'maze') drawMaze(ctx, p);
+}
+
+function drawWordSearch(ctx, p, scene) {
+  const { size, grid, placed } = p.puzzle;
+  const side = Math.min(p.w, p.h);
+  const cell = side / size;
+  const x0 = p.x + (p.w - side) / 2;
+  const y0 = p.y + (p.h - side) / 2;
+  const center = (x, y) => [x0 + (x + 0.5) * cell, y0 + (y + 0.5) * cell];
+  ctx.save();
+  ctx.strokeStyle = p.color;
+  ctx.lineWidth = Math.max(2, side * 0.005);
+  roundRectPath(ctx, x0 - cell * 0.12, y0 - cell * 0.12, side + cell * 0.24, side + cell * 0.24, cell * 0.35);
+  ctx.stroke();
+  if (placed) {
+    // The solution: each word under a soft band of colour.
+    ctx.lineCap = 'round';
+    ctx.lineWidth = cell * 0.72;
+    ctx.strokeStyle = p.highlight;
+    ctx.globalAlpha = 0.4;
+    for (const { word, x, y, dx, dy } of placed) {
+      ctx.beginPath();
+      ctx.moveTo(...center(x, y));
+      ctx.lineTo(...center(x + dx * (word.length - 1), y + dy * (word.length - 1)));
+      ctx.stroke();
+    }
+    ctx.globalAlpha = 1;
+  }
+  ctx.fillStyle = p.color;
+  ctx.font = fontString(scene.font, scene.weight, cell * 0.6);
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+  grid.forEach((row, y) => [...row].forEach((c, x) => {
+    const [cx, cy] = center(x, y);
+    ctx.fillText(c, cx, cy + cell * 0.04);
+  }));
+  ctx.restore();
+}
+
+function drawMaze(ctx, p) {
+  const { cols, rows, walls, path, startIcon, endIcon } = p.puzzle;
+  const c = Math.min(p.w / cols, p.h / (rows + MAZE_ROOM));
+  const mw = c * cols;
+  const mh = c * rows;
+  const x0 = p.x + (p.w - mw) / 2;
+  const y0 = p.y + (p.h - mh) / 2;
+  ctx.save();
+  ctx.strokeStyle = p.color;
+  ctx.lineWidth = Math.max(2, c * 0.1);
+  ctx.lineCap = 'round';
+  ctx.beginPath();
+  for (let y = 0; y < rows; y++) {
+    for (let x = 0; x < cols; x++) {
+      const w = walls[y][x];
+      const X = x0 + x * c;
+      const Y = y0 + y * c;
+      // The way in (top of the first cell) and the way out (bottom of the last one) stay open.
+      if (w & N && (x || y)) ctx.moveTo(X, Y), ctx.lineTo(X + c, Y);
+      if (w & W) ctx.moveTo(X, Y), ctx.lineTo(X, Y + c);
+      if (x === cols - 1 && w & E) ctx.moveTo(X + c, Y), ctx.lineTo(X + c, Y + c);
+      if (y === rows - 1 && w & S && x !== cols - 1) ctx.moveTo(X, Y + c), ctx.lineTo(X + c, Y + c);
+    }
+  }
+  ctx.stroke();
+  if (path) {
+    // The solution: the way through, cell by cell.
+    ctx.strokeStyle = p.highlight;
+    ctx.lineWidth = c * 0.18;
+    ctx.lineJoin = 'round';
+    ctx.globalAlpha = 0.85;
+    ctx.beginPath();
+    ctx.moveTo(x0 + c / 2, y0 - c * 0.3);
+    for (const [x, y] of path) ctx.lineTo(x0 + (x + 0.5) * c, y0 + (y + 0.5) * c);
+    ctx.lineTo(x0 + mw - c / 2, y0 + mh + c * 0.3);
+    ctx.stroke();
+    ctx.globalAlpha = 1;
+  }
+  ctx.restore();
+  if (startIcon) drawIcon(ctx, { icon: startIcon, x: x0 + c / 2, y: y0 - c * 0.7, size: c * 1.1, rot: 0, color: p.color, stroke: 2 });
+  if (endIcon) drawIcon(ctx, { icon: endIcon, x: x0 + mw - c / 2, y: y0 + mh + c * 0.72, size: c * 1.15, rot: 0, color: p.color, stroke: 2 });
 }
 
 /** The elf's photo in a rounded frame (cropped to fill it), or an empty dashed frame to stick one in. */
@@ -272,6 +398,10 @@ function drawPhoto(ctx, p, scene) {
   }
   if (p.grid) {
     drawGrid(ctx, p, scene);
+    return;
+  }
+  if (p.puzzle) {
+    drawPuzzle(ctx, p, scene);
     return;
   }
   const lw = Math.max(2, Math.min(p.w, p.h) * 0.012);

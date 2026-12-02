@@ -14,6 +14,27 @@ const STICKS_TO_NEXT = /^[«(\[]$/u;
 const ICON_EM = 1.15; // width of a leading icon, in font sizes
 const RULE_SPACING = 1.5; // a writing line is this many text lines high
 
+// A drawing inside the text (a picture of a rebus, a letter of the pirate code): "gift".
+// It is part of its word (never alone on a line) and as wide as `drawEm` font sizes (see the blocks).
+export const DRAW_OPEN = '';
+export const DRAW_CLOSE = '';
+export const inlineDrawing = (id) => `${DRAW_OPEN}${id}${DRAW_CLOSE}`;
+const DRAWING = /([^]*)/gu;
+
+/** The pieces of a word: plain text and drawings, in order. */
+export function wordParts(word) {
+  if (!word.includes(DRAW_OPEN)) return [{ text: word }];
+  const parts = [];
+  let last = 0;
+  for (const m of word.matchAll(DRAWING)) {
+    if (m.index > last) parts.push({ text: word.slice(last, m.index) });
+    parts.push({ draw: m[1] });
+    last = m.index + m[0].length;
+  }
+  if (last < word.length) parts.push({ text: word.slice(last) });
+  return parts;
+}
+
 /**
  * Split a paragraph into unbreakable words. French spaced punctuation
  * ("enfants !", "« oui »") stays glued to its word with a no-break space,
@@ -101,6 +122,20 @@ function layoutAtSize(o, blocks, size) {
     let gap = rows.length && block.gapBefore ? size * lineHeight * block.gapBefore : 0;
     let icon = block.icon || null;
     const space = width(' ', s);
+    const lineScale = block.lineScale || 1; // taller lines for big drawings in the text
+    const drawW = s * (block.drawEm ?? 1.3);
+    // A word's width, and its pieces (text, drawings) with their offsets when it has drawings.
+    const measureWord = (text) => {
+      if (!text.includes(DRAW_OPEN)) return { w: width(text, s), parts: null };
+      let x = 0;
+      const parts = wordParts(text).map((p) => {
+        const w = p.draw ? drawW : width(p.text, s);
+        const part = { ...p, dx: x, w };
+        x += w;
+        return part;
+      });
+      return { w: x, parts };
+    };
 
     // Room for a picture, as tall as a share of the box (the renderer draws it).
     if (block.photo) {
@@ -118,7 +153,7 @@ function layoutAtSize(o, blocks, size) {
       let line = [];
       let lineW = 0;
       const flush = () => {
-        rows.push({ size: s, align, signature, tokens: line, width: lineW, gap });
+        rows.push({ size: s, align, signature, tokens: line, width: lineW, gap, lineScale });
         gap = 0;
         line = [];
         lineW = 0;
@@ -130,11 +165,11 @@ function layoutAtSize(o, blocks, size) {
         icon = null;
       }
       for (const text of tokens) {
-        const w = width(text, s);
+        const { w, parts } = measureWord(text);
         if (w > box.w) tooWide = true;
         const hasWord = line.some((t) => !t.icon);
         if (hasWord && lineW + space + w > box.w) flush();
-        line.push({ text, w });
+        line.push({ text, w, parts });
         lineW += (line.length > 1 ? space : 0) + w;
         if (line.length === 2 && line[0].icon && lineW > box.w) tooWide = true;
       }
@@ -147,7 +182,7 @@ function layoutAtSize(o, blocks, size) {
       for (const p of block.paragraphs || []) {
         const words = tokenize(p);
         if (words.length === 0) {
-          rows.push({ size: s, align, signature, tokens: [], width: 0, gap });
+          rows.push({ size: s, align, signature, tokens: [], width: 0, gap, lineScale });
           gap = 0;
         } else {
           wrap(words);
@@ -156,7 +191,7 @@ function layoutAtSize(o, blocks, size) {
     }
   }
 
-  const rowHeight = (r) => (r.photo ? r.photo.h : r.size * lineHeight * (r.rule ? RULE_SPACING : 1));
+  const rowHeight = (r) => (r.photo ? r.photo.h : r.size * lineHeight * (r.rule ? RULE_SPACING : 1) * (r.lineScale || 1));
   let height = 0;
   for (const r of rows) height += r.gap + rowHeight(r);
   const fits = !tooWide && height <= box.h + 0.01;
@@ -187,7 +222,7 @@ function layoutAtSize(o, blocks, size) {
     const tokens = [];
     let cx = x;
     for (const tk of r.tokens) {
-      tokens.push(tk.icon ? { icon: tk.icon, x: cx, width: tk.w } : { text: tk.text, x: cx, width: tk.w });
+      tokens.push(tk.icon ? { icon: tk.icon, x: cx, width: tk.w } : { text: tk.text, x: cx, width: tk.w, parts: tk.parts });
       cx += tk.w + space;
     }
     lines.push({ baseline, x, width: r.width, size: r.size, signature: r.signature, tokens });
