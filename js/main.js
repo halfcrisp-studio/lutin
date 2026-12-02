@@ -9,6 +9,8 @@ import { icon } from './dom.js';
 import { DPI } from './formats.js';
 import { initThemeToggle } from './theme.js';
 import { onPhotoChange, restorePhoto } from './photos.js';
+import { handleSharedLink, openZoom } from './dialogs.js';
+import { recordHistory } from './share.js';
 
 const preview = document.getElementById('preview');
 const previewCtx = preview.getContext('2d');
@@ -99,6 +101,7 @@ function readyToExport() {
 function onPrint() {
   if (!readyToExport()) return;
   printStates(sceneStates(state), state.format, state.fillSheet);
+  recordHistory();
 }
 
 /** Name of the saved pictures: what is being made. */
@@ -112,6 +115,7 @@ async function onImage() {
   setLabel(btnImage, 'image-down', t('action.preparing'));
   try {
     await saveStates(sceneStates(state), { format: state.format, kind: kindOf() });
+    recordHistory();
   } finally {
     busy = false;
     btnImage.disabled = false;
@@ -131,7 +135,7 @@ function trackNavHeight() {
 
 function init() {
   for (const el of document.querySelectorAll('[data-i18n]')) el.textContent = t(el.dataset.i18n);
-  preview.setAttribute('aria-label', t('preview.label'));
+  preview.setAttribute('aria-label', t('zoom.open'));
   overflowEl.textContent = t('layout.overflow');
   setLabel(btnPrint, 'printer', t('action.print'));
   setLabel(btnImage, 'image-down', t('action.image'));
@@ -143,6 +147,16 @@ function init() {
     syncAll();
     requestRender();
   });
+  // The preview opens big (a real button for the keyboard too).
+  preview.setAttribute('role', 'button');
+  preview.tabIndex = 0;
+  preview.addEventListener('click', openZoom);
+  preview.addEventListener('keydown', (e) => {
+    if (e.key === 'Enter' || e.key === ' ') {
+      e.preventDefault();
+      openZoom();
+    }
+  });
   btnPrint.addEventListener('click', onPrint);
   btnImage.addEventListener('click', onImage);
   document.getElementById('image-close').addEventListener('click', () => document.getElementById('image-dialog').close());
@@ -151,6 +165,8 @@ function init() {
 
   onPhotoChange(requestRender);
   restorePhoto();
+
+  handleSharedLink();
 
   restoreCustomFonts().then((fonts) => {
     if (fonts.length) refreshFonts();

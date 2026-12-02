@@ -20,6 +20,7 @@ export const MAX_MY_IDEAS = 60;
 // Not saved: first names and addresses (invitation, template fields), what is open,
 // which card of a set is shown, the idea search.
 const MEMORY_ONLY = ['invitation', 'forms', 'panel', 'card', 'ideaQuery'];
+export const MAX_HISTORY = 20;
 
 export const MODES = ['note', 'invite', 'ideas', 'tools'];
 export const PANELS = ['content', 'theme', 'style', 'decor', 'format'];
@@ -47,6 +48,8 @@ export const DEFAULTS = {
   planNight: null, // the night shown in the plan
   smartPlan: true, // week nights get quick ideas
   shopDone: [], // items ticked in the shopping list
+  keepHistory: false, // remember the texts that are printed or saved (off until asked)
+  history: [], // [{ id, at, title, payload }] newest first (see share.js)
   // Toolbox
   toolsTab: 'letters',
   letterId: 'arrivee',
@@ -111,7 +114,7 @@ function migrate(s) {
 }
 
 /** The look settings (theme, text style, sheet layout), each checked. */
-function sanitizeLook(s) {
+export function sanitizeLook(s) {
   const d = DEFAULTS;
   return {
     universe: oneOf(s.universe, UNIVERSES.map((u) => u.id), d.universe),
@@ -179,6 +182,13 @@ function sanitize(s) {
     planNight: Number.isInteger(s.planNight) && s.planNight >= 1 && s.planNight <= NIGHTS ? s.planNight : null,
     smartPlan: s.smartPlan !== false,
     shopDone: strings(s.shopDone, 300),
+    keepHistory: !!s.keepHistory,
+    history: Array.isArray(s.history)
+      ? s.history
+          .filter((e) => e && typeof e === 'object' && typeof e.id === 'string' && typeof e.at === 'string' && e.payload && typeof e.payload === 'object')
+          .slice(0, MAX_HISTORY)
+          .map((e) => ({ id: e.id.slice(0, 40), at: e.at.slice(0, 40), title: text(e.title, 80), payload: e.payload }))
+      : [],
     sosId: typeof s.sosId === 'string' ? s.sosId : null,
     letterId: typeof s.letterId === 'string' ? s.letterId : d.letterId,
     recipients: s.recipients === 1 ? 1 : 2,

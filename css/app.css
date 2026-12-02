@@ -171,6 +171,28 @@ button, input, textarea { font: inherit; color: inherit; }
 .status-chip .ico { color: var(--accent); }
 .status-text { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 
+/* Quiet buttons under the chips: bigger preview, link, history */
+.status-tools { display: flex; flex-wrap: wrap; justify-content: center; gap: 4px 6px; margin-top: 6px; }
+.status-tool { display: inline-flex; align-items: center; gap: 6px; min-height: 40px; padding: 4px 10px; border: 0; border-radius: 999px; background: transparent; color: var(--muted); font-weight: 600; font-size: 14px; cursor: pointer; }
+.status-tool:hover { background: var(--secondary-hover); color: var(--ink); }
+.status-tool .ico { color: var(--title-color); }
+#preview { cursor: zoom-in; }
+
+/* Bigger preview, history, shared link */
+.zoom-dialog { max-width: 100vw; max-height: 100vh; width: 100vw; height: 100vh; margin: 0; padding: 0; border: 0; background: rgba(20, 14, 8, 0.82); display: none; place-items: center; align-content: center; gap: 12px; }
+.zoom-dialog[open] { display: grid; }
+.zoom-dialog::backdrop { background: transparent; }
+.zoom-canvas { display: block; background: #fff; border-radius: 3px; box-shadow: 0 10px 40px rgba(0, 0, 0, 0.5); cursor: zoom-out; }
+.zoom-bar { display: flex; align-items: center; justify-content: center; gap: 12px; flex-wrap: wrap; }
+.zoom-bar .pager { margin: 0; }
+.zoom-bar .pager .icon-btn { background: #fff; border-color: #fff; color: var(--card-ink); }
+.zoom-bar .pager-label { color: #fff; }
+.history-list { display: grid; gap: 8px; margin: 8px 0; }
+.history-item { display: flex; align-items: center; gap: 10px; padding: 8px 10px; border: 1px solid var(--line); border-radius: 12px; }
+.history-text { display: grid; gap: 2px; flex: 1; min-width: 0; }
+.history-text strong { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.incoming-quote { margin: 8px 0; padding: 8px 12px; border-left: 4px solid var(--on); background: var(--on-soft); border-radius: 0 8px 8px 0; font-style: italic; overflow-wrap: anywhere; }
+
 /* Inspector: five tabs (Contenu, Thème, Style, Décor, Format), the same everywhere */
 .inspector { background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); scroll-margin-top: calc(var(--nav-h) + 8px); }
 .tabs { position: sticky; top: var(--nav-h); z-index: 6; display: flex; gap: 2px; padding: 0 6px; overflow-x: auto; scrollbar-width: none; background: var(--card); border-bottom: 1px solid var(--line); border-radius: var(--radius) var(--radius) 0 0; }

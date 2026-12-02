@@ -6,10 +6,10 @@ import { MODES, PANELS, setMode, state, update } from './state.js';
 import { SHEET_CELLS } from './formats.js';
 import { IDEAS_TABS, TOOLS_TABS } from './toolbox.js';
 import { cardCount } from './document.js';
+import { IDEAS_ICONS, MODE_ICONS, TOOLS_ICONS } from './nav-icons.js';
+import { openHistory, openShare, openZoom } from './dialogs.js';
 
-export const MODE_ICONS = { note: 'feather', invite: 'party-popper', ideas: 'lightbulb', tools: 'toolbox' };
-export const IDEAS_ICONS = { tonight: 'moon-star', sos: 'life-buoy', plan: 'calendar-days', mine: 'pencil-line' };
-export const TOOLS_ICONS = { letters: 'mail', models: 'clipboard-pen-line', reminders: 'bell-ring' };
+export { IDEAS_ICONS, MODE_ICONS, TOOLS_ICONS };
 
 const phoneLayout = () => window.matchMedia('(max-width: 899px)').matches;
 
@@ -97,7 +97,10 @@ function statusBar() {
     format.text.textContent = size + copies;
     format.b.title = `${t(format.labelKey)} (${size + copies})`;
   });
-  return h('div', { class: 'status' }, pager(), h('div', { class: 'status-chips' }, theme.b, format.b));
+  // Bigger preview, a link to share, the history: quiet buttons below the chips.
+  const tool = (iconName, key, open) => h('button', { type: 'button', class: 'status-tool', onclick: open }, icon(iconName), t(key));
+  const tools = h('div', { class: 'status-tools' }, tool('maximize-2', 'zoom.short', openZoom), tool('share-2', 'share.open', openShare), tool('history', 'history.open', openHistory));
+  return h('div', { class: 'status' }, pager(), h('div', { class: 'status-chips' }, theme.b, format.b), tools);
 }
 
 /** "Où trouver quoi ?": every place of the app, each one a shortcut. */
