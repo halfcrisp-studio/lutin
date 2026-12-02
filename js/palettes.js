@@ -48,6 +48,13 @@ export const PALETTES = [
   { id: 'sirenes', group: 'universe', colors: ['#00838F', '#00796B', '#7B1FA2', '#D81B60'] },
   { id: 'chevaliers', group: 'universe', colors: ['#1A237E', '#B71C1C', '#9C7A00', '#424242'] },
   { id: 'medecin', group: 'universe', colors: ['#1565C0', '#00838F', '#2E7D32', '#C2185B'] },
+  { id: 'paques', group: 'universe', colors: ['#D81B60', '#2E7D32', '#B26A00', '#1565C0', '#8E24AA'] },
+  { id: 'galette', group: 'universe', colors: ['#9C7A00', '#6A1B9A', '#B71C1C', '#1B5E20'] },
+  { id: 'amour', group: 'universe', colors: ['#C2185B', '#D32F2F', '#AD1457', '#880E4F'] },
+  { id: 'rentree', group: 'universe', colors: ['#1565C0', '#C62828', '#B26A00', '#2E7D32'] },
+  { id: 'cirque', group: 'universe', colors: ['#C62828', '#B26A00', '#1565C0', '#2E7D32', '#6A1B9A'] },
+  { id: 'souris', group: 'universe', colors: ['#5C6BC0', '#D81B60', '#00897B', '#8D6E63'] },
+  { id: 'jardin', group: 'universe', colors: ['#2E7D32', '#C2185B', '#6A1B9A', '#E65100'] },
 ];
 
 export function getPalette(id) {

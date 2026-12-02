@@ -37,6 +37,11 @@ ICONS = [
     "flashlight", "lock-open",
     # get-well card
     "sun",
+    # Halloween, Easter, Epiphany cake, Valentine, back to school, circus, garden, treats
+    "ghost", "candy", "egg", "rabbit", "carrot", "sprout", "bean", "mail",
+    "backpack", "pencil-ruler", "pencil", "apple", "school", "graduation-cap",
+    "drum", "popcorn", "ticket", "bug", "droplets", "bird", "flower",
+    "ice-cream-cone", "donut", "cupcake", "cake-slice", "cherry", "coins",
 ]
 # our name -> (Iconify prefix, icon name, indexes of drawn elements to drop)
 ICONIFY = {
@@ -62,6 +67,17 @@ ICONIFY = {
     "dinosaur": ("iconmind", "dinosaur-outline-regular", []),
     "dino-egg": ("uix", "dino-egg", []),
     "nurse-cap": ("iconoven", "nurse-cap", []),
+    # Halloween, tooth fairy mouse, circus, garden
+    "pumpkin": ("iconoven", "pumpkin", []),
+    "bat": ("iconoven", "bat-halloween", []),
+    "witch-hat": ("iconoven", "witch-hat", []),
+    "cauldron": ("lucide-lab", "cauldron", []),
+    "spider": ("lucide-lab", "spider", []),
+    "tooth": ("iconoven", "tooth", []),
+    "mouse": ("iconoven", "mouse-animal", []),
+    "circus-tent": ("iconoven", "circus-tent", []),
+    "ladybug": ("iconoven", "ladybug", []),
+    "butterfly": ("lucide-lab", "butterfly", []),
 }
 CREDIT = {"iconoven": "IconOven, MIT", "lucide-lab": "Lucide Lab, ISC", "iconmind": "IconMind, MIT", "uix": "UIX Icons, MIT"}
 ROOT = pathlib.Path(__file__).resolve().parent.parent

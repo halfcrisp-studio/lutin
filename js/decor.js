@@ -33,6 +33,15 @@ export const DECOR_SETS = [
   { id: 'bonbons', icons: ['lollipop', 'candy-cane', 'cookie', 'heart'] },
   { id: 'fleurs', icons: ['flower-2', 'heart', 'sparkles'] },
   { id: 'retablissement', icons: ['heart', 'flower-2', 'teddy-bear', 'bandage', 'sun', 'rainbow'] },
+  { id: 'halloween', icons: ['pumpkin', 'ghost', 'bat', 'witch-hat', 'skull', 'cauldron', 'spider', 'candy'] },
+  { id: 'souris', icons: ['tooth', 'mouse', 'moon-star', 'star', 'sparkles', 'coins', 'heart'] },
+  { id: 'paques', icons: ['egg', 'rabbit', 'bell', 'flower-2', 'carrot', 'sprout', 'sun'] },
+  { id: 'galette', icons: ['crown', 'cookie', 'bean', 'star', 'gem', 'sparkles'] },
+  { id: 'amour', icons: ['heart', 'mail', 'flower-2', 'gift', 'sparkles'] },
+  { id: 'rentree', icons: ['backpack', 'pencil-ruler', 'book-open', 'apple', 'graduation-cap', 'school', 'pencil'] },
+  { id: 'cirque', icons: ['circus-tent', 'star', 'drum', 'popcorn', 'ticket', 'balloon', 'party-popper'] },
+  { id: 'jardin', icons: ['flower-2', 'butterfly', 'ladybug', 'sprout', 'leaf', 'sun', 'bird', 'droplets'] },
+  { id: 'gourmandises', icons: ['ice-cream-cone', 'donut', 'cupcake', 'lollipop', 'candy', 'cherry', 'cake-slice', 'cookie'] },
 ];
 export const FRAME_STYLES = ['candy', 'simple', 'double', 'dots', 'festive'];
 export const PLACEMENTS = ['corners', 'edges', 'scatter'];
