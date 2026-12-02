@@ -33,6 +33,7 @@ export const DEFAULTS = {
   looks: {}, // looks of the other documents (see looks.js): { invite: {...}, etiquette: {...} }
   card: 0, // which card of a set (coupons, place cards, treasure hunt) the preview shows (not saved)
   notePhoto: false, // the elf's photo on the notes
+  noteQr: false, // the magic QR code on the notes (the message opens on a phone)
   // Idea box
   ideasTab: 'tonight',
   ideaId: null,
@@ -186,6 +187,7 @@ function sanitize(s) {
     ideaQuery: '',
     card: 0,
     notePhoto: !!s.notePhoto,
+    noteQr: !!s.noteQr,
     plan: sanitizePlan(s.plan),
     planNight: Number.isInteger(s.planNight) && s.planNight >= 1 && s.planNight <= NIGHTS ? s.planNight : null,
     smartPlan: s.smartPlan !== false,

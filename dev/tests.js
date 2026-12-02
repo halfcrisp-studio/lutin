@@ -22,6 +22,8 @@ import { ICONS } from '../js/decor-icons.js';
 import { inlineDrawing, wordParts } from '../js/layout.js';
 import { bingoPool, rebusText } from '../js/forms.js';
 import { ticketNumber, ticketSeat } from '../js/designs.js';
+import { dataCodewords, formatBits, gfMul, qrMatrix, rsEncode, versionBits } from '../js/qr.js';
+import { magicBase, magicModules, magicReady, onMagicReady } from '../js/magic.js';
 import { albumImage, albumKey, albumNights, removeAlbumPhoto, setAlbumPhoto } from '../js/album.js';
 import { sceneState } from '../js/document.js';
 import { getDecorSet } from '../js/decor.js';
@@ -341,6 +343,31 @@ check('mirror writing flips the whole card, and only that code does', (() => {
   await removeAlbumPhoto(7);
   await removeAlbumPhoto(3);
   check('album: a photo can be removed', albumNights().length === 0 && formCount(withForms('souvenirs', {})) === 1);
+}
+
+{
+  // QR codes: the capacities, format and version bits of the standard; the error correction leaves zero syndromes; the fixed patterns.
+  const capM = [16, 28, 44, 64, 86, 108, 124, 154, 182, 216, 254, 290, 334, 365, 415];
+  const capL = [19, 34, 55, 80, 108, 136, 156, 194, 232, 274, 324, 370, 428, 461, 523];
+  check('qr: data capacities of versions 1 to 15 (levels M and L) match the standard', capM.every((c, i) => dataCodewords(i + 1, 'M') === c) && capL.every((c, i) => dataCodewords(i + 1, 'L') === c));
+  check('qr: format bits (M mask 0, L mask 0) and version bits (7) match the standard', formatBits('M', 0) === 0b101010000010010 && formatBits('L', 0) === 0b111011111000100 && versionBits(7) === 0x07c94);
+  const block = [32, 91, 11, 120, 209, 114, 220, 77, 67, 64, 236, 17, 236, 17, 236, 17];
+  const ecc = rsEncode(block, 10);
+  const all = block.concat(ecc);
+  const syndrome = (k) => { let alpha = 1; for (let i = 0; i < k; i++) alpha = gfMul(alpha, 2); return all.reduce((acc, c) => gfMul(acc, alpha) ^ c, 0); };
+  check('qr: Reed-Solomon codewords give zero syndromes (and the HELLO WORLD example of the standard)', Array.from({ length: 10 }, (_, k) => syndrome(k)).every((s) => s === 0) && ecc.join() === '196,35,39,119,235,215,231,226,93,23');
+  const small = qrMatrix('HELLO');
+  const big = qrMatrix(`${magicBase()}#m=${'x'.repeat(300)}`);
+  const finderOk = (m) => [[0, 0], [m.length - 7, 0], [0, m.length - 7]].every(([x, y]) => m[y][x] && m[y][x + 6] && m[y + 6][x] && m[y + 6][x + 6] && !m[y + 1][x + 1] && m[y + 3][x + 3]);
+  const timingOk = (m) => Array.from({ length: m.length - 16 }, (_, i) => i + 8).every((i) => m[6][i] === (i % 2 === 0) && m[i][6] === (i % 2 === 0));
+  check('qr: the smallest version that fits, finder and timing patterns in place, the dark module', small.length === 21 && finderOk(small) && timingOk(small) && small[small.length - 8][8] && big.length > 41 && finderOk(big) && timingOk(big) && qrMatrix('x'.repeat(4000)) === null);
+  // The magic note: the code of the message is made in the background, then drawn at the bottom of the note.
+  const st = { ...slotState('note', 'lutins'), noteQr: true, text: 'Coucou les enfants !' };
+  const ready = new Promise((resolve) => { onMagicReady(resolve); setTimeout(resolve, 3000); });
+  magicModules(st);
+  await ready;
+  const scene = buildScene(st);
+  check('magic note: the QR code of the message is drawn at the bottom of the note, with "scan me"', magicReady(st) && scene.photos.some((ph) => ph.puzzle?.kind === 'qr' && ph.puzzle.modules.length >= 21) && !buildScene({ ...st, noteQr: false }).photos.some((ph) => ph.puzzle?.kind === 'qr'));
 }
 
 // ---- Universes, formats, names ----

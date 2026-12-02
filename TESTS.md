@@ -86,6 +86,10 @@ Vérifié sans appareil : rendu des thèmes et des options (planches `dev/galler
 - Mot des lutins : toucher « L'arrivée (1er décembre) » remplit le message ; on peut le changer ensuite.
 - Idées > Rappels : le fichier d'agenda se télécharge comme avant.
 
+## Séance 10 : mot magique (5 min, deux téléphones)
+- Cocher « QR code magique », imprimer le mot (ou l’afficher en grand) et le scanner avec l’appareil photo d’un iPhone puis d’un Android : le site s’ouvre et le message s’écrit lettre par lettre, puis la signature.
+- Un message long (une dizaine de lignes) donne un QR code plus dense : il se lit encore une fois imprimé en A5.
+
 ## Séance 2 : vraie imprimante (10 min)
 - A4 portrait avec cadre festif : rien n'est rogné sur les bords, pas d'URL ni de date imprimées.
 - A5 en deux exemplaires : les deux moitiés se découpent au trait de coupe.

@@ -148,6 +148,8 @@ function noteContent() {
         h('p', { class: 'hint' }, `${t('note.inspire')} `, h('button', { type: 'button', class: 'link-btn', onclick: () => goTo({ mode: 'ideas' }) }, t('note.inspire.open'))),
         clear,
       ),
+      toggle('note.qr', () => state.noteQr, (v) => update({ noteQr: v })),
+      h('p', { class: 'hint' }, t('note.qr.hint')),
     ),
     readyTexts(),
   );

@@ -875,4 +875,11 @@ export default {
   'design.news.ads': 'PETITES ANNONCES',
   'design.mini.welcome': 'BIENVENUE',
   'design.mini.cut': 'À découper et à coller à hauteur de lutin.',
+  // The magic note (QR code and reveal)
+  'note.qr': 'QR code magique',
+  'note.qr.hint': 'Un QR code en bas du mot : scanné avec un téléphone, le message apparaît comme par magie. Le texte est dans le code, rien n’est envoyé.',
+  'magic.scan': 'Scanne-moi !',
+  'magic.title': 'Un message des lutins…',
+  'magic.again': 'Encore !',
+  'magic.close': 'Fermer',
 };

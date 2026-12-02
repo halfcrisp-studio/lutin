@@ -876,4 +876,11 @@ export default {
   'design.news.ads': 'CLASSIFIEDS',
   'design.mini.welcome': 'WELCOME',
   'design.mini.cut': 'Cut out and stick at elf height.',
+  // The magic note (QR code and reveal)
+  'note.qr': 'Magic QR code',
+  'note.qr.hint': 'A QR code at the bottom of the note: scanned with a phone, the message appears as if by magic. The text is inside the code, nothing is sent.',
+  'magic.scan': 'Scan me!',
+  'magic.title': 'A message from the elves…',
+  'magic.again': 'Again!',
+  'magic.close': 'Close',
 };

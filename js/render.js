@@ -5,6 +5,7 @@ import { REF_SIZE, layoutText, messageBlocks } from './layout.js';
 import { invitationBlocks } from './invitation.js';
 import { formBlocks, formMirror, getForm } from './forms.js';
 import { buildDesign, drawDesign } from './designs.js';
+import { magicModules } from './magic.js';
 import { effectiveWeight, familyOf, fontString, getFont, isLoaded, supportsOutline } from './fonts.js';
 import { resolveInk } from './palettes.js';
 import { colorSequence, ensureContrast, mulberry32 } from './color.js';
@@ -123,6 +124,9 @@ export function buildScene(state) {
     const text = prepare((state.text || '').normalize('NFC'));
     const paragraphs = trimEmpty(text.replace(/\r\n?/g, '\n').split('\n').map((p) => p.trim()));
     blocks = messageBlocks({ paragraphs, signature: signature(), align: state.align, photo: state.notePhoto ? NOTE_PHOTO : null });
+    // The magic note: a QR code at the bottom that opens the message on a phone.
+    const qr = state.noteQr ? magicModules(state) : null;
+    if (qr) blocks.push({ photo: { share: 0.17, ratio: 1, puzzle: { kind: 'qr', modules: qr } }, gapBefore: 0.35 }, { paragraphs: [prepare(t('magic.scan'))], scale: 0.4, align: 'center', gapBefore: 0.1 });
   }
 
   const m = measurerFor(font, weight);
@@ -318,6 +322,23 @@ function drawArtCell(ctx, rect, it, style, scene) {
 function drawPuzzle(ctx, p, scene) {
   if (p.puzzle.kind === 'wordsearch') drawWordSearch(ctx, p, scene);
   else if (p.puzzle.kind === 'maze') drawMaze(ctx, p);
+  else if (p.puzzle.kind === 'qr') drawQr(ctx, p);
+}
+
+/** A QR code, always dark on white with its quiet zone, so phones read it whatever the theme. */
+function drawQr(ctx, p) {
+  const m = p.puzzle.modules;
+  const n = m.length;
+  const side = Math.min(p.w, p.h);
+  const cell = side / (n + 4);
+  const x0 = p.x + (p.w - side) / 2 + cell * 2;
+  const y0 = p.y + (p.h - side) / 2 + cell * 2;
+  ctx.save();
+  ctx.fillStyle = '#ffffff';
+  ctx.fillRect(x0 - cell * 2, y0 - cell * 2, side, side);
+  ctx.fillStyle = '#111111';
+  for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) if (m[y][x]) ctx.fillRect(x0 + x * cell, y0 + y * cell, cell + 0.5, cell + 0.5);
+  ctx.restore();
 }
 
 function drawWordSearch(ctx, p, scene) {

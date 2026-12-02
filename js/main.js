@@ -5,6 +5,7 @@ import { DESIGN_FONTS, designFontsReady } from './designs.js';
 import { buildScene, drawScene } from './render.js';
 import { printStates, saveStates } from './output.js';
 import { sceneState, sceneStates } from './document.js';
+import { handleMagicLink, magicReady, onMagicReady } from './magic.js';
 import { initUI, refreshFonts, syncAll } from './ui.js';
 import { icon } from './dom.js';
 import { DPI, SHEET_FORMAT, SHEET_MM } from './formats.js';
@@ -98,6 +99,8 @@ function requestRender() {
 function readyToExport() {
   if (!albumLoaded()) return false; // the photos kept on the device are still being read
   if (!designFontsReady()) return false; // the fonts of the prescription, the ticket… are still coming
+  const drawn = sceneState(state);
+  if (drawn.mode === 'note' && state.noteQr && !magicReady(drawn)) return false; // the magic code is still being made
   if (renderedFontId === state.fontId) return true;
   requestRender();
   return false;
@@ -204,7 +207,11 @@ function init() {
   onAlbumChange(requestRender);
   restoreAlbum();
 
-  handleSharedLink();
+  // A magic code shows its message; otherwise a shared link may ask to open a document.
+  onMagicReady(requestRender);
+  handleMagicLink().then((shown) => {
+    if (!shown) handleSharedLink();
+  });
   registerServiceWorker();
 
   // The fonts of the templates with their own design, in the background: drawn again once here.
