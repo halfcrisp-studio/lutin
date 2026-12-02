@@ -174,6 +174,24 @@ const literalKeys = sources.flatMap((src) => [...src.matchAll(/\bt\('([a-zA-Z0-9
 for (const key of new Set([...literalKeys, ...dynamicKeys])) if (!(key in fr)) failures.push(`missing string: ${key}`);
 for (const key of Object.keys(fr)) if (/\{\w+\}/.test(fr[key]) === false && fr[key].includes('{')) failures.push(`bad placeholder in ${key}`);
 
+// ---- Offline copy: sw.js lists every file the app needs ----
+{
+  const sw = await fetch('../sw.js').then((r) => r.text());
+  const listed = new Set([...sw.matchAll(/^\s*'([^']+)',?$/gm)].map((m) => m[1]));
+  const modules = new Set();
+  const queue = ['js/main.js'];
+  while (queue.length) {
+    const file = queue.pop();
+    if (modules.has(file)) continue;
+    modules.add(file);
+    const source = await fetch(`../${file}`).then((r) => r.text());
+    for (const m of source.matchAll(/from '\.\/([\w-]+\.js)'/g)) queue.push(`js/${m[1]}`);
+  }
+  const needed = [...modules, 'index.html', 'css/app.css', 'icon.svg', 'manifest.webmanifest', 'sw.js'.replace('sw.js', 'icons/icon-512.png'), 'icons/icon-192.png', 'icons/icon-maskable-512.png', 'icons/apple-touch-icon.png', 'fonts/fredoka-vf.woff2', 'fonts/mountains-of-christmas-700.woff2', ...FONTS.map((f) => `fonts/${f.file}`)];
+  for (const file of needed) if (!listed.has(file)) failures.push(`offline copy misses ${file} (run: python tools/build_sw.py)`);
+  check('offline copy: a version and the start page', /const VERSION = 'lutin-[0-9a-f]{10}'/.test(sw) && listed.has('./'));
+}
+
 // ---- Every universe on every kind of document and every format ----
 // With the real fonts: a document in its own usual format must fit (no text running
 // out of the sheet); in every other format it must at least draw.

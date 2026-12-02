@@ -10,6 +10,7 @@ import { DPI } from './formats.js';
 import { initThemeToggle } from './theme.js';
 import { onPhotoChange, restorePhoto } from './photos.js';
 import { handleSharedLink, openZoom } from './dialogs.js';
+import { registerServiceWorker } from './pwa.js';
 import { recordHistory } from './share.js';
 
 const preview = document.getElementById('preview');
@@ -167,6 +168,7 @@ function init() {
   restorePhoto();
 
   handleSharedLink();
+  registerServiceWorker();
 
   restoreCustomFonts().then((fonts) => {
     if (fonts.length) refreshFonts();

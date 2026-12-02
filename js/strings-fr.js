@@ -35,6 +35,12 @@ export default {
   'map.decor': 'Cadre et dessins.',
   'map.format': 'A4, A5, A6, étiquettes, sens, taille du texte.',
   'map.close': 'Fermer',
+  'map.phone': 'Sur ton téléphone',
+  'pwa.install': 'Installer sur l’écran d’accueil',
+  'pwa.apple': 'Sur iPhone et iPad : touche Partager, puis « Sur l’écran d’accueil ». L’app s’ouvre alors comme les autres.',
+  'pwa.menu': 'Dans le menu de ton navigateur : « Installer l’application » ou « Ajouter à l’écran d’accueil ».',
+  'pwa.installed': 'L’app est installée sur cet appareil.',
+  'pwa.offline': 'Elle marche aussi sans réseau : l’app est gardée sur cet appareil.',
 
   // Tabs under the preview: how it looks
   'panel.label': 'Réglages',

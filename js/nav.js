@@ -8,6 +8,7 @@ import { IDEAS_TABS, TOOLS_TABS } from './toolbox.js';
 import { cardCount } from './document.js';
 import { IDEAS_ICONS, MODE_ICONS, TOOLS_ICONS } from './nav-icons.js';
 import { openHistory, openShare, openZoom } from './dialogs.js';
+import { installBlock } from './pwa.js';
 
 export { IDEAS_ICONS, MODE_ICONS, TOOLS_ICONS };
 
@@ -140,6 +141,7 @@ function mapDialog() {
     ),
     h('h3', { class: 'field-label small' }, t('map.tabs')),
     h('ul', { class: 'map-list map-rows' }, ...panelRows),
+    installBlock(),
     h('div', { class: 'row end' }, h('button', { type: 'button', class: 'btn', onclick: () => dialog.close() }, t('map.close'))),
   );
   // A tap outside the card closes it.

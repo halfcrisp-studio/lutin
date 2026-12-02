@@ -1,0 +1,22 @@
+<!doctype html>
+<!-- Source of the app icons (icons/*.png): the elf tree on cream paper.
+     Open with ?size=512&tree=0.64 and take a screenshot of that size:
+       icon-192.png, icon-512.png, apple-touch-icon.png (180): tree 0.64
+       icon-maskable-512.png: tree 0.5 (kept inside the safe zone of masks) -->
+<meta charset="utf-8">
+<style>html, body { margin: 0; background: #faf6f0; } svg { display: block; }</style>
+<div id="box"></div>
+<script>
+  const q = new URLSearchParams(location.search);
+  const size = Number(q.get('size')) || 512;
+  const tree = Number(q.get('tree')) || 0.64;
+  const k = (size * tree) / 24;
+  document.getElementById('box').innerHTML = `<svg xmlns="http://www.w3.org/2000/svg" width="${size}" height="${size}" viewBox="0 0 ${size} ${size}">
+    <rect width="${size}" height="${size}" fill="#faf6f0"/>
+    <g transform="translate(${size / 2} ${size / 2 + size * 0.01}) scale(${k}) translate(-12 -12)" fill="none" stroke="#c62828" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+      <path d="m17 14 3 3.3a1 1 0 0 1-.7 1.7H4.7a1 1 0 0 1-.7-1.7L7 14h-.3a1 1 0 0 1-.7-1.7L9 9h-.2A1 1 0 0 1 8 7.3L12 3l4 4.3a1 1 0 0 1-.8 1.7H15l3 3.3a1 1 0 0 1-.7 1.7H17Z"/>
+      <path d="M12 22v-3"/>
+      <path d="M12 0.9l.6 1.2 1.3.2-.9.9.2 1.3-1.2-.6-1.2.6.2-1.3-.9-.9 1.3-.2z" stroke-width="0.9" fill="#c62828"/>
+    </g>
+  </svg>`;
+</script>
