@@ -6,6 +6,7 @@ import { buildScene, drawScene } from './render.js';
 import { printStates, saveStates } from './output.js';
 import { sceneState, sceneStates } from './document.js';
 import { handleMagicLink, magicReady, onMagicReady } from './magic.js';
+import { handlePlanLink } from './planlink.js';
 import { initUI, refreshFonts, syncAll } from './ui.js';
 import { icon } from './dom.js';
 import { DPI, SHEET_FORMAT, SHEET_MM } from './formats.js';
@@ -209,9 +210,11 @@ function init() {
 
   // A magic code shows its message; otherwise a shared link may ask to open a document.
   onMagicReady(requestRender);
-  handleMagicLink().then((shown) => {
-    if (!shown) handleSharedLink();
-  });
+  handleMagicLink()
+    .then((shown) => shown || handlePlanLink())
+    .then((shown) => {
+      if (!shown) handleSharedLink();
+    });
   registerServiceWorker();
 
   // The fonts of the templates with their own design, in the background: drawn again once here.

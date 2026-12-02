@@ -24,6 +24,8 @@ import { bingoPool, rebusText } from '../js/forms.js';
 import { ticketNumber, ticketSeat } from '../js/designs.js';
 import { dataCodewords, formatBits, gfMul, qrMatrix, rsEncode, versionBits } from '../js/qr.js';
 import { magicBase, magicModules, magicReady, onMagicReady } from '../js/magic.js';
+import { planPatch } from '../js/planlink.js';
+import { backupName } from '../js/backup.js';
 import { albumImage, albumKey, albumNights, removeAlbumPhoto, setAlbumPhoto } from '../js/album.js';
 import { sceneState } from '../js/document.js';
 import { getDecorSet } from '../js/decor.js';
@@ -368,6 +370,18 @@ check('mirror writing flips the whole card, and only that code does', (() => {
   await ready;
   const scene = buildScene(st);
   check('magic note: the QR code of the message is drawn at the bottom of the note, with "scan me"', magicReady(st) && scene.photos.some((ph) => ph.puzzle?.kind === 'qr' && ph.puzzle.modules.length >= 21) && !buildScene({ ...st, noteQr: false }).photos.some((ph) => ph.puzzle?.kind === 'qr'));
+}
+
+{
+  // Memories: the mission report counts what was done, the little book has its 8 pages; a received plan is checked; the backup file is dated.
+  const texts = (slot, extra) => buildScene(slotState(slot, 'lutins', extra)).design.filter((it) => it.t === 'text').map((it) => it.text);
+  const report = texts('rapport', { doneIdeas: ['frigo', 'lave'], plan: { 1: 'frigo', 2: 'lave' } });
+  check('mission report: the mischief done is listed and counted, the agent is the first elf', report.includes(idea('frigo').title) && report.includes(idea('lave').title) && report.includes('2') && report.includes('Lutin Farceur'));
+  const book = texts('livret', {});
+  check('folded book: eight numbered pages', ['1', '2', '3', '4', '5', '6', '7', '8'].every((n) => book.includes(n)));
+  const patch = planPatch({ v: 1, plan: { 1: 'frigo', 40: 'x', 3: 7 }, done: ['frigo', 5], shop: ['Bonbons'], mine: [{ id: 'my-1', title: 'Igloo', time: 10, mess: 0, mat: 'rien', needs: [] }, { id: 'bad' }] }, { plan: {}, doneIdeas: ['lave'], shopDone: [], myIdeas: [] });
+  check('plan link: only nights 1 to 24 with an idea, done ideas added, own ideas checked', JSON.stringify(patch.plan) === '{"1":"frigo"}' && patch.doneIdeas.join() === 'lave,frigo' && patch.shopDone.join() === 'Bonbons' && patch.myIdeas.length === 1 && planPatch({ v: 2 }) === null);
+  check('backup: a dated file name', backupName(new Date(2026, 11, 2, 12)) === 'lutin-souvenirs-2026-12-02.json');
 }
 
 // ---- Universes, formats, names ----

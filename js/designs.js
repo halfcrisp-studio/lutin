@@ -13,6 +13,7 @@ import { getPhoto } from './photos.js';
 import { formatNames } from './signature.js';
 import { NIGHTS, nightDate, planIdea, seasonYear, shoppingList, tonight } from './plan.js';
 import { albumImage, albumKey, albumNights } from './album.js';
+import { allIdeas } from './toolbox.js';
 
 /** The fonts of the designs (loaded with the app, so the print matches the preview). */
 export const DESIGN_FONTS = ['playfair', 'andika', 'patrick', 'dancing', 'elite', 'bungee', 'cinzel'];
@@ -138,7 +139,7 @@ function sheet(page, refW, refH) {
     },
     /** The elf's photo cropped to fill a frame, or a dashed frame with a line to stick one in. */
     photo(x, y, w, h, o = {}) {
-      items.push({ t: 'photo', x: X(x), y: Y(y), w: w * k, h: h * k, r: (o.r || 0) * k, color: o.color || DARK, lw: (o.w || 3) * k, label: o.label || '', font: o.font || 'andika', size: (o.size || 24) * k, key: o.key ?? undefined });
+      items.push({ t: 'photo', x: X(x), y: Y(y), w: w * k, h: h * k, r: (o.r || 0) * k, color: o.color || DARK, lw: (o.w || 3) * k, label: o.label || '', font: o.font || 'andika', size: (o.size || 24) * k, key: o.key ?? undefined, flip: !!o.flip });
     },
     /** A square code (only a drawing: it is not read by phones), always the same for the same seed. */
     matrix(x, y, size, n, seed, color) {
@@ -1085,7 +1086,119 @@ function miniatures(state, page, ink, v) {
   return { items: s.items, overflow: false };
 }
 
-const DESIGNS = { prescription, ticket, boarding, certificate, diploma, wanted, coupon, santaLetter, wishList, santaReply, menuCard, placeCard, giftTag, doorSign, clueCard, eventPoster, smallCard, planner, shopping, pennant, polaroid, challengeCard, newspaper, miniatures };
+/** The elf's mission report to Santa, filled from the app: the nights, the mischief done, the photos, a verdict, a note. */
+function missionReport(state, page, ink, v) {
+  const s = sheet(page, 1000, 1414);
+  const accent = ink.lines[0];
+  const accent2 = ink.lines[1] || accent;
+  const agent = state.signers?.[0] || '';
+  const done = (state.doneIdeas || []).map((id) => allIdeas(state).find((i) => i.id === id)).filter(Boolean);
+  const planned = Array.from({ length: NIGHTS }, (_, i) => planIdea(state, i + 1)).filter(Boolean).length;
+  s.rect(40, 40, 920, 1334, { stroke: DARK, w: 3 });
+  s.text(v('title'), 80, 140, 64, 'bungee', { color: DARK, maxW: 580 });
+  s.text(v('to'), 80, 192, 26, 'elite', { color: GRAY, maxW: 620 });
+  s.rect(690, 80, 240, 90, { r: 8, stroke: accent, w: 5 });
+  s.text(t('design.report.secret'), 810, 140, 34, 'bungee', { color: accent, align: 'center', rot: -0.12, maxW: 220 });
+  s.line(80, 226, 920, 226, 3, DARK);
+  s.text(t('design.report.agent'), 80, 280, 24, 'elite', { color: GRAY });
+  s.text(agent, 300, 280, 36, 'dancing', { weight: 700, color: PEN, maxW: 600 });
+  s.text(t('design.report.date', { date: new Date().toLocaleDateString(locale, { day: 'numeric', month: 'long', year: 'numeric' }) }), 80, 326, 24, 'elite', { color: DARK });
+  const stats = [
+    [String(done.length), t('design.report.done')],
+    [String(planned), t('design.report.planned')],
+    [String(albumNights().length), t('design.report.photos')],
+    [String((state.favIdeas || []).length), t('design.report.favorites')],
+  ];
+  stats.forEach(([n, label], i) => {
+    const x = 80 + i * 212;
+    s.rect(x, 370, 196, 160, { r: 14, stroke: accent, w: 3 });
+    s.text(n, x + 98, 465, 72, 'bungee', { color: accent, align: 'center' });
+    s.text(label, x + 98, 508, 18, 'andika', { color: GRAY, align: 'center', maxW: 180 });
+  });
+  s.text(t('design.report.mischief'), 80, 600, 26, 'bungee', { color: DARK, spacing: 2 });
+  if (!done.length) s.text(t('design.report.none'), 80, 650, 30, 'patrick', { color: GRAY, maxW: 840 });
+  done.slice(0, 9).forEach((idea, i) => {
+    const x = 80 + (i % 2) * 430;
+    const y = 650 + Math.floor(i / 2) * 50;
+    s.checkbox(x, y - 26, 30, accent, PEN);
+    s.text(idea.title, x + 44, y, 28, 'patrick', { color: PEN, maxW: 370 });
+  });
+  const vy = 920;
+  s.text(t('design.report.verdict'), 80, vy, 26, 'bungee', { color: DARK, spacing: 2 });
+  const options = v('verdict').split('/').map((o) => o.trim()).filter(Boolean).slice(0, 3);
+  options.forEach((option, i) => {
+    const y = vy + 56 + i * 52;
+    if (i === options.length - 1) s.checkbox(80, y - 28, 32, accent, PEN);
+    else s.rect(80, y - 28, 32, 32, { r: 6, stroke: accent, w: 2.5 });
+    s.text(option, 130, y, 30, 'patrick', { color: PEN, maxW: 780 });
+  });
+  s.text(t('design.report.note'), 80, 1170, 26, 'bungee', { color: DARK, spacing: 2 });
+  s.wrap(v('note'), 30, 'patrick', 840).slice(0, 3).forEach((line, i) => s.text(line, 80, 1216 + i * 38, 30, 'patrick', { color: PEN }));
+  s.circle(840, 1250, 80, { stroke: accent2, w: 4, alpha: 0.7 });
+  s.ring(`${t('design.report.stamp')} ✦ `, 840, 1250, 62, 15, 'andika', accent2, { rot: -0.3, alpha: 0.75 });
+  s.icon('star', 840, 1250, 46, accent2, { stroke: 2, alpha: 0.75 });
+  return { items: s.items, overflow: false };
+}
+
+/**
+ * A little book folded from one sheet (8 pages): the cover, six photos of the album with their
+ * date and caption, the back. Classic layout: top row upside down 5 4 3 2, bottom row 6 7 8 1,
+ * a cut in the middle of the centre fold.
+ */
+function zine(state, page, ink, v) {
+  const s = sheet(page, 1414, 1000);
+  const accent = ink.lines[0];
+  const accent2 = ink.lines[1] || accent;
+  const elf = getDecorSet(state.decorSet).icons[0] || 'star';
+  const W = 1414 / 4;
+  const H = 500;
+  const nights = albumNights();
+  const order = [[5, 4, 3, 2], [6, 7, 8, 1]];
+  // A panel drawn upright, or upside down for the top row: coordinates are turned around its centre.
+  const panel = (number, col, row) => {
+    const flip = row === 0;
+    const x0 = col * W;
+    const y0 = row * H;
+    const P = (x, y) => (flip ? [x0 + W - x, y0 + H - y] : [x0 + x, y0 + y]);
+    const rot = flip ? Math.PI : 0;
+    const text = (str, x, y, size, font, o = {}) => {
+      const [px, py] = P(x, y);
+      s.text(str, px, py, size, font, { ...o, rot });
+    };
+    const box = (x, y, w, h) => (flip ? [x0 + W - x - w, y0 + H - y - h, w, h] : [x0 + x, y0 + y, w, h]);
+    if (number === 1) {
+      const [cx, cy] = P(W / 2, 200);
+      s.circle(cx, cy, 90, { stroke: accent, w: 5 });
+      s.icon(elf, cx, cy, 110, accent, { stroke: 2, rot });
+      text(v('title'), W / 2, 360, 40, 'dancing', { weight: 700, color: accent, align: 'center', maxW: W - 40 });
+      text(String(seasonYear()), W / 2, 420, 28, 'bungee', { color: accent2, align: 'center' });
+    } else if (number === 8) {
+      text(v('back'), W / 2, 230, 34, 'dancing', { weight: 700, color: accent, align: 'center', maxW: W - 40 });
+      const [cx, cy] = P(W / 2, 320);
+      s.icon('sparkles', cx, cy, 60, accent2, { stroke: 2, rot });
+    } else {
+      const night = nights[number - 2];
+      const [bx, by, bw, bh] = box(30, 40, W - 60, 300);
+      s.photo(bx, by, bw, bh, { key: night ? albumKey(night) : null, color: '#c9ced6', w: 2, label: night ? '' : t('design.zine.photo'), size: 20, flip });
+      if (night) {
+        text(nightDate(night).toLocaleDateString(locale, { day: 'numeric', month: 'long' }), W / 2, 385, 26, 'patrick', { color: PEN, align: 'center' });
+        const caption = (state.albumNotes?.[night] || planIdea(state, night)?.title || '').trim();
+        s.wrap(caption, 22, 'patrick', W - 50).slice(0, 2).forEach((line, i) => text(line, W / 2, 420 + i * 28, 22, 'patrick', { color: PEN, align: 'center', alpha: 0.85 }));
+      }
+    }
+    text(String(number), W / 2, H - 14, 16, 'andika', { color: GRAY, align: 'center' });
+  };
+  order.forEach((row, r) => row.forEach((number, c) => panel(number, c, r)));
+  // Folds (light dots) and the cut in the middle (dashed, with its scissors line).
+  for (let c = 1; c < 4; c++) s.line(c * W, 0, c * W, 1000, 1, '#c3c9d0', { dash: [2, 10] });
+  s.line(0, H, W, H, 1, '#c3c9d0', { dash: [2, 10] });
+  s.line(3 * W, H, 1414, H, 1, '#c3c9d0', { dash: [2, 10] });
+  s.line(W, H, 3 * W, H, 2.5, accent, { dash: [14, 10] });
+  s.text(t('design.zine.cut'), 707, H - 10, 16, 'andika', { color: accent, align: 'center' });
+  return { items: s.items, overflow: false };
+}
+
+const DESIGNS = { prescription, ticket, boarding, certificate, diploma, wanted, coupon, santaLetter, wishList, santaReply, menuCard, placeCard, giftTag, doorSign, clueCard, eventPoster, smallCard, planner, shopping, pennant, polaroid, challengeCard, newspaper, miniatures, missionReport, zine };
 
 /** The drawing items of a template with its own design (state.formId), in sheet pixels. */
 export function buildDesign(state, page, ink, kind) {
@@ -1194,7 +1307,14 @@ function roundPath(ctx, x, y, w, h, r) {
   else ctx.rect(x, y, w, h);
 }
 
-function drawPhotoFrame(ctx, it) {
+function drawPhotoFrame(ctx, frame) {
+  // Upside down (the top row of the folded book): turned around its centre.
+  let it = frame;
+  if (frame.flip) {
+    ctx.translate(frame.x + frame.w / 2, frame.y + frame.h / 2);
+    ctx.rotate(Math.PI);
+    it = { ...frame, x: -frame.w / 2, y: -frame.h / 2 };
+  }
   // A photo of the album (by its key), or the elf's photo.
   const image = it.key !== undefined ? (it.key ? albumImage(it.key) : null) : getPhoto();
   ctx.strokeStyle = it.color;

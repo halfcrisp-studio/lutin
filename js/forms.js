@@ -585,6 +585,33 @@ export const FORMS = {
       },
     },
   },
+  // The elf's mission report to Santa, filled from the app (designs.js).
+  rapport: {
+    group: 'plans',
+    design: 'missionReport',
+    fields: ['title', 'to', 'verdict', 'note'],
+    multiline: ['note'],
+    elves: false,
+    kids: true,
+    suggest: 'lutins',
+    start: { format: 'a4', orientation: 'portrait', fillSheet: false },
+    style: {},
+    centered: [],
+  },
+  // A little book of 8 pages folded from one sheet: cover, six photos of the album, back.
+  livret: {
+    group: 'plans',
+    design: 'zine',
+    fields: ['title', 'back'],
+    multiline: [],
+    elves: false,
+    kids: false,
+    suggest: 'lutins',
+    start: { format: 'a4', orientation: 'landscape', fillSheet: false },
+    dynamic: { title: albumTitle },
+    style: {},
+    centered: [],
+  },
   plan: {
     group: 'plans',
     design: 'planner',

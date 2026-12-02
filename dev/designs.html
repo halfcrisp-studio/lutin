@@ -21,6 +21,7 @@ canvas { display: block; }
 <div class="row" id="d1"></div>
 <div class="row" id="e1"></div>
 <div class="row" id="e2"></div>
+<div class="row" id="f1"></div>
 <script type="module">
 import { buildScene, drawScene } from '../js/render.js';
 import { loadAllFonts } from '../js/fonts.js';
@@ -70,6 +71,8 @@ show('e1', slotState('accessoires', 'perenoel'), 300, 'porte de lutin');
 show('e2', slotState('accessoires', 'lutins', { forms: { accessoires: { kind: 'books' } } }), 300, 'mini-livres');
 show('e2', slotState('accessoires', 'painepices', { forms: { accessoires: { kind: 'signs' } } }), 300, 'mini-panneaux');
 show('e2', slotState('accessoires', 'lutins', { forms: { accessoires: { kind: 'footprints' } } }), 300, 'traces de pas');
+show('f1', slotState('rapport', 'lutins', { doneIdeas: ['frigo', 'lave', 'musee-caca'], plan: { 1: 'frigo', 2: 'lave', 3: 'musee-caca' } }), 400, 'rapport de mission');
+show('f1', slotState('livret', 'perenoel'), 640, 'livre souvenir à plier');
 </script>
 </body>
 </html>

@@ -11,6 +11,7 @@ import { batchStates } from './document.js';
 import { printBatch } from './output.js';
 import { goTo } from './nav.js';
 import { localFormat } from './formats.js';
+import { planLink } from './planlink.js';
 
 const night = () => state.planNight || tonight();
 const dateLabel = (n) => nightDate(n).toLocaleDateString(locale, { weekday: 'long', day: 'numeric', month: 'long' });
@@ -118,6 +119,7 @@ function shoppingBlock() {
     list,
     empty,
     h('div', { class: 'row wrap' }, h('button', { type: 'button', class: 'btn', onclick: () => goTo({ mode: 'tools', toolsTab: 'models', formId: 'courses' }, { scroll: true }) }, icon('printer'), t('plan.shop.print')), h('button', { type: 'button', class: 'btn', onclick: () => goTo({ mode: 'tools', toolsTab: 'models', formId: 'plan' }, { scroll: true }) }, icon('printer'), t('plan.print'))),
+    sendPlan(),
   );
 }
 
@@ -174,4 +176,27 @@ export function planPanel() {
     shoppingBlock(),
     h('div', { class: 'block' }, h('div', { class: 'row wrap' }, h('button', { type: 'button', class: 'btn', onclick: printWeek }, icon('printer'), t('plan.week'))), h('p', { class: 'hint' }, t('plan.week.hint')), weekMessage),
   );
+}
+
+/** "Envoyer le plan à l'autre parent": a link (share sheet of the phone, or copied). */
+function sendPlan() {
+  const status = h('p', { class: 'hint', role: 'status' });
+  const send = async () => {
+    const url = await planLink(state);
+    if (navigator.share) {
+      try {
+        await navigator.share({ title: t('planlink.title'), url });
+        return;
+      } catch {
+        // cancelled, or refused: copy instead
+      }
+    }
+    try {
+      await navigator.clipboard.writeText(url);
+      status.textContent = t('planlink.copied');
+    } catch {
+      status.textContent = url;
+    }
+  };
+  return h('div', { class: 'row wrap' }, h('button', { type: 'button', class: 'btn', onclick: send }, icon('share-2'), t('planlink.send')), status);
 }

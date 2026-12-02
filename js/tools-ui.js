@@ -38,6 +38,8 @@ export const MODEL_ICONS = {
   affiche: 'presentation',
   cartons: 'tickets',
   ticket: 'film',
+  rapport: 'clipboard-pen-line',
+  livret: 'book-image',
   defis: 'heart',
   gazette: 'newspaper',
   accessoires: 'door-open',

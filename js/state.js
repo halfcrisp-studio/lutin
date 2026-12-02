@@ -73,7 +73,7 @@ const text = (v, max) => (typeof v === 'string' ? v.slice(0, max) : '');
 const strings = (v, max) => (Array.isArray(v) ? [...new Set(v.filter((x) => typeof x === 'string' && x))].slice(0, max) : []);
 
 /** The family's own ideas: only well-formed ones are kept. */
-function sanitizeMyIdeas(v) {
+export function sanitizeMyIdeas(v) {
   if (!Array.isArray(v)) return [];
   return v
     .filter((i) => i && typeof i === 'object' && typeof i.id === 'string' && i.id.startsWith('my-') && text(i.title, 80).trim())
@@ -93,7 +93,7 @@ function sanitizeMyIdeas(v) {
 }
 
 /** The plan: night number -> idea id, only for nights 1 to 24. */
-function sanitizePlan(v) {
+export function sanitizePlan(v) {
   const plan = {};
   if (v && typeof v === 'object') for (let n = 1; n <= NIGHTS; n++) if (typeof v[n] === 'string' && v[n]) plan[n] = v[n].slice(0, 40);
   return plan;
@@ -228,9 +228,18 @@ export function messageText() {
 const listeners = new Set();
 let saveTimer = 0;
 
+let frozen = false;
+/** No more saving (the page is about to reload with a restored backup). */
+export function stopSaving() {
+  frozen = true;
+  clearTimeout(saveTimer);
+  saveTimer = 0;
+}
+
 function saveNow() {
   clearTimeout(saveTimer);
   saveTimer = 0;
+  if (frozen) return;
   saveJSON('state', Object.fromEntries(Object.entries(state).filter(([k]) => !MEMORY_ONLY.includes(k))));
 }
 

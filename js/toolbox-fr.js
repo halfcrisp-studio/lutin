@@ -365,6 +365,16 @@ export const FORM_EXAMPLES = {
     clues: 'Va là où l’on garde le lait bien frais : un indice t’y attend.\nJe brille tout en haut du sapin… regarde juste en dessous.\nLà où l’on se lave les dents, regarde sous la serviette.\nCherche près de tes chaussures préférées.\nTu y poses ta tête chaque soir : glisse la main sous l’oreiller.\nDernier indice ! Le trésor est caché là où l’on range les manteaux.',
     final: 'Bravo ! Le lutin a laissé un trésor pour toi !',
   },
+  rapport: {
+    title: 'RAPPORT DE MISSION',
+    to: 'Destinataire : le Père Noël, Pôle Nord',
+    verdict: 'sage / très sage / incroyablement sage',
+    note: '{d:L’enfant de la maison mérite|Les enfants de la maison méritent} une étoile dorée. Mission accomplie !',
+  },
+  livret: {
+    title: 'Les 24 nuits du lutin',
+    back: 'Fin… à l’année prochaine !',
+  },
   plan: {
     title: 'Les 24 soirs du lutin',
   },

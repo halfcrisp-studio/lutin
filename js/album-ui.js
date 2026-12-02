@@ -7,6 +7,8 @@ import { state, update } from './state.js';
 import { NIGHTS, nightDate, planIdea, tonight } from './plan.js';
 import { albumImage, albumKey, albumNights, onAlbumChange, removeAlbumPhoto, setAlbumPhoto } from './album.js';
 import { goTo } from './nav.js';
+import { backupBlob, backupName, restoreBackup } from './backup.js';
+import { download } from './sheet.js';
 
 /** The night shown: the one picked, else last night (the photo is taken the morning after). */
 const night = () => state.albumNight || Math.max(1, tonight() - 1);
@@ -125,6 +127,37 @@ export function albumPanel() {
       h('div', { class: 'row wrap' }, h('button', { type: 'button', class: 'btn', onclick: () => goTo({ mode: 'tools', toolsTab: 'models', formId: 'souvenirs' }, { scroll: true }) }, icon('book-image'), t('album.cards'))),
       h('p', { class: 'hint' }, t('album.cards.hint')),
     ),
+    backupBlock(),
+  );
+}
+
+/** "Garder mes souvenirs": everything in a file, and back from a file (on another phone). */
+function backupBlock() {
+  const status = h('p', { class: 'hint', role: 'status' });
+  const file = h('input', { type: 'file', accept: '.json,application/json', hidden: true });
+  file.addEventListener('change', async () => {
+    const chosen = file.files?.[0];
+    file.value = '';
+    if (!chosen || !window.confirm(t('backup.confirm'))) return;
+    try {
+      await restoreBackup(chosen);
+      window.location.reload();
+    } catch {
+      status.textContent = t('backup.invalid');
+    }
+  });
+  const save = async () => {
+    download(await backupBlob(), backupName());
+    status.textContent = t('backup.saved');
+  };
+  return h(
+    'div',
+    { class: 'block' },
+    h('h3', { class: 'block-title' }, t('backup.title')),
+    h('p', { class: 'hint' }, t('backup.hint')),
+    h('div', { class: 'row wrap' }, h('button', { type: 'button', class: 'btn', onclick: save }, icon('download'), t('backup.save')), h('button', { type: 'button', class: 'btn btn-quiet', onclick: () => file.click() }, t('backup.restore'))),
+    file,
+    status,
   );
 }
 

@@ -367,6 +367,16 @@ export const FORM_EXAMPLES = {
     clues: 'Go where the milk stays nice and cold: a clue is waiting for you there.\nI sparkle at the very top of the tree… look right below me.\nWhere we brush our teeth, look behind the toothpaste.\nLook near your favorite shoes.\nYou rest your head there every night: slide your hand under the pillow.\nLast clue! The treasure is hidden where we hang the coats.',
     final: 'You did it! The elf left a treasure for you!',
   },
+  rapport: {
+    title: 'MISSION REPORT',
+    to: 'To: Santa Claus, North Pole',
+    verdict: 'good / very good / incredibly good',
+    note: '{d:The child of the house deserves|The children of the house deserve} a gold star. Mission accomplished!',
+  },
+  livret: {
+    title: 'The elf\'s 24 nights',
+    back: 'The end… see you next year!',
+  },
   plan: {
     title: "The elf's 24 nights",
   },
