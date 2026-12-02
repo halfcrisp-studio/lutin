@@ -2,7 +2,7 @@
 // Everything here is synchronous on purpose: phones only allow printing and
 // sharing straight from the tap, without waiting in between.
 import { drawScene } from './render.js';
-import { MM, SHEET_CELLS, noteSizePx } from './formats.js';
+import { MM, SHEET_CELLS, SHEET_FORMAT, noteSizePx } from './formats.js';
 
 function makeCanvas(w, h, target) {
   const c = target || document.createElement('canvas');
@@ -18,34 +18,25 @@ export function renderNoteCanvas(scene) {
   return c;
 }
 
-/**
- * The printed page is always an A4 portrait sheet divided into cells: one for A4,
- * two halves for A5, four quarters for A6. The note is turned a quarter when its
- * orientation differs from the cell's. With `fill`, every cell gets a copy.
- * Small cut marks on the sheet edges show where to cut.
- */
-export function composePrintSheet(note, format, fill, target) {
-  const a4 = noteSizePx('a4', 'portrait');
-  const sheet = makeCanvas(a4.w, a4.h, target);
+/** One printed page: the cells of the sheet filled with `items` (canvases), cut marks between cells. */
+function composePage(items, cols, rows, scale) {
+  const a4 = noteSizePx(SHEET_FORMAT, 'portrait');
+  const sheet = makeCanvas(Math.round(a4.w * scale), Math.round(a4.h * scale));
   const ctx = sheet.getContext('2d');
-  ctx.setTransform(1, 0, 0, 1, 0, 0);
   ctx.fillStyle = '#ffffff';
-  ctx.fillRect(0, 0, a4.w, a4.h);
-
-  const [cols, rows] = SHEET_CELLS[format] || SHEET_CELLS.a4;
+  ctx.fillRect(0, 0, sheet.width, sheet.height);
+  ctx.scale(scale, scale);
   const cw = a4.w / cols;
   const ch = a4.h / rows;
-  const rotate = cw > ch !== note.width > note.height;
-  const count = fill ? cols * rows : 1;
-  for (let i = 0; i < count; i++) {
-    const cx = (i % cols) * cw + cw / 2;
-    const cy = Math.floor(i / cols) * ch + ch / 2;
+  items.forEach((note, i) => {
+    // The note is turned a quarter when its orientation differs from the cell's.
+    const rotate = cw > ch !== note.width > note.height;
     ctx.save();
-    ctx.translate(cx, cy);
+    ctx.translate((i % cols) * cw + cw / 2, Math.floor(i / cols) * ch + ch / 2);
     if (rotate) ctx.rotate(-Math.PI / 2);
     ctx.drawImage(note, -note.width / 2, -note.height / 2);
     ctx.restore();
-  }
+  });
 
   if (cols * rows > 1) {
     ctx.strokeStyle = '#a8a8a8';
@@ -71,13 +62,30 @@ export function composePrintSheet(note, format, fill, target) {
   return sheet;
 }
 
-/** Draw the sheet into the print-only canvas and open the print dialog. */
-export function printSheet(note, format, fill) {
-  const target = document.getElementById('print-canvas');
-  composePrintSheet(note, format, fill, target);
+/** Fewer pixels per page when there are many pages (phones run out of memory). */
+export const pageScaleFor = (pages) => (pages <= 2 ? 1 : pages <= 4 ? 0.75 : pages <= 8 ? 0.55 : 0.45);
+
+/**
+ * The printed pages are A4 portrait sheets divided into cells: one for A4, two halves
+ * for A5, four quarters for A6, ten labels. One note with `fill` is copied into every
+ * cell; several notes (a set, a batch) go one per cell, as many pages as needed.
+ */
+export function composePrintSheets(notes, format, fill, scale) {
+  const [cols, rows] = SHEET_CELLS[format] || SHEET_CELLS.a4;
+  const cells = cols * rows;
+  const items = notes.length === 1 && fill ? Array.from({ length: cells }, () => notes[0]) : notes;
+  const count = Math.max(1, Math.ceil(items.length / cells));
+  const k = scale ?? pageScaleFor(count);
+  return Array.from({ length: count }, (_, i) => composePage(items.slice(i * cells, (i + 1) * cells), cols, rows, k));
+}
+
+/** Put the pages in the print-only area and open the print dialog. */
+export function printSheets(pages) {
+  const root = document.getElementById('print-root');
+  for (const page of pages) page.className = 'print-page';
+  root.replaceChildren(...pages);
   const release = () => {
-    target.width = 1;
-    target.height = 1;
+    root.replaceChildren();
     window.removeEventListener('afterprint', release);
   };
   window.addEventListener('afterprint', release);
@@ -148,9 +156,15 @@ export function canShareFile(blob, filename) {
 
 /** Resolves 'shared', 'aborted' (user closed the sheet) or 'blocked' (no gesture / not supported). */
 export async function shareFile(blob, filename) {
-  if (!canShareFile(blob, filename)) return 'blocked';
+  return shareFiles([{ blob, name: filename }]);
+}
+
+/** Several pictures at once (the pages of a set): one share sheet, or one download each. */
+export async function shareFiles(items) {
   try {
-    await navigator.share({ files: [new File([blob], filename, { type: 'image/png' })] });
+    const files = items.map(({ blob, name }) => new File([blob], name, { type: 'image/png' }));
+    if (!(navigator.canShare && navigator.canShare({ files }))) return 'blocked';
+    await navigator.share({ files });
     return 'shared';
   } catch (err) {
     return err && err.name === 'AbortError' ? 'aborted' : 'blocked';

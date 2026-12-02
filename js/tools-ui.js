@@ -1,49 +1,124 @@
-// Toolbox: key letters, templates with fields (prescription, labels, get-well card)
-// and calendar reminders.
+// Toolbox: key letters, templates with fields (the catalog of printable papers) and
+// calendar reminders.
 import { t } from './i18n.js';
 import { field, h, icon, onSync, segmented, showIf } from './dom.js';
-import { resetForm, setFormField, state, update } from './state.js';
-import { FORM_IDS, formValue, getForm } from './forms.js';
-import { LABEL_PRESETS } from './toolbox-fr.js';
-import { LETTERS, TOOLS_TABS, remindersIcs } from './toolbox.js';
+import { resetForm, setFormField, setFormFields, state, update } from './state.js';
+import { FORMS, FORM_GROUPS, FORM_IDS, editableFields, formCount, formValue, getForm, isSet } from './forms.js';
+import { FORM_PRESETS } from './content.js';
+import { LETTERS, TOOLS_TABS, fold, remindersIcs } from './toolbox.js';
+import { batchStates } from './document.js';
+import { SHEET_CELLS } from './formats.js';
 import { download } from './sheet.js';
+import { printBatch } from './output.js';
 import { universePatch } from './universes.js';
 import { editButton, pickList, subNav } from './box-ui.js';
-import { TOOLS_ICONS, modeHeader } from './nav.js';
+import { TOOLS_ICONS, goTo, modeHeader } from './nav.js';
 
-const MODEL_ICONS = { ordonnance: 'stethoscope', etiquette: 'tag', retablissement: 'heart-handshake' };
+export const MODEL_ICONS = {
+  billet: 'ticket',
+  adoption: 'award',
+  recherche: 'search',
+  panneau: 'signpost',
+  bons: 'ticket-check',
+  diplome: 'graduation-cap',
+  ordonnance: 'stethoscope',
+  lettrepn: 'mail-open',
+  listenoel: 'gift',
+  reponsepn: 'mailbox',
+  menu: 'utensils',
+  marqueplace: 'armchair',
+  chasse: 'compass',
+  plan: 'calendar-days',
+  courses: 'shopping-basket',
+  etiquette: 'tag',
+  retablissement: 'heart-handshake',
+};
 const tab = (name) => () => state.mode === 'tools' && state.toolsTab === name;
+const plural = (n, key) => t(`${key}.${n === 1 ? 'one' : 'many'}`, { n });
 
 function lettersPanel() {
+  const message = h('p', { class: 'hint', role: 'status' });
+  const printAll = () => {
+    message.textContent = printBatch(batchStates(state, LETTERS), 'a6') ? '' : t('batch.wait');
+  };
   return showIf(
     h(
       'div',
       { class: 'tool-panel' },
       h('p', { class: 'hint' }, t('tools.letters.intro')),
       pickList(() => LETTERS, () => state.letterId, (id) => update({ letterId: id })),
-      h('div', { class: 'row wrap' }, editButton()),
+      h('div', { class: 'row wrap' }, editButton(), h('button', { type: 'button', class: 'btn', onclick: printAll }, icon('printer'), t('tools.letters.printAll'))),
+      message,
     ),
     tab('letters'),
   );
 }
 
-/** The templates to pick from, as tiles (the catalog will grow). */
-function modelTiles() {
-  const grid = h('div', { class: 'tile-grid' });
-  const buttons = FORM_IDS.map((id) => {
-    const b = h(
-      'button',
-      { type: 'button', class: 'tile-btn', onclick: () => update({ formId: id }) },
-      h('span', { class: 'tile-icon' }, icon(MODEL_ICONS[id] || 'clipboard-pen-line', 'ico ico-lg')),
-      h('span', { class: 'tile-text' }, h('strong', {}, t(`tools.form.${id}`)), h('span', { class: 'hint' }, t(`tools.form.${id}.desc`))),
-    );
-    grid.append(b);
-    return [id, b];
+/** A tile of the catalog: icon, name, one line. */
+function modelTile(id, onPick, pressed = () => state.formId === id) {
+  const b = h(
+    'button',
+    { type: 'button', class: 'tile-btn', onclick: () => onPick(id) },
+    h('span', { class: 'tile-icon' }, icon(MODEL_ICONS[id] || 'clipboard-pen-line', 'ico ico-lg')),
+    h('span', { class: 'tile-text' }, h('strong', {}, t(`tools.form.${id}`)), h('span', { class: 'hint' }, t(`tools.form.${id}.desc`))),
+  );
+  onSync(() => b.setAttribute('aria-pressed', String(pressed())));
+  return b;
+}
+
+/** "Tous les modèles": every template by family, with a search. Built the first time it opens. */
+function pickerDialog() {
+  const dialog = h('dialog', { class: 'map-dialog pick-dialog', 'aria-labelledby': 'pick-title' });
+  const search = h('input', { type: 'search', class: 'text-input', placeholder: t('tools.pick.search'), 'aria-label': t('tools.pick.search'), autocomplete: 'off' });
+  const list = h('div', { class: 'pick-groups' });
+  const pick = (id) => {
+    dialog.close();
+    goTo({ formId: id }, { scroll: true });
+  };
+  const render = () => {
+    const q = fold(search.value).trim();
+    const groups = FORM_GROUPS.map((group) => {
+      const ids = FORM_IDS.filter((id) => FORMS[id].group === group && (!q || fold(`${t(`tools.form.${id}`)} ${t(`tools.form.${id}.desc`)}`).includes(q)));
+      return ids.length ? h('section', { class: 'block' }, h('h3', { class: 'field-label small' }, t(`tools.group.${group}`)), h('div', { class: 'tile-grid' }, ...ids.map((id) => modelTile(id, pick)))) : null;
+    }).filter(Boolean);
+    list.replaceChildren(...(groups.length ? groups : [h('p', { class: 'hint' }, t('tools.pick.none'))]));
+  };
+  search.addEventListener('input', render);
+  dialog.append(
+    h('h2', { id: 'pick-title', class: 'map-title' }, t('tools.pick.title')),
+    search,
+    list,
+    h('div', { class: 'row end' }, h('button', { type: 'button', class: 'btn', onclick: () => dialog.close() }, t('tools.pick.close'))),
+  );
+  dialog.addEventListener('click', (e) => {
+    if (e.target === dialog) dialog.close();
   });
+  dialog.addEventListener('close', () => {
+    search.value = '';
+  });
+  return { dialog, open: () => (render(), dialog.showModal ? dialog.showModal() : dialog.setAttribute('open', '')) };
+}
+
+/** The chosen template: its name and one line, and the way to change it. */
+function currentModel() {
+  const picker = pickerDialog();
+  document.body.append(picker.dialog);
+  const iconBox = h('span', { class: 'tile-icon' });
+  const name = h('strong', {});
+  const desc = h('span', { class: 'hint' });
+  const el = h(
+    'div',
+    { class: 'model-current' },
+    iconBox,
+    h('span', { class: 'tile-text' }, name, desc),
+    h('button', { type: 'button', class: 'btn', onclick: picker.open }, icon('layout-grid'), t('tools.pick.open')),
+  );
   onSync(() => {
-    for (const [id, b] of buttons) b.setAttribute('aria-pressed', String(id === state.formId));
+    iconBox.replaceChildren(icon(MODEL_ICONS[state.formId] || 'clipboard-pen-line', 'ico ico-lg'));
+    name.textContent = t(`tools.form.${state.formId}`);
+    desc.textContent = t(`tools.form.${state.formId}.desc`);
   });
-  return grid;
+  return el;
 }
 
 /** A template may suggest the theme that suits it: one tap to apply, never forced. */
@@ -59,34 +134,50 @@ function suggestion() {
   return el;
 }
 
+/** One tap fills fields: a label's top line, a sign, a whole treasure hunt. */
+function presetsOf(id) {
+  const presets = FORM_PRESETS[id];
+  if (!presets) return null;
+  const same = (preset) => Object.entries(preset.values).every(([k, v]) => formValue(state, id, k).trim() === v.trim());
+  const buttons = presets.map((p) => [p, h('button', { type: 'button', class: 'chip', onclick: () => setFormFields(id, p.values) }, t(`tools.preset.${id}.${p.id}`))]);
+  onSync(() => {
+    if (state.formId !== id) return;
+    for (const [p, b] of buttons) b.setAttribute('aria-pressed', String(same(p)));
+  });
+  return field(`tools.preset.label.${id}`, h('div', { class: 'chips' }, ...buttons.map(([, b]) => b)));
+}
+
+/** How many cards and sheets a set makes. */
+function setInfo() {
+  const el = h('p', { class: 'hint' });
+  onSync(() => {
+    el.hidden = !isSet(state.formId);
+    if (el.hidden) return;
+    const [cols, rows] = SHEET_CELLS[state.format] || [1, 1];
+    const cards = formCount(state);
+    el.textContent = `${plural(cards, 'tools.set.cards')} · ${plural(Math.ceil(cards / (cols * rows)), 'tools.set.sheets')}. ${t('tools.set.hint')}`;
+  });
+  return el;
+}
+
 function modelsPanel() {
   const inputs = [];
   const fieldInput = (id, key) => {
     const inputId = `form-${id}-${key}`;
+    const rows = ['items', 'clues', 'names', 'list', 'promises'].includes(key) ? 6 : key === 'treatment' ? 5 : 3;
     const input = getForm(id).multiline.includes(key)
-      ? h('textarea', { id: inputId, class: 'textarea textarea-small', rows: key === 'treatment' ? 5 : 3 })
+      ? h('textarea', { id: inputId, class: 'textarea textarea-small', rows })
       : h('input', { id: inputId, type: 'text', class: 'text-input', autocomplete: 'off', maxlength: 120 });
     input.addEventListener('input', () => setFormField(id, key, input.value));
     inputs.push([id, key, input]);
     return h('label', { class: 'field', for: inputId }, h('span', { class: 'field-label' }, t(`tools.form.${id}.${key}`)), input);
   };
-  const presetButtons = LABEL_PRESETS.map((p) => [
-    p,
-    h('button', { type: 'button', class: 'chip', onclick: () => setFormField('etiquette', 'top', p.top) }, t(`tools.label.${p.id}`)),
-  ]);
   onSync(() => {
-    for (const [id, key, input] of inputs) if (document.activeElement !== input) input.value = formValue(state, id, key);
-    const top = formValue(state, 'etiquette', 'top');
-    for (const [p, b] of presetButtons) b.setAttribute('aria-pressed', String(p.top === top));
+    for (const [id, key, input] of inputs) if (id === state.formId && document.activeElement !== input) input.value = formValue(state, id, key);
   });
   const fieldsOf = (id) =>
     showIf(
-      h(
-        'div',
-        { class: 'tool-panel' },
-        ...(id === 'etiquette' ? [field('tools.label.for', h('div', { class: 'chips' }, ...presetButtons.map(([, b]) => b)))] : []),
-        ...getForm(id).fields.map((key) => fieldInput(id, key)),
-      ),
+      h('div', { class: 'tool-panel' }, presetsOf(id), ...editableFields(getForm(id)).map((key) => fieldInput(id, key))),
       () => state.formId === id,
     );
   return showIf(
@@ -94,9 +185,10 @@ function modelsPanel() {
       'div',
       { class: 'tool-panel' },
       h('p', { class: 'hint' }, t('tools.models.intro')),
-      modelTiles(),
+      currentModel(),
       suggestion(),
       ...FORM_IDS.map(fieldsOf),
+      setInfo(),
       h('div', { class: 'row wrap' }, h('button', { type: 'button', class: 'btn btn-quiet', onclick: () => resetForm(state.formId) }, icon('rotate-ccw'), t('tools.models.reset'))),
       h('p', { class: 'hint' }, t('invite.privacy')),
     ),

@@ -15,13 +15,22 @@ VERSION = "1.85.0"
 ICONS = [
     # main navigation: a note, an invitation, the idea box, the toolbox
     "feather", "party-popper", "lightbulb", "toolbox",
-    # boxes: idea of the night, SOS / letters, templates, reminders
-    "moon-star", "life-buoy", "mail", "clipboard-pen-line", "bell-ring",
-    # templates: prescription, label, get-well card
-    "stethoscope", "tag", "heart-handshake",
-    # tabs and chips: theme, format, help, actions
-    "palette", "ruler", "circle-help", "dices", "check", "pencil-line",
-    "sparkles", "printer", "image-down", "rotate-ccw", "calendar-days",
+    # idea box: idea of the night, SOS, plan, own ideas, search, favorites, shopping
+    "moon-star", "life-buoy", "calendar-days", "pencil-line", "search", "heart",
+    "shopping-basket", "plus", "trash-2", "list-checks",
+    # toolbox: letters, templates, reminders
+    "mail", "clipboard-pen-line", "bell-ring", "layout-grid",
+    # templates: prescription, label, get-well card, ticket, certificate, wanted poster,
+    # sign, coupons, diploma, letters, menu, place cards, treasure hunt, plan, shopping list
+    "stethoscope", "tag", "heart-handshake", "ticket", "award", "signpost",
+    "ticket-check", "graduation-cap", "mail-open", "gift", "mailbox", "utensils",
+    "armchair", "compass",
+    # tabs, chips and buttons: theme, format, help, actions, preview tools
+    "palette", "ruler", "circle-help", "dices", "check", "sparkles", "printer",
+    "image-down", "rotate-ccw", "chevron-left", "chevron-right", "maximize-2",
+    "share-2", "link", "copy", "history", "camera", "image-plus", "x",
+    # install, language, offline
+    "download", "smartphone", "languages", "wifi-off",
 ]
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 OUT = ROOT / "js" / "ui-icons.js"

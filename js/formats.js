@@ -9,6 +9,9 @@ const SIZES_MM = { a4: [210, 297], a5: [148, 210], a6: [105, 148], etiquette: [5
 // tag of 10 per sheet. Each document starts from its own usual format (looks.js).
 export const FORMATS = Object.keys(SIZES_MM);
 
+// The printed sheet that is cut into cells (A4 here; Letter for the English version).
+export const SHEET_FORMAT = 'a4';
+
 // How the A4 print sheet is divided for each format (columns x rows).
 export const SHEET_CELLS = { a4: [1, 1], a5: [1, 2], a6: [2, 2], etiquette: [2, 5] };
 

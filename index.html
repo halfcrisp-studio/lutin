@@ -62,7 +62,7 @@
 
   <dialog id="image-dialog" class="image-dialog">
     <h2 data-i18n="image.ready">Ton image est prête</h2>
-    <img id="image-dialog-img" alt="">
+    <div id="image-dialog-imgs" class="image-stack"></div>
     <p class="hint" data-i18n="image.hint">Appuie longuement sur l'image pour l'enregistrer, ou :</p>
     <div class="row wrap">
       <button type="button" class="btn" id="image-share" data-i18n="image.share">Partager</button>
@@ -71,7 +71,7 @@
     </div>
   </dialog>
 
-  <div id="print-root" aria-hidden="true"><canvas id="print-canvas" width="1" height="1"></canvas></div>
+  <div id="print-root" aria-hidden="true"></div>
 
   <noscript><p class="warn">Cette page a besoin de JavaScript pour dessiner la feuille.</p></noscript>
   <script type="module" src="js/main.js"></script>

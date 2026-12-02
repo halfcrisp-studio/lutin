@@ -1,21 +1,15 @@
-// Idea box: the idea of the night (with its filters) and SOS "j'ai oublié".
-// Each idea comes with the little note that goes with it, shown in the preview.
+// Idea box: the idea of the night (with its filters, search, favorites), SOS "j'ai
+// oublié", the plan of the 24 nights and the family's own ideas. Each idea comes with the
+// little note that goes with it, shown in the preview.
 import { t } from './i18n.js';
 import { field, h, icon, onSync, segmented, showIf, toggle } from './dom.js';
 import { state, update } from './state.js';
-import { EXCUSES, IDEAS_TABS, MATERIALS, SOS_IDEAS, activeFilters, currentIdea, filteredIdeas, randomIdeaId, seasonInfo, toolItem } from './toolbox.js';
+import { EXCUSES, IDEAS_TABS, MATERIALS, activeFilters, currentIdea, filteredIdeas, randomIdeaId, seasonInfo, sosIdeas, toolItem } from './toolbox.js';
 import { editButton, pickList, subNav } from './box-ui.js';
+import { badges, heartButton, ideaRows, searchBox } from './idea-parts.js';
+import { planPanel } from './plan-ui.js';
+import { minePanel } from './mine-ui.js';
 import { IDEAS_ICONS, modeHeader } from './nav.js';
-
-function badges(idea) {
-  return h(
-    'div',
-    { class: 'idea-badges' },
-    h('span', { class: 'badge' }, t('ideas.badge.time', { min: idea.time })),
-    h('span', { class: 'badge' }, t(`ideas.mess.${idea.mess}`)),
-    h('span', { class: 'badge' }, t(`ideas.mat.${idea.mat}`)),
-  );
-}
 
 /** In December: which day of the elf season it is, and the letter that fits the day. */
 function seasonLine() {
@@ -60,6 +54,7 @@ function filtersPanel() {
         segmented(['all', ...MATERIALS].map((v) => ({ value: v, label: t(`ideas.mat.${v}`) })), () => state.ideaFilters.mat, setFilter('mat')),
       ),
       toggle('ideas.hideDone', () => state.hideDone, (v) => update({ hideDone: v })),
+      toggle('ideas.favOnly', () => state.favOnly, (v) => update({ favOnly: v })),
     ),
   );
 }
@@ -81,7 +76,7 @@ function tonightPanel() {
     editButton(),
   );
   const allSummary = h('summary', {});
-  let lastId = null;
+  let lastKey = null;
   onSync(() => {
     const idea = currentIdea(state);
     empty.hidden = !!idea;
@@ -92,9 +87,14 @@ function tonightPanel() {
     const done = state.doneIdeas.includes(idea.id);
     doneBtn.replaceChildren(...(done ? [icon('check'), t('ideas.done')] : [t('ideas.markDone')]));
     doneBtn.setAttribute('aria-pressed', String(done));
-    if (idea.id === lastId) return;
-    lastId = idea.id;
-    card.replaceChildren(h('h3', { class: 'idea-title' }, idea.title), badges(idea), h('p', { class: 'idea-how' }, idea.how));
+    const key = `${idea.id}|${state.mode}`;
+    if (key === lastKey) return;
+    lastKey = key;
+    card.replaceChildren(
+      h('div', { class: 'idea-head' }, h('h3', { class: 'idea-title' }, idea.title), heartButton(() => currentIdea(state)?.id)),
+      badges(idea),
+      h('p', { class: 'idea-how' }, idea.how),
+    );
   });
 
   return showIf(
@@ -105,7 +105,7 @@ function tonightPanel() {
       empty,
       actions,
       filtersPanel(),
-      h('details', { class: 'sub-panel' }, allSummary, pickList(() => filteredIdeas(state), () => currentIdea(state)?.id, (id) => update({ ideaId: id }))),
+      h('details', { class: 'sub-panel' }, allSummary, searchBox(), ideaRows(() => filteredIdeas(state), () => currentIdea(state)?.id, (id) => update({ ideaId: id }))),
     ),
     () => state.ideasTab === 'tonight',
   );
@@ -123,7 +123,7 @@ function sosPanel() {
       'div',
       { class: 'tool-panel' },
       h('p', { class: 'hint' }, t('ideas.sos.intro')),
-      field('ideas.sos.quick', pickList(() => SOS_IDEAS, () => state.sosId, (id) => update({ sosId: id }))),
+      field('ideas.sos.quick', pickList(() => sosIdeas(state), () => state.sosId, (id) => update({ sosId: id }))),
       how,
       field('ideas.sos.excuses', pickList(() => EXCUSES, () => state.sosId, (id) => update({ sosId: id }))),
       h('div', { class: 'row wrap' }, editButton()),
@@ -145,5 +145,7 @@ export function ideasContent() {
     ),
     tonightPanel(),
     sosPanel(),
+    showIf(planPanel(), () => state.ideasTab === 'plan'),
+    showIf(minePanel(), () => state.ideasTab === 'mine'),
   );
 }

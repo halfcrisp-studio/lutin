@@ -7,13 +7,19 @@ import { FORMATS } from './formats.js';
 import { OCCASIONS, exampleInvitation } from './invitation.js';
 import { UNIVERSES, universePatch } from './universes.js';
 import { FORM_IDS, getForm } from './forms.js';
-import { IDEAS_TABS, TOOLS_TABS } from './toolbox.js';
+import { IDEAS_TABS, MATERIALS, TOOLS_TABS } from './toolbox.js';
+import { NIGHTS } from './plan.js';
 import { SLOTS, pickLook, slotOf, splitLook, startLook } from './looks.js';
 
 export { slotOf };
 export const SIZE_MIN_PT = 8;
 export const SIZE_MAX_PT = 300;
 export const MAX_COLLECTION = 40;
+export const MAX_MY_IDEAS = 60;
+
+// Not saved: first names and addresses (invitation, template fields), what is open,
+// which card of a set is shown, the idea search.
+const MEMORY_ONLY = ['invitation', 'forms', 'panel', 'card', 'ideaQuery'];
 
 export const MODES = ['note', 'invite', 'ideas', 'tools'];
 export const PANELS = ['content', 'theme', 'style', 'decor', 'format'];
@@ -24,13 +30,23 @@ export const DEFAULTS = {
   panel: 'content', // tab under the preview: content, theme, style, decor or format (not saved)
   occasion: 'anniversaire', // kind of party for invitations
   looks: {}, // looks of the other documents (see looks.js): { invite: {...}, etiquette: {...} }
+  card: 0, // which card of a set (coupons, place cards, treasure hunt) the preview shows (not saved)
+  notePhoto: false, // the elf's photo on the notes
   // Idea box
   ideasTab: 'tonight',
   ideaId: null,
+  ideaQuery: '', // search in the ideas (not saved)
   ideaFilters: { time: 'all', mess: 'all', mat: 'all' },
   hideDone: false,
+  favOnly: false,
   doneIdeas: [],
+  favIdeas: [], // ideas marked with a heart
+  myIdeas: [], // ideas written by the family
   sosId: null,
+  plan: {}, // night (1 to 24) -> idea
+  planNight: null, // the night shown in the plan
+  smartPlan: true, // week nights get quick ideas
+  shopDone: [], // items ticked in the shopping list
   // Toolbox
   toolsTab: 'letters',
   letterId: 'arrivee',
@@ -47,6 +63,35 @@ export const DEFAULTS = {
 const oneOf = (v, list, d) => (list.includes(v) ? v : d);
 const num = (v, min, max, d) => (typeof v === 'number' && Number.isFinite(v) ? Math.min(max, Math.max(min, v)) : d);
 const names = (v) => (Array.isArray(v) ? [...new Set(v.filter((n) => typeof n === 'string' && n.trim()))] : null);
+const text = (v, max) => (typeof v === 'string' ? v.slice(0, max) : '');
+const strings = (v, max) => (Array.isArray(v) ? [...new Set(v.filter((x) => typeof x === 'string' && x))].slice(0, max) : []);
+
+/** The family's own ideas: only well-formed ones are kept. */
+function sanitizeMyIdeas(v) {
+  if (!Array.isArray(v)) return [];
+  return v
+    .filter((i) => i && typeof i === 'object' && typeof i.id === 'string' && i.id.startsWith('my-') && text(i.title, 80).trim())
+    .slice(0, MAX_MY_IDEAS)
+    .map((i) => ({
+      id: i.id.slice(0, 40),
+      title: text(i.title, 80),
+      how: text(i.how, 400),
+      msg: text(i.msg, 500),
+      time: oneOf(i.time, [2, 10, 30], 10),
+      mess: oneOf(i.mess, [0, 1, 2], 0),
+      mat: oneOf(i.mat, MATERIALS, 'rien'),
+      sos: !!i.sos,
+      needs: strings(i.needs, 12).map((n) => n.slice(0, 60)),
+      mine: true,
+    }));
+}
+
+/** The plan: night number -> idea id, only for nights 1 to 24. */
+function sanitizePlan(v) {
+  const plan = {};
+  if (v && typeof v === 'object') for (let n = 1; n <= NIGHTS; n++) if (typeof v[n] === 'string' && v[n]) plan[n] = v[n].slice(0, 40);
+  return plan;
+}
 const isColor = (v) => typeof v === 'string' && /^#[0-9a-fA-F]{6}$/.test(v);
 
 /** Older saves had `names` (signers) and starred favorites: they become the collection. */
@@ -123,7 +168,17 @@ function sanitize(s) {
       mat: typeof f.mat === 'string' ? f.mat : 'all',
     },
     hideDone: !!s.hideDone,
+    favOnly: !!s.favOnly,
     doneIdeas: Array.isArray(s.doneIdeas) ? s.doneIdeas.filter((x) => typeof x === 'string').slice(0, 200) : [],
+    favIdeas: strings(s.favIdeas, 200),
+    myIdeas: sanitizeMyIdeas(s.myIdeas),
+    ideaQuery: '',
+    card: 0,
+    notePhoto: !!s.notePhoto,
+    plan: sanitizePlan(s.plan),
+    planNight: Number.isInteger(s.planNight) && s.planNight >= 1 && s.planNight <= NIGHTS ? s.planNight : null,
+    smartPlan: s.smartPlan !== false,
+    shopDone: strings(s.shopDone, 300),
     sosId: typeof s.sosId === 'string' ? s.sosId : null,
     letterId: typeof s.letterId === 'string' ? s.letterId : d.letterId,
     recipients: s.recipients === 1 ? 1 : 2,
@@ -178,10 +233,10 @@ export function update(patch) {
   Object.assign(state, lookPatch);
   for (const fn of listeners) fn(state, patch);
   clearTimeout(saveTimer);
-  saveTimer = setTimeout(() => saveJSON('state', { ...state, invitation: undefined, forms: undefined, panel: undefined }), 300);
+  saveTimer = setTimeout(() => saveJSON('state', Object.fromEntries(Object.entries(state).filter(([k]) => !MEMORY_ONLY.includes(k)))), 300);
 }
 
-/** Does the sheet carry the elves' signature (names section, "one child / several")? */
+/** Does the sheet carry the elves' signature (names section)? */
 export function usesElves(s = state) {
   if (s.mode === 'invite') return false;
   if (s.mode === 'tools') {
@@ -189,6 +244,14 @@ export function usesElves(s = state) {
     if (s.toolsTab === 'models') return !!getForm(s.formId).elves;
   }
   return true;
+}
+
+/** Does the text have forms "one child / several children" ("Le mot s'adresse à")? */
+export function usesRecipients(s = state) {
+  if (s.mode === 'ideas') return true;
+  if (s.mode !== 'tools') return false;
+  if (s.toolsTab === 'letters') return true;
+  return s.toolsTab === 'models' && !!getForm(s.formId).kids;
 }
 
 /** Switch between the elves' note, the invitation and the two boxes. */
@@ -213,6 +276,11 @@ export function applyThemeEverywhere() {
 /** A field of a toolbox template ("Modèles"); kept in memory only. */
 export function setFormField(id, key, value) {
   update({ forms: { ...state.forms, [id]: { ...(state.forms[id] || {}), [key]: value } } });
+}
+
+/** Several fields of a template at once (a preset). */
+export function setFormFields(id, values) {
+  update({ forms: { ...state.forms, [id]: { ...(state.forms[id] || {}), ...values } } });
 }
 
 /** Back to the examples of a template. */

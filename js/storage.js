@@ -21,7 +21,7 @@ export function saveJSON(key, value) {
 }
 
 const DB_NAME = 'lutin';
-const DB_VERSION = 1;
+const DB_VERSION = 2; // 2: the elf's photo
 let dbPromise = null;
 
 function openDb() {
@@ -35,6 +35,7 @@ function openDb() {
     req.onupgradeneeded = () => {
       const db = req.result;
       if (!db.objectStoreNames.contains('fonts')) db.createObjectStore('fonts', { keyPath: 'id' });
+      if (!db.objectStoreNames.contains('photos')) db.createObjectStore('photos', { keyPath: 'id' });
     };
     req.onsuccess = () => resolve(req.result);
     req.onerror = () => reject(req.error);

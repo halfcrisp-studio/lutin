@@ -12,6 +12,7 @@ const NBSP = ' ';
 const STICKS_TO_PREVIOUS = /^[!?:;»…%)\]]+$/u;
 const STICKS_TO_NEXT = /^[«(\[]$/u;
 const ICON_EM = 1.15; // width of a leading icon, in font sizes
+const RULE_SPACING = 1.5; // a writing line is this many text lines high
 
 /**
  * Split a paragraph into unbreakable words. French spaced punctuation
@@ -38,8 +39,10 @@ export function tokenize(paragraph) {
 /**
  * @param {object} o
  * @param {Array<object>} [o.blocks]  { paragraphs?: string[], units?: string[] (already
- *   unbreakable), scale?: number, align?: 'center'|'left'|'right', gapBefore?: number
- *   (in lines of the base size, only after other text), icon?: string, signature?: boolean }
+ *   unbreakable), rules?: number (empty writing lines to fill in by hand), photo?:
+ *   { share: part of the box height, ratio: width / height } (room for a picture), scale?: number,
+ *   align?: 'center'|'left'|'right', gapBefore?: number (in lines of the base size, only
+ *   after other text), icon?: string, signature?: boolean }
  * @param {string[]} [o.paragraphs]  short form: the message…
  * @param {string[]} [o.signature]   …and its signature units ([] = none)
  * @param {{x:number,y:number,w:number,h:number}} o.box
@@ -79,8 +82,8 @@ export function layoutText(o) {
 }
 
 /** The message and its signature as blocks (signature smaller, on the right). */
-export function messageBlocks({ paragraphs = [], signature = [], sigScale = 0.78, align = 'center' }) {
-  const blocks = [{ paragraphs, scale: 1, align }];
+export function messageBlocks({ paragraphs = [], signature = [], sigScale = 0.78, align = 'center', photo = null }) {
+  const blocks = photo ? [{ photo }, { paragraphs, scale: 1, align, gapBefore: 0.35 }] : [{ paragraphs, scale: 1, align }];
   if (signature.length) blocks.push({ units: signature, scale: sigScale, align: 'right', gapBefore: 0.45, signature: true });
   return blocks;
 }
@@ -98,6 +101,18 @@ function layoutAtSize(o, blocks, size) {
     let gap = rows.length && block.gapBefore ? size * lineHeight * block.gapBefore : 0;
     let icon = block.icon || null;
     const space = width(' ', s);
+
+    // Room for a picture, as tall as a share of the box (the renderer draws it).
+    if (block.photo) {
+      rows.push({ size: 0, align: 'center', signature: false, tokens: [], width: 0, gap, photo: { ...block.photo, h: box.h * block.photo.share } });
+      continue;
+    }
+
+    // Writing lines: empty rows (taller than text), drawn as thin rules by the renderer.
+    if (block.rules) {
+      for (let i = 0; i < block.rules; i++) rows.push({ size: s, align: 'left', signature: false, tokens: [], width: box.w, gap: i === 0 ? gap : 0, rule: true });
+      continue;
+    }
 
     const wrap = (tokens) => {
       let line = [];
@@ -141,8 +156,9 @@ function layoutAtSize(o, blocks, size) {
     }
   }
 
+  const rowHeight = (r) => (r.photo ? r.photo.h : r.size * lineHeight * (r.rule ? RULE_SPACING : 1));
   let height = 0;
-  for (const r of rows) height += r.gap + r.size * lineHeight;
+  for (const r of rows) height += r.gap + rowHeight(r);
   const fits = !tooWide && height <= box.h + 0.01;
 
   // Positions: text centered vertically when it fits, otherwise from the top.
@@ -150,7 +166,17 @@ function layoutAtSize(o, blocks, size) {
   const lines = [];
   for (const r of rows) {
     y += r.gap;
-    const lh = r.size * lineHeight;
+    const lh = rowHeight(r);
+    if (r.photo) {
+      lines.push({ photo: r.photo, top: y, x: box.x, width: box.w, size: 0, tokens: [] });
+      y += lh;
+      continue;
+    }
+    if (r.rule) {
+      lines.push({ baseline: y + lh * 0.86, x: box.x, width: box.w, size: r.size, rule: true, tokens: [] });
+      y += lh;
+      continue;
+    }
     const inkH = (metrics.ascent + metrics.descent) * r.size;
     const baseline = y + (lh - inkH) / 2 + metrics.ascent * r.size;
     let x;

@@ -5,13 +5,14 @@ import { PALETTES, linesOf } from '../js/palettes.js';
 import { colorSequence, contrastWithWhite, ensureContrast } from '../js/color.js';
 import { renderTemplate } from '../js/templates.js';
 import { EXCUSES, FORM_EXAMPLES, IDEAS, LETTERS } from '../js/toolbox-fr.js';
-import { IDEAS_TABS, TOOLS_TABS, remindersIcs, seasonInfo } from '../js/toolbox.js';
+import { IDEAS_TABS, MATERIALS, TOOLS_TABS, filteredIdeas, fold, remindersIcs, searchIdeas, seasonInfo } from '../js/toolbox.js';
+import { NIGHTS, fillPlan, nightDate, otherIdeaFor, planText, seasonYear, shoppingList, shoppingText } from '../js/plan.js';
 import { LOOK_KEYS, SLOTS, pickLook, slotOf, splitLook, startLook } from '../js/looks.js';
 import { UNIVERSES, UNIVERSE_GROUPS, universePatch } from '../js/universes.js';
 import { FORMATS, SHEET_CELLS } from '../js/formats.js';
 import { DECOR_SETS } from '../js/decor.js';
 import { FONTS, loadAllFonts } from '../js/fonts.js';
-import { FORMS, FORM_IDS } from '../js/forms.js';
+import { FORMS, FORM_IDS, editableFields, formBlocks, formCount, formValue, isSet } from '../js/forms.js';
 import { OCCASIONS } from '../js/invitation.js';
 import { MODES, PANELS } from '../js/state.js';
 import { buildScene } from '../js/render.js';
@@ -92,6 +93,48 @@ check('label adopts the look in use, as a landscape sheet of ten', (() => { cons
 check('a look copy does not share its color list', (() => { const a = startLook('note'); const b = pickLook(a); b.customColors.push('#000000'); return a.customColors.length === 3; })());
 check('patch split: look settings apart', (() => { const [look, rest] = splitLook({ mode: 'invite', fontId: 'chewy', format: 'a5' }); return look.fontId === 'chewy' && look.format === 'a5' && rest.mode === 'invite' && !('mode' in look); })());
 
+// ---- Ideas, search, plan, shopping list ----
+check('fold: accents and case do not matter', fold('Pâtes ÉTÉ') === 'pates ete');
+check('every idea has its time, mess, material and needs', IDEAS.every((i) => [2, 10, 30].includes(i.time) && [0, 1, 2].includes(i.mess) && MATERIALS.includes(i.mat) && Array.isArray(i.needs)));
+const ideaState = (extra = {}) => ({ plan: {}, doneIdeas: [], myIdeas: [], favIdeas: [], favOnly: false, hideDone: false, ideaQuery: '', ideaFilters: { time: 'all', mess: 'all', mat: 'all' }, signers: ['A'], recipients: 2, ...extra });
+check('search finds by text without accents', searchIdeas(ideaState({ ideaQuery: 'pate' })).some((i) => i.id === 'message-pates') && searchIdeas(ideaState({ ideaQuery: 'farine' })).length >= 2);
+check('search narrows the list but not the filters', filteredIdeas(ideaState({ ideaQuery: 'zzzz' })).length === 0 && filteredIdeas(ideaState({ ideaQuery: 'zzzz' }), { search: false }).length === IDEAS.length);
+check('favorites filter', filteredIdeas(ideaState({ favOnly: true, favIdeas: ['frigo'] })).map((i) => i.id).join() === 'frigo');
+const mine = { id: 'my-1', title: 'Camping au salon', how: 'Une tente', msg: 'Coucou', time: 10, mess: 0, mat: 'rien', needs: ['Lampe'], mine: true };
+check('own ideas join the lists', filteredIdeas(ideaState({ myIdeas: [mine] })).length === IDEAS.length + 1 && searchIdeas(ideaState({ myIdeas: [mine], ideaQuery: 'camping' })).length === 1);
+
+const seeded = (seed) => { let x = seed; return () => ((x = (x * 1664525 + 1013904223) % 4294967296) / 4294967296); };
+const filled = fillPlan(ideaState(), { rng: seeded(7), now: new Date(2026, 10, 30) });
+check('plan: every night filled, each idea once', Object.keys(filled).length === NIGHTS && new Set(Object.values(filled)).size === NIGHTS);
+check('plan: week nights get quick tidy ideas when smart', Object.entries(filled).every(([n, id]) => { const d = nightDate(Number(n), new Date(2026, 10, 30)).getDay(); const idea = IDEAS.find((i) => i.id === id); return d === 0 || d === 6 || (idea.time <= 10 && idea.mess <= 1); }));
+const partial = fillPlan(ideaState({ plan: { 15: 'frigo' }, doneIdeas: ['cereales'] }), { rng: seeded(3), now: new Date(2026, 11, 12) });
+check('plan: starts tonight, keeps what is there, skips done ideas', !partial[11] && partial[12] && partial[15] === 'frigo' && !Object.values(partial).includes('cereales') && Object.keys(partial).length === 13, JSON.stringify(Object.keys(partial)));
+check('plan: another idea is never one already planned', (() => { const st = ideaState({ plan: filled }); const id = otherIdeaFor(st, 5, seeded(1)); return id === null || (!Object.values(filled).includes(id)); })());
+check('plan: season year rolls over after Christmas', seasonYear(new Date(2026, 11, 26)) === 2027 && seasonYear(new Date(2026, 11, 20)) === 2026 && seasonYear(new Date(2026, 5, 1)) === 2026);
+const planned = ideaState({ plan: { 3: 'bain-guimauves', 4: 'bataille-peluches', 5: 'ange-farine', 6: 'bonhomme-pq' }, doneIdeas: ['bain-guimauves'] });
+const shop = shoppingList(planned, { from: 1 });
+check('shopping: items of the nights to come, done nights left out', shop.some((x) => x.item === 'Guimauves' && x.count === 1) && shop.some((x) => x.item === 'Farine') && !shop.some((x) => x.item === 'Guimauves' && x.count === 2));
+check('shopping: nights already past are left out', !shoppingList(planned, { from: 6 }).some((x) => x.item === 'Farine') && shoppingList(planned, { from: 6 }).length === 1);
+check('shopping: the same item adds up', shoppingList(ideaState({ plan: { 1: 'bataille-peluches', 2: 'chocolat-chaud' } })).find((x) => x.item === 'Guimauves').count === 2);
+check('shopping text and plan text', shoppingText(ideaState({ plan: { 1: 'bataille-peluches', 2: 'chocolat-chaud' } })) === '- Guimauves (×2)' && planText(ideaState({ plan: { 2: 'frigo' } })).split('\n').length === 24 && planText(ideaState({ plan: { 2: 'frigo' } })).split('\n')[1] === '2. Pause au frais');
+
+// ---- Writing lines, room for a photo, sets ----
+const box = { x: 0, y: 0, w: 3000, h: 3000 };
+const ruled = layoutText({ ...base, blocks: [{ paragraphs: ['Cher Père Noël,'], scale: 1 }, { rules: 5, scale: 0.8, gapBefore: 0.2 }], box });
+const rules = ruled.lines.filter((l) => l.rule);
+check('writing lines: five rules, below the text, inside the box', rules.length === 5 && rules.every((r) => r.x === 0 && r.width === 3000 && r.baseline > ruled.lines[0].baseline && r.baseline <= 3000) && ruled.fits);
+check('writing lines are spaced evenly', rules.slice(1).every((r, i) => Math.abs(r.baseline - rules[i].baseline - (rules[1].baseline - rules[0].baseline)) < 0.01));
+const withPhoto = layoutText({ ...base, blocks: [{ photo: { share: 0.3, ratio: 0.8 } }, { paragraphs: ['Le lutin'], scale: 1, gapBefore: 0.3 }], box });
+const photoLine = withPhoto.lines.find((l) => l.photo);
+check('photo room: a third of the box, text below it', photoLine && Math.abs(photoLine.photo.h - 900) < 0.01 && withPhoto.lines.find((l) => l.tokens.length).baseline > photoLine.top + photoLine.photo.h && withPhoto.fits);
+const setState = (id, forms = {}) => ({ formId: id, forms, signers: ['A'], recipients: 2, plan: {}, card: 0, doneIdeas: [] });
+check('sets: coupons, place cards, treasure hunt', isSet('bons') && isSet('marqueplace') && isSet('chasse') && !isSet('ordonnance') && formCount(setState('bons')) === 10 && formCount(setState('marqueplace')) === 4 && formCount(setState('chasse')) === 7);
+check('sets: one card per line, a final card for the hunt', formCount(setState('chasse', { chasse: { clues: 'a\nb\nc', final: '' } })) === 3 && formCount(setState('chasse', { chasse: { clues: 'a\nb\nc', final: 'Bravo' } })) === 4 && formCount(setState('bons', { bons: { items: '' } })) === 1);
+check('sets: each card has its own text and the right number', formBlocks(setState('chasse'), {}).some((b) => (b.paragraphs || []).some((p) => p.includes('n°1'))) && formBlocks({ ...setState('chasse'), card: 2 }, {}).some((b) => (b.paragraphs || []).some((p) => p.includes('n°3'))));
+check('sets: coupons carry the elves signature', formBlocks(setState('bons'), { signature: ['Signé A'] }).some((b) => b.signature) && !formBlocks(setState('chasse'), { signature: ['Signé A'] }).some((b) => b.signature));
+check('templates: lines and photo are not fields', FORM_IDS.every((id) => editableFields(FORMS[id]).every((k) => !k.startsWith('~'))) && formBlocks(setState('lettrepn'), {}).filter((b) => b.rules).length === 2 && formBlocks(setState('recherche'), {}).some((b) => b.photo));
+check('templates: the plan and the list are computed, unless typed', formValue({ ...setState('plan'), plan: { 1: 'frigo' } }, 'plan', 'list').startsWith('1. Pause au frais') && formValue({ ...setState('plan', { plan: { list: 'à moi' } }), plan: { 1: 'frigo' } }, 'plan', 'list') === 'à moi');
+
 // ---- Universes, formats, names ----
 check('every universe has its palette, font, drawings and names', UNIVERSES.every((u) => {
   const p = universePatch(u.id);
@@ -120,7 +163,7 @@ const dynamicKeys = [
   ...OCCASIONS.map((o) => `invite.occasion.${o}`),
   ...DECOR_SETS.map((d) => `decor.set.${d.id}`),
   ...PALETTES.map((p) => `palette.${p.id}`),
-  ...FORM_IDS.flatMap((id) => [`tools.form.${id}`, `tools.form.${id}.desc`, ...FORMS[id].fields.map((f) => `tools.form.${id}.${f}`), `doc.${id}`]),
+  ...FORM_IDS.flatMap((id) => [`tools.form.${id}`, `tools.form.${id}.desc`, ...editableFields(FORMS[id]).map((f) => `tools.form.${id}.${f}`), `doc.${id}`]),
   'doc.note',
   'doc.invite',
 ];

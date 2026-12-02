@@ -3,7 +3,9 @@
 // Format). The same tabs for every kind of document; only "Contenu" changes with
 // what is being made (see nav.js for the main navigation).
 import { t } from './i18n.js';
-import { PANELS, SIZE_MAX_PT, SIZE_MIN_PT, addElf, messageText, removeElf, setInvitationField, setOccasion, state, toggleSigner, update, usesElves } from './state.js';
+import { PANELS, SIZE_MAX_PT, SIZE_MIN_PT, addElf, messageText, removeElf, setInvitationField, setOccasion, state, toggleSigner, update, usesElves, usesRecipients } from './state.js';
+import { isSet } from './forms.js';
+import { photoBlock } from './photo-ui.js';
 import { OCCASIONS } from './invitation.js';
 import { FORMATS, SHEET_CELLS } from './formats.js';
 import { formatNames } from './signature.js';
@@ -82,31 +84,30 @@ function whoBlock() {
     );
   });
 
-  const el = block(
-    'section.names',
+  const elvesPart = h(
+    'div',
+    { class: 'block' },
+    h('h3', { class: 'block-title' }, t('section.names')),
     h('div', { class: 'row' }, input, h('button', { type: 'button', class: 'btn', onclick: add }, t('names.add'))),
     h('p', { class: 'hint' }, t('names.hint')),
     list,
     empty,
     preview,
     toggle('names.showSignature', () => state.showSignature, (v) => update({ showSignature: v })),
-    // The ready-made messages of the boxes have forms for one or several children.
-    showIf(
-      field(
-        'who.recipients',
-        segmented(
-          [
-            { value: 1, label: t('who.recipients.one') },
-            { value: 2, label: t('who.recipients.many') },
-          ],
-          () => state.recipients,
-          (v) => update({ recipients: v }),
-        ),
-      ),
-      () => state.mode !== 'note',
+  );
+  // The ready-made messages of the boxes have forms for one or several children.
+  const recipientsPart = field(
+    'who.recipients',
+    segmented(
+      [
+        { value: 1, label: t('who.recipients.one') },
+        { value: 2, label: t('who.recipients.many') },
+      ],
+      () => state.recipients,
+      (v) => update({ recipients: v }),
     ),
   );
-  el.classList.add('who');
+  const el = h('section', { class: 'block who' }, showIf(elvesPart, () => usesElves(state)), showIf(recipientsPart, () => usesRecipients(state)));
   return el;
 }
 
@@ -200,7 +201,8 @@ function contentPanel() {
     showIf(inviteContent(), () => state.mode === 'invite'),
     showIf(ideasContent(), () => state.mode === 'ideas'),
     showIf(toolsContent(), () => state.mode === 'tools'),
-    showIf(whoBlock(), () => usesElves(state)),
+    showIf(whoBlock(), () => usesElves(state) || usesRecipients(state)),
+    photoBlock(),
   );
 }
 
@@ -435,7 +437,7 @@ function fillToggle() {
   const label = el.querySelector('.switch-label');
   onSync(() => {
     const [cols, rows] = SHEET_CELLS[state.format] || [1, 1];
-    el.hidden = cols * rows < 2;
+    el.hidden = cols * rows < 2 || (state.mode === 'tools' && state.toolsTab === 'models' && isSet(state.formId));
     label.textContent = t('layout.fill', { count: cols * rows });
   });
   return el;

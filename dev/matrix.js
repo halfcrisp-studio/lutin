@@ -1,5 +1,7 @@
 // Every universe on every kind of document, side by side (same code as the app).
-// Optional ?format=a5&orientation=landscape forces one format everywhere.
+// Optional: ?format=a5&orientation=landscape forces one format everywhere,
+// ?slots=billet,adoption and ?themes=perenoel,lutins pick rows and columns,
+// ?card=2 shows that card of the sets.
 import { buildScene, drawScene } from '../js/render.js';
 import { UNIVERSES } from '../js/universes.js';
 import { SLOTS } from '../js/looks.js';
@@ -11,25 +13,29 @@ const params = new URLSearchParams(location.search);
 const overrides = {};
 if (params.get('format')) overrides.format = params.get('format');
 if (params.get('orientation')) overrides.orientation = params.get('orientation');
+if (params.get('card')) overrides.card = Number(params.get('card'));
+const slots = params.get('slots') ? params.get('slots').split(',') : SLOTS;
+const themes = params.get('themes') ? UNIVERSES.filter((u) => params.get('themes').split(',').includes(u.id)) : UNIVERSES;
 
-const SLOT_NAMES = { note: 'Mot', invite: 'Invitation', ordonnance: 'Ordonnance', etiquette: 'Étiquette', retablissement: 'Carte' };
+const slotName = (slot) => (slot === 'note' ? 'Mot' : slot === 'invite' ? 'Invitation' : t(`tools.form.${slot}`));
 
 async function main() {
   await loadAllFonts();
   const grid = document.getElementById('matrix');
+  grid.style.gridTemplateColumns = `110px repeat(${slots.length}, minmax(0, 1fr))`;
   grid.append(document.createElement('div'));
-  for (const slot of SLOTS) {
+  for (const slot of slots) {
     const head = document.createElement('div');
     head.className = 'head';
-    head.textContent = SLOT_NAMES[slot] || slot;
+    head.textContent = slotName(slot);
     grid.append(head);
   }
-  for (const u of UNIVERSES) {
+  for (const u of themes) {
     const name = document.createElement('div');
     name.className = 'row-name';
     name.textContent = t(`universe.${u.id}`);
     grid.append(name);
-    for (const slot of SLOTS) {
+    for (const slot of slots) {
       const scene = buildScene(slotState(slot, u.id, overrides));
       const c = document.createElement('canvas');
       const w = 260;

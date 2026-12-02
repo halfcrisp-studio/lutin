@@ -1,0 +1,97 @@
+// Pieces shared by the idea box screens: badges, the heart, the list of ideas, the
+// dialog to choose one.
+import { t } from './i18n.js';
+import { h, icon, onSync } from './dom.js';
+import { state, update } from './state.js';
+import { fold, searchIdeas } from './toolbox.js';
+
+export function badges(idea) {
+  return h(
+    'div',
+    { class: 'idea-badges' },
+    h('span', { class: 'badge' }, t('ideas.badge.time', { min: idea.time })),
+    h('span', { class: 'badge' }, t(`ideas.mess.${idea.mess}`)),
+    h('span', { class: 'badge' }, t(`ideas.mat.${idea.mat}`)),
+    idea.mine ? h('span', { class: 'badge badge-mine' }, t('ideas.mine.badge')) : null,
+  );
+}
+
+/** The heart that marks an idea as a favorite. */
+export function heartButton(getId) {
+  const b = h('button', { type: 'button', class: 'icon-btn heart', onclick: () => toggleFavorite(getId()) }, icon('heart', 'ico ico-lg'));
+  onSync(() => {
+    const on = state.favIdeas.includes(getId());
+    b.setAttribute('aria-pressed', String(on));
+    const label = t(on ? 'ideas.fav.remove' : 'ideas.fav.add');
+    b.title = label;
+    b.setAttribute('aria-label', label);
+  });
+  return b;
+}
+
+export function toggleFavorite(id) {
+  if (!id) return;
+  update({ favIdeas: state.favIdeas.includes(id) ? state.favIdeas.filter((x) => x !== id) : [...state.favIdeas, id] });
+}
+
+/** Rows of ideas (title, time, a heart if favorite, a tick if done); `getItems` gives the list. */
+export function ideaRows(getItems, getSelected, onPick) {
+  const list = h('div', { class: 'idea-rows' });
+  let lastKey = '';
+  onSync(() => {
+    const items = getItems();
+    const selected = getSelected();
+    const key = `${items.map((i) => i.id).join(',')}|${selected}|${state.doneIdeas.join(',')}|${state.favIdeas.join(',')}`;
+    if (key === lastKey) return;
+    lastKey = key;
+    list.replaceChildren(
+      ...(items.length
+        ? items.map((i) =>
+            h(
+              'button',
+              { type: 'button', class: 'idea-row', 'aria-pressed': String(i.id === selected), onclick: () => onPick(i.id) },
+              h('span', { class: 'idea-row-title' }, i.title),
+              h('span', { class: 'idea-row-meta' }, state.favIdeas.includes(i.id) ? icon('heart', 'ico ico-fill') : null, state.doneIdeas.includes(i.id) ? icon('check') : null, t('ideas.badge.time', { min: i.time })),
+            ),
+          )
+        : [h('p', { class: 'hint' }, t('ideas.noMatch'))]),
+    );
+  });
+  return list;
+}
+
+/** The search box of the lists (the idea shown does not change while typing). */
+export function searchBox() {
+  const input = h('input', { type: 'search', class: 'text-input', placeholder: t('ideas.search'), 'aria-label': t('ideas.search'), autocomplete: 'off', oninput: (e) => update({ ideaQuery: e.target.value }) });
+  onSync(() => {
+    if (document.activeElement !== input) input.value = state.ideaQuery || '';
+  });
+  return input;
+}
+
+/** "Choisir l'idée du soir N": every idea with a search; `open(title, onPick)` shows it. */
+export function ideaPickerDialog() {
+  const dialog = h('dialog', { class: 'map-dialog pick-dialog', 'aria-labelledby': 'idea-pick-title' });
+  const title = h('h2', { id: 'idea-pick-title', class: 'map-title' });
+  let onPick = () => {};
+  const list = ideaRows(() => searchIdeas(state), () => state.ideaId, (id) => {
+    dialog.close();
+    onPick(id);
+  });
+  dialog.append(title, searchBox(), list, h('div', { class: 'row end' }, h('button', { type: 'button', class: 'btn', onclick: () => dialog.close() }, t('tools.pick.close'))));
+  dialog.addEventListener('click', (e) => {
+    if (e.target === dialog) dialog.close();
+  });
+  dialog.addEventListener('close', () => update({ ideaQuery: '' }));
+  document.body.append(dialog);
+  return {
+    open(heading, pick) {
+      title.textContent = heading;
+      onPick = pick;
+      if (dialog.showModal) dialog.showModal();
+      else dialog.setAttribute('open', '');
+    },
+  };
+}
+
+export { fold };

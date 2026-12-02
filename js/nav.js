@@ -5,9 +5,10 @@ import { h, icon, onSync } from './dom.js';
 import { MODES, PANELS, setMode, state, update } from './state.js';
 import { SHEET_CELLS } from './formats.js';
 import { IDEAS_TABS, TOOLS_TABS } from './toolbox.js';
+import { cardCount } from './document.js';
 
 export const MODE_ICONS = { note: 'feather', invite: 'party-popper', ideas: 'lightbulb', tools: 'toolbox' };
-export const IDEAS_ICONS = { tonight: 'moon-star', sos: 'life-buoy' };
+export const IDEAS_ICONS = { tonight: 'moon-star', sos: 'life-buoy', plan: 'calendar-days', mine: 'pencil-line' };
 export const TOOLS_ICONS = { letters: 'mail', models: 'clipboard-pen-line', reminders: 'bell-ring' };
 
 const phoneLayout = () => window.matchMedia('(max-width: 899px)').matches;
@@ -57,6 +58,23 @@ function modeBar() {
   return nav;
 }
 
+/** A set (coupons, place cards, treasure hunt) is shown card by card: ‹ 2 / 6 ›. */
+function pager() {
+  const label = h('span', { class: 'pager-label', 'aria-live': 'polite' });
+  const step = (d) => () => {
+    const n = cardCount(state);
+    update({ card: (Math.min(state.card || 0, n - 1) + d + n) % n });
+  };
+  const arrow = (name, key, d) => h('button', { type: 'button', class: 'icon-btn', title: t(key), 'aria-label': t(key), onclick: step(d) }, icon(name, 'ico ico-lg'));
+  const el = h('div', { class: 'pager' }, arrow('chevron-left', 'pager.prev', -1), label, arrow('chevron-right', 'pager.next', 1));
+  onSync(() => {
+    const n = cardCount(state);
+    el.hidden = n < 2;
+    label.textContent = t('pager.label', { i: Math.min(state.card || 0, n - 1) + 1, n });
+  });
+  return el;
+}
+
 /** Under the preview: the theme and the format in use, one tap to change them. */
 function statusBar() {
   const chip = (iconName, panel, labelKey) => {
@@ -79,7 +97,7 @@ function statusBar() {
     format.text.textContent = size + copies;
     format.b.title = `${t(format.labelKey)} (${size + copies})`;
   });
-  return h('div', { class: 'status-chips' }, theme.b, format.b);
+  return h('div', { class: 'status' }, pager(), h('div', { class: 'status-chips' }, theme.b, format.b));
 }
 
 /** "Où trouver quoi ?": every place of the app, each one a shortcut. */

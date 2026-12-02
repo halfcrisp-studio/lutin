@@ -1,13 +1,14 @@
 import { t } from './i18n.js';
-import { messageText, state, subscribe, update } from './state.js';
+import { state, subscribe, update } from './state.js';
 import { DEFAULT_FONT_ID, getFont, isLoaded, loadFont, restoreCustomFonts } from './fonts.js';
 import { buildScene, drawScene } from './render.js';
-import { canShareFile, download, notePngBlob, prefersShare, printSheet, renderNoteCanvas, shareFile } from './sheet.js';
+import { printStates, saveStates } from './output.js';
+import { sceneState, sceneStates } from './document.js';
 import { initUI, refreshFonts, syncAll } from './ui.js';
 import { icon } from './dom.js';
 import { DPI } from './formats.js';
 import { initThemeToggle } from './theme.js';
-import { toolMessage } from './toolbox.js';
+import { onPhotoChange, restorePhoto } from './photos.js';
 
 const preview = document.getElementById('preview');
 const previewCtx = preview.getContext('2d');
@@ -20,13 +21,6 @@ let renderedFontId = null;
 let renderPending = false;
 let frameId = 0;
 let timerId = 0;
-
-function sceneState() {
-  // The boxes show their ready-made message as a note, the templates their fields.
-  if (state.mode === 'tools' && state.toolsTab === 'models') return { ...state, mode: 'form' };
-  if (state.mode === 'ideas' || state.mode === 'tools') return { ...state, mode: 'note', text: toolMessage(state) };
-  return { ...state, text: messageText() };
-}
 
 function currentSizePt() {
   return scene ? (scene.size * 72) / DPI : null;
@@ -68,7 +62,7 @@ async function render() {
       });
       await Promise.race([loading, new Promise((r) => setTimeout(r, FONT_WAIT_MS))]);
     }
-    scene = buildScene(sceneState());
+    scene = buildScene(sceneState(state));
     renderedFontId = settled ? fontId : null;
     drawScene(previewCtx, scene, sizeCanvas(scene.page));
     overflowEl.hidden = !scene.overflow;
@@ -102,17 +96,13 @@ function readyToExport() {
   return false;
 }
 
-/** Fresh full-resolution note, built from the same state as the preview. */
-function exportNote() {
-  return renderNoteCanvas(buildScene(sceneState()));
-}
-
 function onPrint() {
   if (!readyToExport()) return;
-  const note = exportNote();
-  printSheet(note, state.format, state.fillSheet);
-  note.width = 1;
+  printStates(sceneStates(state), state.format, state.fillSheet);
 }
+
+/** Name of the saved pictures: what is being made. */
+const kindOf = () => (state.mode === 'invite' ? 'invitation' : state.mode === 'tools' && state.toolsTab === 'models' ? state.formId : 'lutin');
 
 let busy = false;
 async function onImage() {
@@ -121,34 +111,12 @@ async function onImage() {
   btnImage.disabled = true;
   setLabel(btnImage, 'image-down', t('action.preparing'));
   try {
-    const note = exportNote();
-    const blob = await notePngBlob(note);
-    note.width = 1;
-    const kind = state.mode === 'invite' ? 'invitation' : state.mode === 'tools' && state.toolsTab === 'models' ? state.formId : 'lutin';
-    const name = `${kind}-${new Date().toISOString().slice(0, 10)}.png`;
-    if (!prefersShare()) download(blob, name);
-    else if ((await shareFile(blob, name)) === 'blocked') showImageDialog(blob, name);
+    await saveStates(sceneStates(state), { format: state.format, kind: kindOf() });
   } finally {
     busy = false;
     btnImage.disabled = false;
     setLabel(btnImage, 'image-down', t('action.image'));
   }
-}
-
-// Fallback when the phone refused to share straight away: a fresh tap shares,
-// and a long press on the picture saves it on every phone.
-let dialogUrl = null;
-function showImageDialog(blob, name) {
-  const dialog = document.getElementById('image-dialog');
-  if (dialogUrl) URL.revokeObjectURL(dialogUrl);
-  dialogUrl = URL.createObjectURL(blob);
-  document.getElementById('image-dialog-img').src = dialogUrl;
-  const share = document.getElementById('image-share');
-  share.hidden = !canShareFile(blob, name);
-  share.onclick = () => shareFile(blob, name);
-  document.getElementById('image-download').onclick = () => download(blob, name);
-  if (dialog.showModal) dialog.showModal();
-  else download(blob, name);
 }
 
 const setLabel = (button, iconName, text) => button.replaceChildren(icon(iconName), text);
@@ -180,6 +148,9 @@ function init() {
   document.getElementById('image-close').addEventListener('click', () => document.getElementById('image-dialog').close());
   new ResizeObserver(requestRender).observe(wrap);
   requestRender();
+
+  onPhotoChange(requestRender);
+  restorePhoto();
 
   restoreCustomFonts().then((fonts) => {
     if (fonts.length) refreshFonts();

@@ -11,6 +11,7 @@ import { signatureUnits } from './signature.js';
 import { buildDecor, buildFrame, drawDecorItem, drawFrame, getDecorSet } from './decor.js';
 import { noteSizePx, ptToPx } from './formats.js';
 import { t } from './i18n.js';
+import { getPhoto } from './photos.js';
 
 // ---------- Measuring ----------
 
@@ -50,6 +51,8 @@ export function graphemes(s) {
 const LETTER = /[\p{L}\p{N}]/u;
 
 // ---------- Scene ----------
+
+const NOTE_PHOTO = { share: 0.26, ratio: 1 }; // the elf's photo on a note: a square above the text
 
 export function buildScene(state) {
   const page = noteSizePx(state.format, state.orientation);
@@ -107,7 +110,7 @@ export function buildScene(state) {
   } else {
     const text = prepare((state.text || '').normalize('NFC'));
     const paragraphs = trimEmpty(text.replace(/\r\n?/g, '\n').split('\n').map((p) => p.trim()));
-    blocks = messageBlocks({ paragraphs, signature: signature(), align: state.align });
+    blocks = messageBlocks({ paragraphs, signature: signature(), align: state.align, photo: state.notePhoto ? NOTE_PHOTO : null });
   }
 
   const m = measurerFor(font, weight);
@@ -132,6 +135,9 @@ export function buildScene(state) {
     measure: m.measure,
     iconColors: ink.lines,
   });
+  // The photo (if any) is drawn in the room the layout kept for it.
+  const photoImage = getPhoto();
+  const photos = runs.photos.map((r) => ({ ...r, image: photoImage, color: ink.lines[0] }));
 
   return {
     page,
@@ -141,6 +147,8 @@ export function buildScene(state) {
     pastel: ink.pastel,
     runs: runs.text,
     inlineIcons: runs.icons,
+    rules: runs.rules,
+    photos,
     frame,
     decor: decor.items,
     overflow: layout.overflow,
@@ -163,9 +171,27 @@ function buildRuns(layout, o) {
   const jitterLetters = o.handmade && !o.connected;
   const runs = [];
   const icons = [];
+  const rules = [];
+  const photos = [];
   let lastColor = o.colors[0];
 
   for (const line of layout.lines) {
+    // Writing lines and the room for a picture are drawn as they are, not as letters.
+    if (line.rule) {
+      rules.push({ x1: line.x, x2: line.x + line.width, y: line.baseline, size: line.size });
+      continue;
+    }
+    if (line.photo) {
+      const { ratio, h } = line.photo;
+      let w = h * ratio;
+      let ph = h;
+      if (w > line.width * 0.92) {
+        w = line.width * 0.92;
+        ph = w / ratio;
+      }
+      photos.push({ x: line.x + (line.width - w) / 2, y: line.top + (h - ph) / 2, w, h: ph });
+      continue;
+    }
     const s = line.size;
     const k = s / REF_SIZE;
     for (const tok of line.tokens) {
@@ -201,10 +227,53 @@ function buildRuns(layout, o) {
   }
   // Pastel letters get a thin border in a darker shade of their own color.
   if (o.border) for (const r of runs) r.border = o.border.get(r.color) || null;
-  return { text: runs, icons };
+  return { text: runs, icons, rules, photos };
 }
 
 // ---------- Drawing ----------
+
+function roundRectPath(ctx, x, y, w, h, r) {
+  ctx.beginPath();
+  ctx.moveTo(x + r, y);
+  ctx.arcTo(x + w, y, x + w, y + h, r);
+  ctx.arcTo(x + w, y + h, x, y + h, r);
+  ctx.arcTo(x, y + h, x, y, r);
+  ctx.arcTo(x, y, x + w, y, r);
+  ctx.closePath();
+}
+
+/** The elf's photo in a rounded frame (cropped to fill it), or an empty dashed frame to stick one in. */
+function drawPhoto(ctx, p, scene) {
+  const lw = Math.max(2, Math.min(p.w, p.h) * 0.012);
+  const radius = Math.min(p.w, p.h) * 0.06;
+  ctx.save();
+  ctx.lineJoin = 'round';
+  ctx.strokeStyle = p.color;
+  ctx.lineWidth = lw;
+  if (p.image) {
+    roundRectPath(ctx, p.x, p.y, p.w, p.h, radius);
+    ctx.save();
+    ctx.clip();
+    const k = Math.max(p.w / p.image.width, p.h / p.image.height);
+    const iw = p.image.width * k;
+    const ih = p.image.height * k;
+    ctx.drawImage(p.image, p.x + (p.w - iw) / 2, p.y + (p.h - ih) / 2, iw, ih);
+    ctx.restore();
+    roundRectPath(ctx, p.x, p.y, p.w, p.h, radius);
+    ctx.stroke();
+  } else {
+    roundRectPath(ctx, p.x, p.y, p.w, p.h, radius);
+    ctx.setLineDash([lw * 4, lw * 3]);
+    ctx.stroke();
+    ctx.setLineDash([]);
+    ctx.fillStyle = p.color;
+    ctx.font = fontString(scene.font, scene.weight, Math.min(p.h * 0.1, p.w * 0.13));
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillText(t('photo.placeholder'), p.x + p.w / 2, p.y + p.h / 2);
+  }
+  ctx.restore();
+}
 
 export function drawScene(ctx, scene, scale) {
   ctx.save();
@@ -214,6 +283,20 @@ export function drawScene(ctx, scene, scale) {
   if (scene.frame) drawFrame(ctx, scene.frame);
   for (const item of scene.decor) drawDecorItem(ctx, item);
   for (const item of scene.inlineIcons || []) drawDecorItem(ctx, item);
+  for (const p of scene.photos || []) drawPhoto(ctx, p, scene);
+  if (scene.rules && scene.rules.length) {
+    ctx.save();
+    ctx.strokeStyle = '#9a9a9a';
+    ctx.lineCap = 'round';
+    for (const r of scene.rules) {
+      ctx.lineWidth = Math.max(1.5, r.size * 0.012);
+      ctx.beginPath();
+      ctx.moveTo(r.x1, r.y);
+      ctx.lineTo(r.x2, r.y);
+      ctx.stroke();
+    }
+    ctx.restore();
+  }
 
   ctx.textBaseline = 'alphabetic';
   ctx.textAlign = 'left';
