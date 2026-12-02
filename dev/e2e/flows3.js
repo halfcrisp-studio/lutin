@@ -31,7 +31,7 @@ const out = process.argv[2] || '.';
   const chip = (txt) => page.locator('.sub-nav:visible .chip', { hasText: txt }).click();
 
   await mode('ideas');
-  check('four tabs in the idea box', (await page.locator('.sub-nav:visible .chip').count()) === 4);
+  check('five tabs in the idea box (idea, SOS, plan, album, mine)', (await page.locator('.sub-nav:visible .chip').count()) === 5);
   check('season banner today', await page.locator('.season').isVisible());
 
   // 1. favorites and search on the idea of the night
@@ -59,7 +59,7 @@ const out = process.argv[2] || '.';
 
   // 2. the plan
   await chip('Plan');
-  check('plan grid has 24 nights', (await page.locator('.plan-night').count()) === 24);
+  check('plan grid has 24 nights', (await page.locator('.plan-night:not(.album-night)').count()) === 24);
   check('empty plan message', (await page.locator('.tool-panel:visible > p.hint').first().innerText()).includes('Rien de prévu'));
   await page.getByRole('button', { name: 'Remplir les soirs vides' }).click();
   s = await state();
@@ -67,8 +67,8 @@ const out = process.argv[2] || '.';
   check('fill plans tonight to the 24th (23 nights on Dec 2)', planned === 23 || planned === 24, String(planned));
   check('no idea twice in the plan', new Set(Object.values(s.plan)).size === planned);
   const today = new Date();
-  if (today.getMonth() === 11 && today.getDate() <= 24) check('tonight is marked', await page.locator('.plan-night[data-today]').count() === 1);
-  await page.locator('.plan-night').nth(9).click(); // night 10
+  if (today.getMonth() === 11 && today.getDate() <= 24) check('tonight is marked', await page.locator('.plan-night:not(.album-night)[data-today]').count() === 1);
+  await page.locator('.plan-night:not(.album-night)').nth(9).click(); // night 10
   check('night 10 selected with its date', (await page.locator('.panel:visible .block-title', { hasText: 'Soir' }).first().innerText()).startsWith('Soir 10'), await page.locator('.panel:visible .block-title', { hasText: 'Soir' }).first().innerText());
   const planIdeaTitle = await page.locator('.tool-panel:visible .idea-card .idea-title').first().innerText();
   check('the preview follows the selected night', (await page.locator('#preview').count()) === 1 && planIdeaTitle.length > 0);
@@ -83,7 +83,7 @@ const out = process.argv[2] || '.';
   await page.getByRole('button', { name: 'Marquer comme faite' }).first().click();
   s = await state();
   check('marking a night done ticks the idea', s.doneIdeas.includes(s.plan[10]));
-  check('the night shows as done', (await page.locator('.plan-night').nth(9).getAttribute('data-state')) === 'done');
+  check('the night shows as done', (await page.locator('.plan-night:not(.album-night)').nth(9).getAttribute('data-state')) === 'done');
   await page.screenshot({ path: path.join(out, 'h-plan.png') });
 
   // 3. shopping list
@@ -155,7 +155,7 @@ const out = process.argv[2] || '.';
   await page.waitForTimeout(800);
   await mode('ideas');
   await chip('Plan');
-  check('plan survives a reload', (await page.locator('.plan-night[data-state="planned"], .plan-night[data-state="done"]').count()) >= 20);
+  check('plan survives a reload', (await page.locator('.plan-night:not(.album-night)[data-state="planned"], .plan-night:not(.album-night)[data-state="done"]').count()) >= 20);
 
   check('no console or page errors', errors.length === 0, errors.join(' | '));
   console.log(failed ? `\n${failed} FAILED` : '\nALL FLOWS 3 OK');

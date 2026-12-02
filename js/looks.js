@@ -44,6 +44,7 @@ export function splitLook(patch) {
 /** Which document is being made: it owns the look. Ideas and letters are notes too. */
 export function slotOf(s) {
   if (s.mode === 'invite') return 'invite';
+  if (s.mode === 'ideas' && s.ideasTab === 'album') return 'album'; // the poster of the nights
   if (s.mode === 'tools' && s.toolsTab === 'models') return FORMS[s.formId] ? s.formId : 'ordonnance';
   return 'note';
 }

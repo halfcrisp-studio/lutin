@@ -25,6 +25,8 @@ ICONS = [
     "stethoscope", "tag", "heart-handshake", "ticket", "award", "signpost",
     "ticket-check", "graduation-cap", "mail-open", "gift", "mailbox", "utensils",
     "armchair", "compass",
+    # more templates: secret message, banner of letters, album poster, memory cards
+    "lock-keyhole", "flag-triangle-right", "images", "book-image",
     # tabs, chips and buttons: theme, format, help, actions, preview tools
     "palette", "ruler", "circle-help", "dices", "check", "sparkles", "printer",
     "image-down", "rotate-ccw", "chevron-left", "chevron-right", "maximize-2",

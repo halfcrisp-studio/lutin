@@ -14,10 +14,14 @@ import { UNIVERSES, UNIVERSE_GROUPS, universePatch } from '../js/universes.js';
 import { ALL_FORMATS, FORMATS, SHEET_CELLS, SHEET_FORMAT, SHEET_MM, localFormat, noteSizePx } from '../js/formats.js';
 import { DECOR_SETS } from '../js/decor.js';
 import { FONTS, loadAllFonts } from '../js/fonts.js';
-import { FORMS, FORM_IDS, editableFields, formBlocks, formCount, formValue, isSet } from '../js/forms.js';
+import { FORMS, FORM_GROUPS, FORM_IDS, choiceList, editableFields, formBlocks, formCount, formValue, isSet } from '../js/forms.js';
+import { CODE_MODES, atbashText, encode, hasKey, keyPairs, reverseWords, scrambleWord, scrambleWords, shiftText } from '../js/cipher.js';
+import { albumImage, albumKey, albumNights, removeAlbumPhoto, setAlbumPhoto } from '../js/album.js';
+import { sceneState } from '../js/document.js';
+import { getDecorSet } from '../js/decor.js';
 import { OCCASIONS } from '../js/invitation.js';
-import { DEFAULTS, MODES, PANELS, sanitizeLook } from '../js/state.js';
-import { buildScene } from '../js/render.js';
+import { DEFAULTS, MODES, PANELS, sanitizeLook, usesElves, usesRecipients } from '../js/state.js';
+import { buildScene, drawScene } from '../js/render.js';
 import fr from '../js/strings-fr.js';
 import en from '../js/strings-en.js';
 import { locale } from '../js/i18n.js';
@@ -142,6 +146,88 @@ check('sets: each card has its own text and the right number', formBlocks(setSta
 check('sets: coupons carry the elves signature', formBlocks(setState('bons'), { signature: ['Signé A'] }).some((b) => b.signature) && !formBlocks(setState('chasse'), { signature: ['Signé A'] }).some((b) => b.signature));
 check('templates: lines and photo are not fields', FORM_IDS.every((id) => editableFields(FORMS[id]).every((k) => !k.startsWith('~'))) && formBlocks(setState('lettrepn'), {}).filter((b) => b.rules).length === 2 && formBlocks(setState('recherche'), {}).some((b) => b.photo));
 check('templates: the plan and the list are computed, unless typed', formValue({ ...setState('plan'), plan: { 1: 'frigo' } }, 'plan', 'list').startsWith(`1. ${idea('frigo').title}`) && formValue({ ...setState('plan', { plan: { list: 'à moi' } }), plan: { 1: 'frigo' } }, 'plan', 'list') === 'à moi');
+
+// ---- Secret messages, colouring page, letter banner, album of the nights ----
+check('code: shift and atbash by the alphabet, with their keys that decode', (() => {
+  const message = 'Rendez-vous à minuit près du sapin, j’ai une surprise !';
+  return ['shift', 'atbash'].every((mode) => {
+    const key = Object.fromEntries(keyPairs(mode).map((pair) => pair.split('=')));
+    const back = [...encode(message, mode)].map((c) => key[c] || c).join('');
+    return back === 'RENDEZ-VOUS A MINUIT PRES DU SAPIN, J’AI UNE SURPRISE !' && keyPairs(mode).length === 26;
+  });
+})());
+check('code: accents are dropped, digits and marks stay', shiftText('Œuf 12 déjà !') === 'RHXI 12 GHMD !' && atbashText('Abc') === 'ZYX');
+check('code: reverse writes each word backwards, marks stay', reverseWords('Coucou, toi ! j’ai 12') === 'uocuoC, iot ! j’ia 12');
+check('code: scramble keeps the first and last letters and the letters, the same way every time', (() => {
+  const w = scrambleWord('lutin');
+  return w[0] === 'l' && w.at(-1) === 'n' && [...w].sort().join('') === [...'lutin'].sort().join('') && w !== 'lutin' && w === scrambleWord('lutin') && scrambleWord('abc') === 'abc' && scrambleWord('book') === 'book' && scrambleWords('un lutin !') === scrambleWords('un lutin !');
+})());
+check('code: only the two alphabets have a key card', CODE_MODES.every((m) => hasKey(m) === (m === 'shift' || m === 'atbash')) && CODE_MODES.length === 5);
+const withForms = (id, forms, extra = {}) => ({ ...setState(id), forms, decorSet: 'pirates', ...extra });
+check('code: the message and, for an alphabet, a key card; one card for the other codes', formCount(setState('code')) === 2 && formCount(withForms('code', { code: { mode: 'atbash' } })) === 2 && ['reverse', 'scramble', 'mirror'].every((mode) => formCount(withForms('code', { code: { mode } })) === 1));
+check('code: a choice is always one of the options', formValue(withForms('code', { code: { mode: 'nope' } }), 'code', 'mode') === 'shift' && formValue(withForms('code', { code: { mode: 'mirror' } }), 'code', 'mode') === 'mirror' && choiceList('code', 'mode', setState('code')).join() === CODE_MODES.join());
+check('code: the clue follows the code, unless typed', formValue(setState('code'), 'code', 'hint') !== formValue(withForms('code', { code: { mode: 'mirror' } }), 'code', 'hint') && formValue(withForms('code', { code: { hint: 'à moi' } }), 'code', 'hint') === 'à moi');
+check('banner: one card per visible character, spaces make none', formCount(withForms('banderole', { banderole: { text: 'AB CD !' } })) === 5 && formCount(withForms('banderole', { banderole: { text: '' } })) === 1 && formCount(withForms('banderole', { banderole: { text: 'x'.repeat(100) } })) === 48);
+check('banner: each card holds one big letter', formBlocks({ ...withForms('banderole', { banderole: { text: 'JOY' } }), card: 1 }, {}).map((b) => b.paragraphs.join('')).join() === 'O' && formBlocks({ ...withForms('banderole', { banderole: { text: 'JOY' } }), card: 2 }, {})[0].scale > 2);
+check('colouring page: the drawings are those of the theme, and a big drawing is in the page', (() => {
+  const st = withForms('coloriage', {});
+  const icons = getDecorSet('pirates').icons;
+  const art = formBlocks(st, {}).find((b) => b.photo?.art);
+  return choiceList('coloriage', 'drawing', st).join() === icons.join() && art && art.photo.art === icons[0] && formValue(withForms('coloriage', { coloriage: { drawing: icons[2] } }), 'coloriage', 'drawing') === icons[2] && formValue(withForms('coloriage', { coloriage: { drawing: 'zzz' } }), 'coloriage', 'drawing') === icons[0];
+})());
+check('colouring page: the choice does not write itself on the page', !formBlocks(withForms('coloriage', {}), {}).some((b) => (b.paragraphs || []).some((p) => p === 'shield' || p === 'pirate-flag')));
+check('poster of the nights: a grid of 24, 4 x 6 upright and 6 x 4 across, wider cells', (() => {
+  const grid = (orientation) => formBlocks({ ...withForms('album', {}), orientation }, {}).find((b) => b.photo?.grid).photo;
+  const up = grid('portrait');
+  const across = grid('landscape');
+  return up.grid.items.length === 24 && up.grid.cols === 4 && up.grid.rows === 6 && across.grid.cols === 6 && across.grid.rows === 4 && Math.abs(up.ratio - (4 * up.grid.cell) / 6) < 1e-9 && up.grid.items[11].night === 12 && up.grid.items[11].key === albumKey(12);
+})());
+check('poster of the nights: the title names the elves, an example without any', formValue({ ...withForms('album', {}), signers: ['Lutin Farceur', 'Biscotte'] }, 'album', 'title').includes('Biscotte') && formValue({ ...withForms('album', {}), signers: [] }, 'album', 'title') === FORM_EXAMPLES.album.title);
+check('album: new templates sit in a group with a name, every set has its hint, every choice its labels (both languages)', FORM_GROUPS.every((g) => fr[`tools.group.${g}`] && en[`tools.group.${g}`] && FORM_IDS.some((id) => FORMS[id].group === g)) &&
+  FORM_IDS.every((id) => { const set = FORMS[id].set; return !set?.hint || (fr[`tools.set.hint.${set.hint}`] && en[`tools.set.hint.${set.hint}`]); }) &&
+  FORM_IDS.every((id) => Object.entries(FORMS[id].choices || {}).every(([key, list]) => typeof list === 'function' || list.every((v) => fr[`tools.form.${id}.${key}.${v}`] && en[`tools.form.${id}.${key}.${v}`]))));
+check('album: its tab has its own look and poster; no elves or children there', slotOf({ mode: 'ideas', ideasTab: 'album' }) === 'album' && slotOf({ mode: 'ideas', ideasTab: 'plan' }) === 'note' && sceneState({ ...setState('album'), mode: 'ideas', ideasTab: 'album' }).mode === 'form' && sceneState({ ...setState('album'), mode: 'ideas', ideasTab: 'album' }).formId === 'album' && !usesElves({ mode: 'ideas', ideasTab: 'album' }) && !usesRecipients({ mode: 'ideas', ideasTab: 'album' }) && usesElves({ mode: 'ideas', ideasTab: 'plan' }));
+check('mirror writing flips the whole card, and only that code does', (() => {
+  const mirrored = buildScene(slotState('code', 'lutins', { forms: { code: { mode: 'mirror' } } }));
+  const plain = { ...mirrored, mirror: false };
+  const k = Math.round(mirrored.page.w * 0.1) / mirrored.page.w; // the canvas is a whole number of pixels wide, so the flip is exact
+  const draw = (scene) => {
+    const c = document.createElement('canvas');
+    c.width = Math.round(scene.page.w * k);
+    c.height = Math.round(scene.page.h * k);
+    drawScene(c.getContext('2d'), scene, k);
+    return c.getContext('2d').getImageData(0, 0, c.width, c.height);
+  };
+  const a = draw(mirrored);
+  const b = draw(plain);
+  let off = 0;
+  for (let y = 0; y < a.height; y++) for (let x = 0; x < a.width; x++) for (let i = 0; i < 3; i++) if (Math.abs(a.data[(y * a.width + x) * 4 + i] - b.data[(y * a.width + (a.width - 1 - x)) * 4 + i]) > 40) off++;
+  return mirrored.mirror === true && off / (a.width * a.height) < 0.01 && !buildScene(slotState('code', 'lutins', { forms: { code: { mode: 'reverse' } } })).mirror && !buildScene(slotState('note', 'lutins')).mirror;
+})());
+{
+  // The photos of the album: kept as small pictures, in order, one card each.
+  const picture = (w, h, color) => {
+    const c = document.createElement('canvas');
+    c.width = w;
+    c.height = h;
+    const ctx = c.getContext('2d');
+    ctx.fillStyle = color;
+    ctx.fillRect(0, 0, w, h);
+    return new Promise((resolve) => c.toBlob((blob) => resolve(new File([blob], 'p.jpg', { type: 'image/jpeg' })), 'image/jpeg', 0.9));
+  };
+  await setAlbumPhoto(7, await picture(3000, 2000, '#c62828'));
+  await setAlbumPhoto(3, await picture(800, 1200, '#1b5e20'));
+  const big = albumImage(albumKey(7));
+  check('album: photos are kept in order, small enough to draw with', albumNights().join() === '3,7' && big && Math.max(big.width, big.height) <= 700 && big.width > big.height);
+  const withPhotos = { ...withForms('souvenirs', {}), albumNotes: { 7: 'Au frigo !' }, plan: { 3: 'frigo' } };
+  check('memory cards: one per night with a photo, in order, with the date and a caption', formCount(withPhotos) === 2 && formBlocks({ ...withPhotos, card: 0 }, {}).some((b) => b.photo?.key === albumKey(3)) && formBlocks({ ...withPhotos, card: 1 }, {}).some((b) => b.photo?.key === albumKey(7)) && formBlocks({ ...withPhotos, card: 1 }, {}).some((b) => (b.paragraphs || []).includes('Au frigo !')) && formBlocks({ ...withPhotos, card: 0 }, {}).some((b) => (b.paragraphs || []).some((p) => p.includes(idea('frigo').title))));
+  const poster = buildScene(slotState('album', 'lutins'));
+  const items = poster.photos.find((p) => p.grid).grid.items;
+  check('poster of the nights: the photos are in their cells, the others are empty', items[6].image && items[2].image && !items[0].image && items.length === 24);
+  await removeAlbumPhoto(7);
+  await removeAlbumPhoto(3);
+  check('album: a photo can be removed', albumNights().length === 0 && formCount(withForms('souvenirs', {})) === 1);
+}
 
 // ---- Universes, formats, names ----
 check('every universe has its palette, font, drawings and names', UNIVERSES.every((u) => {

@@ -10,7 +10,7 @@ const u = (id, group, palette, font, decorSet, placement, frame, frameStyle) => 
 });
 
 export const UNIVERSES = [
-  u('lutins', 'noel', 'sapin', 'titan', 'lutins', 'corners', false, 'candy'),
+  u('lutins', 'noel', 'sapin', 'titan', 'lutins', 'corners', true, 'candy'),
   u('perenoel', 'noel', 'dore', 'christmas', 'cadeaux', 'corners', true, 'candy'),
   u('neige', 'noel', 'givre', 'cinzel', 'flocons', 'scatter', true, 'double'),
   u('painepices', 'noel', 'pain', 'chewy', 'bonbons', 'corners', true, 'dots'),

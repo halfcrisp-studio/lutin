@@ -118,6 +118,7 @@ export const sharedCode = () => (location.hash.startsWith('#p=') ? location.hash
 export function titleOf(s) {
   const first = (text) => String(text).split(/\r?\n/).find((l) => l.trim())?.trim().slice(0, 60) || '';
   if (s.mode === 'invite') return [s.invitation.name, t(`invite.occasion.${s.occasion}`)].filter(Boolean).join(' · ');
+  if (s.mode === 'ideas' && s.ideasTab === 'album') return t('tools.form.album');
   if (s.mode === 'ideas') return toolItem(s)?.title || t('mode.ideas');
   if (s.mode === 'tools' && s.toolsTab === 'models') return `${t(`tools.form.${s.formId}`)}`;
   if (s.mode === 'tools') return toolItem(s)?.title || t('mode.tools');

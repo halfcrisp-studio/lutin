@@ -18,5 +18,5 @@ export function slotState(slot, universe, overrides = {}) {
   };
   if (slot === 'invite') return { ...base, mode: 'invite', occasion: 'anniversaire', invitation: exampleInvitation('anniversaire') };
   if (slot === 'note') return { ...base, mode: 'note' };
-  return { ...base, mode: 'form', formId: slot, forms: {} };
+  return { ...base, mode: 'form', formId: slot, forms: overrides.forms || {} };
 }

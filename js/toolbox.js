@@ -7,7 +7,7 @@ import { EXCUSES, IDEAS, LETTERS, MATERIALS } from './content.js';
 import { renderTemplate } from './templates.js';
 
 export { EXCUSES, IDEAS, LETTERS, MATERIALS };
-export const IDEAS_TABS = ['tonight', 'sos', 'plan', 'mine'];
+export const IDEAS_TABS = ['tonight', 'sos', 'plan', 'album', 'mine'];
 export const TOOLS_TABS = ['letters', 'models', 'reminders'];
 
 /** The built-in ideas and the ones the family wrote. */

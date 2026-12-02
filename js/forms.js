@@ -2,29 +2,40 @@
 // elf season (arrival ticket, adoption certificate, wanted poster, signs, coupons,
 // diploma), for Christmas (letters, menu, place cards), games (treasure hunt), lists
 // (the plan and the shopping list) and everyday use (prescription, labels, get-well
-// card). Fields -> text blocks for the layout engine, like the invitations. The fields
-// may hold a child's first name, so they are never saved (memory only); an untouched
-// field shows its example.
+// card), games (treasure hunt, secret message, colouring page), party (banner of letters)
+// and the album of the nights (poster, memory cards). Fields -> text blocks for the
+// layout engine, like the invitations. The fields may hold a child's first name, so they
+// are never saved (memory only); an untouched field shows its example.
 import { FORM_EXAMPLES } from './content.js';
+import { locale, t } from './i18n.js';
 import { renderTemplate } from './templates.js';
 import { keepNumbersTogether } from './invitation.js';
-import { planText, shoppingText, tonight } from './plan.js';
+import { nightDate, planIdea, planText, seasonYear, shoppingText, tonight } from './plan.js';
+import { getDecorSet } from './decor.js';
+import { formatNames } from './signature.js';
+import { CODE_MODES, encode, hasKey, keyPairs } from './cipher.js';
+import { NIGHT_COUNT, albumKey, albumNights } from './album.js';
 
 // Each template (see the entries below):
 //  group: where it sits in the catalog · fields: what the parent fills, in the order of
 //  the sheet; "~photo" is room for the elf's photo and "~rules:N" N writing lines to fill
 //  in by hand (not fields) · multiline: fields with several lines · elves: signed by the
 //  elves, with the forms "one elf / several" · kids: forms "one child / several" ·
-//  start: format, orientation and "fill the sheet" the first time it is opened (every
-//  format stays available; a template then keeps its own look, see looks.js) · suggest:
+//  start: format, orientation and "fill the sheet" (and any other look setting, such as
+//  outline letters) the first time it is opened (every format stays available; a template
+//  then keeps its own look, see looks.js) · suggest:
 //  the universe that suits it, offered in one tap, never forced (without one, a template
 //  takes the look in use, so every universe works) · style: size ratio and space before
 //  each field (in lines of the base size) · centered / left / right: fields that ignore
 //  the chosen alignment · icons: a small drawing in front of a field · photo: how big the
 //  picture is (share of the height, width / height) · set: a sheet of different cards,
-//  one per line of a field (coupons, place cards, treasure hunt clues) · dynamic: fields
-//  whose example is computed from the app (the plan, the shopping list).
-export const FORM_GROUPS = ['lutin', 'noel', 'jeux', 'plans', 'pratique'];
+//  one per line of a field (coupons, place cards, treasure hunt clues); its cards(values,
+//  { state, prepare }) may also use the app (the album) · dynamic: fields whose example is
+//  computed from the app (the plan, the shopping list) · choices: fields picked from a
+//  list instead of typed (a list, or a function of the state) · "~art" a big line
+//  drawing to colour in (art: { field, share }) · "~grid" the photos of the 24 nights
+//  (grid: { share }) · mirror: the whole card drawn as in a mirror.
+export const FORM_GROUPS = ['lutin', 'noel', 'fete', 'jeux', 'plans', 'pratique'];
 
 const MAX_CARDS = 48;
 const clean = (text) => keepNumbersTogether(String(text).trim());
@@ -33,6 +44,11 @@ const lines = (text) => String(text).split(/\r?\n/).map((l) => l.trim()).filter(
 const glueLastWord = (p) => p.replace(/[ \t]+(\S{1,2})$/u, ' $1');
 const para = (text, scale, extra = {}) => ({ paragraphs: String(text).split(/\r?\n/).map((l) => glueLastWord(l.trim())), scale, align: 'center', ...extra });
 const filled = (block) => block.paragraphs.some(Boolean);
+// One card per visible character of a banner ("JOYEUX NOËL": ten cards, the space makes none).
+const letters = (text) => Array.from(String(text).normalize('NFC')).filter((c) => !/\s/.test(c)).slice(0, MAX_CARDS);
+// The title of the album papers: the elves' names when there are some.
+const albumTitle = (state) => (state.signers.length ? t('tools.form.album.title.names', { names: formatNames(state.signers, t('signature.and')) }) : '');
+const nightLabel = (n) => t('plan.night.date', { n, date: nightDate(n).toLocaleDateString(locale, { day: 'numeric', month: 'long' }) });
 
 export const FORMS = {
   billet: {
@@ -196,6 +212,92 @@ export const FORMS = {
       },
     },
   },
+  code: {
+    group: 'jeux',
+    fields: ['mode', 'title', 'message', 'hint'],
+    choices: { mode: CODE_MODES },
+    multiline: ['message', 'hint'],
+    elves: true,
+    kids: true,
+    start: { format: 'a5', orientation: 'portrait', fillSheet: false },
+    style: {},
+    centered: ['title', 'message', 'hint'],
+    dynamic: { hint: (state) => t(`tools.form.code.hint.${formValue(state, 'code', 'mode')}`) },
+    mirror: (state) => formValue(state, 'code', 'mode') === 'mirror',
+    set: {
+      hint: 'code',
+      sigScale: 0.5,
+      cards: (v, { prepare }) => {
+        const cards = [[para(v.title, 0.7), para(encode(v.message, v.mode), 1, { gapBefore: 0.5 }), para(v.hint, 0.5, { gapBefore: 0.7 })].filter(filled)];
+        if (hasKey(v.mode)) cards.push([para(prepare(t('tools.form.code.key.title')), 0.8), para(keyPairs(v.mode).join(' '), 0.85, { gapBefore: 0.5 }), para(prepare(t('tools.form.code.key.how')), 0.5, { gapBefore: 0.6 })]);
+        return cards;
+      },
+    },
+  },
+  coloriage: {
+    group: 'jeux',
+    fields: ['drawing', 'title', '~art', 'hint'],
+    choices: { drawing: (state) => getDecorSet(state.decorSet).icons },
+    multiline: ['hint'],
+    elves: true,
+    kids: false,
+    start: { format: 'a4', orientation: 'portrait', fillSheet: false, outline: true, decor: false },
+    art: { field: 'drawing', share: 0.66 },
+    style: { title: [1.1, 0], '~art': [0, 0.5], hint: [0.6, 0.6] },
+    centered: ['title', 'hint'],
+  },
+  banderole: {
+    group: 'fete',
+    fields: ['text'],
+    multiline: [],
+    elves: false,
+    kids: false,
+    start: { format: 'a6', orientation: 'portrait', fillSheet: false },
+    style: {},
+    centered: ['text'],
+    set: { hint: 'letters', cards: (v) => letters(v.text).map((c) => [para(c, 3.4)]) },
+  },
+  album: {
+    group: 'plans',
+    fields: ['title', 'subtitle', '~grid'],
+    multiline: [],
+    elves: false,
+    kids: false,
+    suggest: 'lutins',
+    start: { format: 'a4', orientation: 'portrait', fillSheet: false },
+    grid: { share: 0.8 },
+    style: { title: [1.15, 0], subtitle: [0.6, 0.1], '~grid': [0, 0.6] },
+    centered: ['title', 'subtitle'],
+    dynamic: { title: albumTitle, subtitle: () => t('tools.form.album.subtitle.year', { year: seasonYear() }) },
+  },
+  souvenirs: {
+    group: 'plans',
+    fields: ['title'],
+    multiline: [],
+    elves: false,
+    kids: false,
+    suggest: 'lutins',
+    start: { format: 'a6', orientation: 'portrait', fillSheet: false },
+    style: {},
+    centered: ['title'],
+    dynamic: { title: albumTitle },
+    set: {
+      hint: 'album',
+      cards: (v, { state, prepare }) => {
+        const nights = albumNights();
+        if (!nights.length) return [[para(v.title, 0.6), { photo: { share: 0.5, ratio: 1 }, gapBefore: 0.4 }, para(prepare(t('album.cards.empty')), 0.6, { gapBefore: 0.4 })]];
+        return nights.map((n) => {
+          const caption = (state.albumNotes?.[n] || planIdea(state, n)?.title || '').trim();
+          return [
+            para(v.title, 0.45),
+            { photo: { share: 0.56, ratio: 1, key: albumKey(n) }, gapBefore: 0.3 },
+            para(prepare(nightLabel(n)), 0.8, { gapBefore: 0.35 }),
+            caption ? para(prepare(clean(caption)), 0.6, { gapBefore: 0.2 }) : null,
+          ].filter((b) => b && (!b.paragraphs || filled(b)));
+        });
+      },
+    },
+  },
   plan: {
     group: 'plans',
     fields: ['title', 'list'],
@@ -252,13 +354,24 @@ export const getForm = (id) => FORMS[id] || FORMS.ordonnance;
 /** The fields the parent can change (the photo and the writing lines are not fields). */
 export const editableFields = (form) => form.fields.filter((key) => !key.startsWith('~'));
 
+/** The options of a field picked from a list (a fixed list, or one that depends on the state), or null. */
+export function choiceList(id, key, state) {
+  const source = FORMS[id]?.choices?.[key];
+  return typeof source === 'function' ? source(state) : source || null;
+}
+
 /** Value shown for a field: what the parent typed, the computed one (plan…), or the example with the right forms. */
 export function formValue(state, id, key) {
   const typed = state.forms?.[id]?.[key];
-  if (typeof typed === 'string') return typed;
-  const computed = FORMS[id]?.dynamic?.[key]?.(state);
-  if (computed) return computed;
-  return renderTemplate(FORM_EXAMPLES[id]?.[key] || '', { signers: Math.max(1, state.signers.length), recipients: state.recipients });
+  let value;
+  if (typeof typed === 'string') value = typed;
+  else {
+    const computed = FORMS[id]?.dynamic?.[key]?.(state);
+    value = computed || renderTemplate(FORM_EXAMPLES[id]?.[key] || '', { signers: Math.max(1, state.signers.length), recipients: state.recipients });
+  }
+  // A choice is always one of the options (a link or an old value may bring anything).
+  const options = choiceList(id, key, state);
+  return options ? (options.includes(value) ? value : options[0]) : value;
 }
 
 function formId(state) {
@@ -268,8 +381,8 @@ function formId(state) {
 /** The cards of a set (one block list each); `prepare`: uppercase, font substitutions. */
 function setCards(state, form, id, prepare, signature) {
   const values = {};
-  for (const key of editableFields(form)) values[key] = prepare(clean(formValue(state, id, key)));
-  const cards = form.set.cards(values);
+  for (const key of editableFields(form)) values[key] = form.choices?.[key] ? formValue(state, id, key) : prepare(clean(formValue(state, id, key)));
+  const cards = form.set.cards(values, { state, prepare });
   if (form.elves && signature.length) for (const card of cards) card.push({ units: signature, scale: form.set.sigScale ?? 0.6, align: 'right', gapBefore: 0.3, signature: true });
   return cards;
 }
@@ -283,6 +396,12 @@ export function formCount(state) {
 
 export const isSet = (id) => !!FORMS[id]?.set;
 
+/** Is the whole card drawn as in a mirror (a secret message written in mirror writing)? */
+export function formMirror(state) {
+  const id = formId(state);
+  return !!FORMS[id].mirror?.(state);
+}
+
 /** Text blocks of the current template (and of the card `state.card` for a set). */
 export function formBlocks(state, { prepare = (s) => s, signature = [], align = 'center' } = {}) {
   const id = formId(state);
@@ -294,8 +413,22 @@ export function formBlocks(state, { prepare = (s) => s, signature = [], align = 
   }
   const blocks = [];
   for (const key of form.fields) {
+    if (form.choices?.[key]) continue; // a choice changes how the card is made, it is not written on it
     if (key === '~photo') {
       blocks.push({ photo: form.photo, gapBefore: form.style['~photo']?.[1] ?? 0.3 });
+      continue;
+    }
+    if (key === '~art') {
+      blocks.push({ photo: { share: form.art.share, ratio: 1, art: formValue(state, id, form.art.field) }, gapBefore: form.style['~art']?.[1] ?? 0.4 });
+      continue;
+    }
+    if (key === '~grid') {
+      // The photos of the 24 nights as a grid of cells a little wider than tall: 4 x 6 on a portrait sheet, 6 x 4 on a landscape one.
+      const cols = state.orientation === 'landscape' ? 6 : 4;
+      const rows = NIGHT_COUNT / cols;
+      const cell = 1.2; // width / height of a cell
+      const items = Array.from({ length: NIGHT_COUNT }, (_, i) => ({ night: i + 1, key: albumKey(i + 1) }));
+      blocks.push({ photo: { share: form.grid.share, ratio: (cols * cell) / rows, grid: { cols, rows, cell, items } }, gapBefore: form.style['~grid']?.[1] ?? 0.5 });
       continue;
     }
     if (key.startsWith('~rules')) {

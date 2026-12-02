@@ -1,6 +1,6 @@
 # Tests à faire
 
-Vérifié sans appareil : rendu des thèmes et des options (planches `dev/gallery.html` et `dev/matrix.html`), mise en page sur écran de téléphone, impression PDF d'Edge (une seule page A4, sans marge, A5 en deux exemplaires), vérifications de `dev/tests.html` (dont chaque thème sur chaque document et dans chaque format). Le 01/12, après le rangement de la navigation : parcours automatisé sur écran de téléphone et de bureau (barre du haut, onglets, un look par document, thèmes partout, anciennes sauvegardes), impression et image depuis chaque écran. Le 02/12, après les douze ajouts : six parcours automatisés (plan et courses, modèles et ensembles, photo, partage par lien et liens piégés, historique, installation et hors-ligne, anglais et US Letter), `dev/tests.html` en français et en anglais (aussi `?lang=en`), absence de débordement de 320 à 1280 px dans les deux langues, impression vérifiée sur un vrai PDF (A4 et Letter : une page, pas de page blanche). Tout cela dans un navigateur de test sans écran : **rien n'a été vu sur un vrai téléphone ni une vraie imprimante**, d'où les séances ci-dessous.
+Vérifié sans appareil : rendu des thèmes et des options (planches `dev/gallery.html` et `dev/matrix.html`), mise en page sur écran de téléphone, impression PDF d'Edge (une seule page A4, sans marge, A5 en deux exemplaires), vérifications de `dev/tests.html` (dont chaque thème sur chaque document et dans chaque format). Le 01/12, après le rangement de la navigation : parcours automatisé sur écran de téléphone et de bureau (barre du haut, onglets, un look par document, thèmes partout, anciennes sauvegardes), impression et image depuis chaque écran. Le 02/12, après les douze ajouts puis la deuxième série (mot codé, coloriage, banderole, album) : sept parcours automatisés (plan et courses, modèles et ensembles, photo, partage par lien et liens piégés, historique, installation et hors-ligne, anglais et US Letter), `dev/tests.html` en français et en anglais (aussi `?lang=en`), absence de débordement de 320 à 1280 px dans les deux langues, impression vérifiée sur un vrai PDF (A4 et Letter : une page, pas de page blanche). Tout cela dans un navigateur de test sans écran : **rien n'a été vu sur un vrai téléphone ni une vraie imprimante**, d'où les séances ci-dessous.
 
 ## Séance 0 : s'y retrouver (5 min, téléphone)
 - La barre du haut (Un mot · Invitation · Idées · Outils) reste en haut quand on descend dans la page.
@@ -50,7 +50,7 @@ Vérifié sans appareil : rendu des thèmes et des options (planches `dev/galler
 ## Séance 1 sexies : partage, plein écran, historique (10 min, deux appareils)
 - Toucher l'aperçu : il s'ouvre en grand ; un ensemble garde sa pagination ; un toucher ferme.
 - « Partager » : copier le lien, l'envoyer à un autre téléphone (message, e-mail) ; le lien s'ouvre sans erreur, pose la question « Ouvrir ? » en citant le texte, et rien ne change avant le « Ouvrir ». Avec la case « Inclure les textes saisis » décochée, le lien est plus court et ne contient aucun texte.
-- Historique : éteint au départ ; l'allumer, imprimer deux mots, « Rouvrir » le premier ; « Tout effacer » vide la liste.
+- Historique : allumé au départ ; imprimer deux mots, « Rouvrir » le premier ; l'éteindre garde la liste mais n'ajoute plus rien ; « Tout effacer » vide la liste.
 
 ## Séance 4 : installation et hors-ligne (10 min, téléphone)
 - iPhone, Safari : Partager > « Sur l'écran d'accueil » ; Android, Chrome : « Installer l'appli » (ou le bandeau du bouton « ? » > « Sur ton téléphone »). L'icône (un sapin rouge sur fond crème) s'ouvre sans barre d'adresse.
@@ -62,6 +62,13 @@ Vérifié sans appareil : rendu des thèmes et des options (planches `dev/galler
 - Formats : « Letter », « Half letter », « Quarter-letter card », « Label » ; imprimer sur du papier Letter : rien de rogné, 4 cartes par feuille pour le quart de feuille, 10 étiquettes de 2 x 4 in (2 colonnes, 5 rangées).
 - Relire les textes anglais (idées, lettres, modèles) avec quelqu'un dont c'est la langue : voir [A_TRANCHER.md](A_TRANCHER.md).
 - Un lien de partage créé en français s'ouvre en anglais (et l'inverse) : le format A4 devient Letter, et inversement.
+
+## Séance 6 : mot codé, coloriage, banderole, album (15 min, téléphone et imprimante)
+- Boîte à outils > Modèles > Mot codé : les cinq codes ; avec un alphabet, la carte 2 est la clé (essaie de déchiffrer le message avec elle, comme un enfant) ; en miroir, la carte entière est retournée, vérifie avec un vrai miroir ; imprimer : message et clé tiennent sur une feuille A4 (deux A5 à couper).
+- Coloriage : les petits dessins changent avec le thème (touche Pirates, puis Halloween) ; imprimer : le trait est assez épais pour que des enfants colorient dedans sans déborder ; les lettres du titre aussi.
+- Banderole de lettres : « Joyeux Noël » fait 10 cartes sur 3 feuilles A6 ; découpe, perce, enfile sur une ficelle : les lettres sont assez grandes pour être lues de loin ?
+- Album (Boîte à idées > Album) : ajouter une photo prise avec l'appareil photo du téléphone (la nuit d'hier est proposée), une légende ; fermer et rouvrir le site : elle est toujours là ; ajouter 24 photos de suite : l'appli reste fluide ; l'aperçu montre l'affiche des 24 nuits ; imprimer l'affiche, puis les cartes souvenirs (4 par feuille).
+- Aucune photo ne doit apparaître dans un lien de partage : envoie un lien depuis l'album, ouvre-le sur un autre téléphone, l'album est vide.
 
 ## Séance 2 : vraie imprimante (10 min)
 - A4 portrait avec cadre festif : rien n'est rogné sur les bords, pas d'URL ni de date imprimées.

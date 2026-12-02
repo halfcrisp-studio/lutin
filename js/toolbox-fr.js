@@ -305,6 +305,27 @@ export const FORM_EXAMPLES = {
     name: 'Camille',
     bottom: '',
   },
+  code: {
+    mode: 'shift',
+    title: 'MESSAGE SECRET',
+    message: 'Rendez-vous ce soir à minuit près du sapin : {s:j’ai|nous avons} une surprise pour {d:toi|vous} !',
+    hint: '',
+  },
+  coloriage: {
+    drawing: '',
+    title: 'À COLORIER !',
+    hint: 'Colorie-moi avec tes plus beaux crayons !',
+  },
+  banderole: {
+    text: 'JOYEUX NOËL',
+  },
+  album: {
+    title: 'Les 24 nuits du lutin',
+    subtitle: 'Noël',
+  },
+  souvenirs: {
+    title: 'Les 24 nuits du lutin',
+  },
   retablissement: {
     title: 'Bon rétablissement !',
     to: 'Pour toi',
@@ -316,6 +337,12 @@ export const FORM_EXAMPLES = {
 // One tap fills fields: the label's top line, the sign's text, a whole treasure hunt.
 // Each preset: values of some fields (the label comes from the strings: tools.preset.<form>.<id>).
 export const FORM_PRESETS = {
+  banderole: [
+    { id: 'noel', values: { text: 'JOYEUX NOËL' } },
+    { id: 'anniversaire', values: { text: 'JOYEUX ANNIVERSAIRE' } },
+    { id: 'lutin', values: { text: 'BIENVENUE LUTIN' } },
+    { id: 'bravo', values: { text: 'BRAVO' } },
+  ],
   etiquette: [
     { id: 'sac', values: { top: 'Ce sac appartient à' } },
     { id: 'trousse', values: { top: 'Cette trousse appartient à' } },

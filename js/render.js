@@ -3,15 +3,16 @@
 // so the preview, the print sheet and the PNG are the same picture.
 import { REF_SIZE, layoutText, messageBlocks } from './layout.js';
 import { invitationBlocks } from './invitation.js';
-import { formBlocks } from './forms.js';
+import { formBlocks, formMirror } from './forms.js';
 import { effectiveWeight, familyOf, fontString, getFont, isLoaded, supportsOutline } from './fonts.js';
 import { resolveInk } from './palettes.js';
 import { colorSequence, ensureContrast, mulberry32 } from './color.js';
 import { signatureUnits } from './signature.js';
-import { buildDecor, buildFrame, drawDecorItem, drawFrame, getDecorSet } from './decor.js';
+import { buildDecor, buildFrame, drawArt, drawDecorItem, drawFrame, getDecorSet } from './decor.js';
 import { noteSizePx, ptToPx } from './formats.js';
 import { locale, t } from './i18n.js';
 import { getPhoto } from './photos.js';
+import { albumImage } from './album.js';
 
 // ---------- Measuring ----------
 
@@ -135,9 +136,15 @@ export function buildScene(state) {
     measure: m.measure,
     iconColors: ink.lines,
   });
-  // The photo (if any) is drawn in the room the layout kept for it.
-  const photoImage = getPhoto();
-  const photos = runs.photos.map((r) => ({ ...r, image: photoImage, color: ink.lines[0] }));
+  // Each picture is drawn in the room the layout kept for it: the elf's photo, a photo of the
+  // album (by its key), a big drawing to colour in, or the grid of the 24 nights.
+  const elfPhoto = getPhoto();
+  const photos = runs.photos.map((r) => ({
+    ...r,
+    image: r.art || r.grid ? null : r.key ? albumImage(r.key) : elfPhoto,
+    grid: r.grid ? { ...r.grid, items: r.grid.items.map((it) => ({ ...it, image: albumImage(it.key) })) } : null,
+    color: ink.lines[0],
+  }));
 
   return {
     page,
@@ -153,6 +160,7 @@ export function buildScene(state) {
     decor: decor.items,
     overflow: layout.overflow,
     size: layout.size,
+    mirror: state.mode === 'form' && formMirror(state),
   };
 }
 
@@ -182,14 +190,14 @@ function buildRuns(layout, o) {
       continue;
     }
     if (line.photo) {
-      const { ratio, h } = line.photo;
+      const { ratio, h, key, art, grid } = line.photo;
       let w = h * ratio;
       let ph = h;
       if (w > line.width * 0.92) {
         w = line.width * 0.92;
         ph = w / ratio;
       }
-      photos.push({ x: line.x + (line.width - w) / 2, y: line.top + (h - ph) / 2, w, h: ph });
+      photos.push({ x: line.x + (line.width - w) / 2, y: line.top + (h - ph) / 2, w, h: ph, key, art, grid });
       continue;
     }
     const s = line.size;
@@ -242,8 +250,30 @@ function roundRectPath(ctx, x, y, w, h, r) {
   ctx.closePath();
 }
 
+/** The photos of the 24 nights as a grid of cells: the picture, or an empty frame with the number of the night. */
+function drawGrid(ctx, p, scene) {
+  const { cols, rows, cell: ratio = 1, items } = p.grid;
+  const gap = Math.min(p.w / (cols * ratio), p.h / rows) * 0.07;
+  const ch = Math.min((p.h - gap * (rows - 1)) / rows, (p.w - gap * (cols - 1)) / (cols * ratio));
+  const cw = ch * ratio;
+  const x0 = p.x + (p.w - (cw * cols + gap * (cols - 1))) / 2;
+  const y0 = p.y + (p.h - (ch * rows + gap * (rows - 1))) / 2;
+  items.forEach((it, i) => {
+    const rect = { x: x0 + (i % cols) * (cw + gap), y: y0 + Math.floor(i / cols) * (ch + gap), w: cw, h: ch, image: it.image, color: p.color, label: String(it.night) };
+    drawPhoto(ctx, rect, scene);
+  });
+}
+
 /** The elf's photo in a rounded frame (cropped to fill it), or an empty dashed frame to stick one in. */
 function drawPhoto(ctx, p, scene) {
+  if (p.art) {
+    drawArt(ctx, { icon: p.art, x: p.x + p.w / 2, y: p.y + p.h / 2, size: Math.min(p.w, p.h) });
+    return;
+  }
+  if (p.grid) {
+    drawGrid(ctx, p, scene);
+    return;
+  }
   const lw = Math.max(2, Math.min(p.w, p.h) * 0.012);
   const radius = Math.min(p.w, p.h) * 0.06;
   ctx.save();
@@ -261,18 +291,38 @@ function drawPhoto(ctx, p, scene) {
     ctx.restore();
     roundRectPath(ctx, p.x, p.y, p.w, p.h, radius);
     ctx.stroke();
+    if (p.label) drawBadge(ctx, p, scene);
   } else {
     roundRectPath(ctx, p.x, p.y, p.w, p.h, radius);
     ctx.setLineDash([lw * 4, lw * 3]);
     ctx.stroke();
     ctx.setLineDash([]);
     ctx.fillStyle = p.color;
-    ctx.font = fontString(scene.font, scene.weight, Math.min(p.h * 0.1, p.w * 0.13));
+    ctx.font = fontString(scene.font, scene.weight, p.label ? p.h * 0.42 : Math.min(p.h * 0.1, p.w * 0.13));
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
-    ctx.fillText(t('photo.placeholder'), p.x + p.w / 2, p.y + p.h / 2);
+    ctx.fillText(p.label || t('photo.placeholder'), p.x + p.w / 2, p.y + p.h / 2);
   }
   ctx.restore();
+}
+
+/** The number of a night on its photo: a small round badge in the corner. */
+function drawBadge(ctx, p, scene) {
+  const r = p.w * 0.17;
+  const cx = p.x + r * 1.15;
+  const cy = p.y + r * 1.15;
+  ctx.beginPath();
+  ctx.arc(cx, cy, r, 0, Math.PI * 2);
+  ctx.fillStyle = '#ffffff';
+  ctx.fill();
+  ctx.lineWidth = Math.max(2, r * 0.12);
+  ctx.strokeStyle = p.color;
+  ctx.stroke();
+  ctx.fillStyle = p.color;
+  ctx.font = fontString(scene.font, scene.weight, r * 1.15);
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+  ctx.fillText(p.label, cx, cy + r * 0.05);
 }
 
 export function drawScene(ctx, scene, scale) {
@@ -280,6 +330,11 @@ export function drawScene(ctx, scene, scale) {
   ctx.setTransform(scale, 0, 0, scale, 0, 0);
   ctx.fillStyle = '#ffffff';
   ctx.fillRect(0, 0, scene.page.w, scene.page.h);
+  if (scene.mirror) {
+    // Mirror writing: the whole card is flipped, as seen in a mirror.
+    ctx.translate(scene.page.w, 0);
+    ctx.scale(-1, 1);
+  }
   if (scene.frame) drawFrame(ctx, scene.frame);
   for (const item of scene.decor) drawDecorItem(ctx, item);
   for (const item of scene.inlineIcons || []) drawDecorItem(ctx, item);

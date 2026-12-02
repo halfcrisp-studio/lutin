@@ -20,7 +20,7 @@ export const MAX_MY_IDEAS = 60;
 // Not saved: first names and addresses (invitation, template fields), what is open,
 // which card of a set is shown, the idea search.
 const MEMORY_ONLY = ['invitation', 'forms', 'panel', 'card', 'ideaQuery'];
-export const MAX_HISTORY = 20;
+export const MAX_HISTORY = 100; // a whole season of notes and templates
 
 export const MODES = ['note', 'invite', 'ideas', 'tools'];
 export const PANELS = ['content', 'theme', 'style', 'decor', 'format'];
@@ -44,11 +44,13 @@ export const DEFAULTS = {
   favIdeas: [], // ideas marked with a heart
   myIdeas: [], // ideas written by the family
   sosId: null,
+  albumNight: null, // the night shown in the album tab (null: last night)
+  albumNotes: {}, // a short legend per night: { 12: 'He was in the fridge!' }
   plan: {}, // night (1 to 24) -> idea
   planNight: null, // the night shown in the plan
   smartPlan: true, // week nights get quick ideas
   shopDone: [], // items ticked in the shopping list
-  keepHistory: false, // remember the texts that are printed or saved (off until asked)
+  keepHistory: true, // remember the texts that are printed or saved, to find them again (can be turned off)
   history: [], // [{ id, at, title, payload }] newest first (see share.js)
   // Toolbox
   toolsTab: 'letters',
@@ -94,6 +96,12 @@ function sanitizePlan(v) {
   const plan = {};
   if (v && typeof v === 'object') for (let n = 1; n <= NIGHTS; n++) if (typeof v[n] === 'string' && v[n]) plan[n] = v[n].slice(0, 40);
   return plan;
+}
+/** A short legend per night of the album, only for nights 1 to 24. */
+function sanitizeAlbumNotes(v) {
+  const notes = {};
+  if (v && typeof v === 'object') for (let n = 1; n <= NIGHTS; n++) if (typeof v[n] === 'string' && v[n].trim()) notes[n] = v[n].replace(/\s+/g, ' ').trim().slice(0, 80);
+  return notes;
 }
 const isColor = (v) => typeof v === 'string' && /^#[0-9a-fA-F]{6}$/.test(v);
 
@@ -182,13 +190,15 @@ function sanitize(s) {
     planNight: Number.isInteger(s.planNight) && s.planNight >= 1 && s.planNight <= NIGHTS ? s.planNight : null,
     smartPlan: s.smartPlan !== false,
     shopDone: strings(s.shopDone, 300),
-    keepHistory: !!s.keepHistory,
+    keepHistory: s.keepHistory !== false,
     history: Array.isArray(s.history)
       ? s.history
           .filter((e) => e && typeof e === 'object' && typeof e.id === 'string' && typeof e.at === 'string' && e.payload && typeof e.payload === 'object')
           .slice(0, MAX_HISTORY)
           .map((e) => ({ id: e.id.slice(0, 40), at: e.at.slice(0, 40), title: text(e.title, 80), payload: e.payload }))
       : [],
+    albumNight: Number.isInteger(s.albumNight) && s.albumNight >= 1 && s.albumNight <= NIGHTS ? s.albumNight : null,
+    albumNotes: sanitizeAlbumNotes(s.albumNotes),
     sosId: typeof s.sosId === 'string' ? s.sosId : null,
     letterId: typeof s.letterId === 'string' ? s.letterId : d.letterId,
     recipients: s.recipients === 1 ? 1 : 2,
@@ -262,6 +272,7 @@ export function update(patch) {
 /** Does the sheet carry the elves' signature (names section)? */
 export function usesElves(s = state) {
   if (s.mode === 'invite') return false;
+  if (s.mode === 'ideas' && s.ideasTab === 'album') return false;
   if (s.mode === 'tools') {
     if (s.toolsTab === 'reminders') return false;
     if (s.toolsTab === 'models') return !!getForm(s.formId).elves;
@@ -271,7 +282,7 @@ export function usesElves(s = state) {
 
 /** Does the text have forms "one child / several children" ("Le mot s'adresse à")? */
 export function usesRecipients(s = state) {
-  if (s.mode === 'ideas') return true;
+  if (s.mode === 'ideas') return s.ideasTab !== 'album';
   if (s.mode !== 'tools') return false;
   if (s.toolsTab === 'letters') return true;
   return s.toolsTab === 'models' && !!getForm(s.formId).kids;

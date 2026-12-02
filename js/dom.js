@@ -2,6 +2,7 @@
 // sync callback that re-reads the state after every change.
 import { locale, t } from './i18n.js';
 import { UI_ICONS } from './ui-icons.js';
+import { ICON_BOX, ICONS } from './decor-icons.js';
 
 const syncs = [];
 export function onSync(fn) {
@@ -42,6 +43,21 @@ export function icon(name, className = 'ico') {
   svg.setAttribute('class', className);
   svg.setAttribute('aria-hidden', 'true');
   for (const d of UI_ICONS[name] || []) {
+    const path = document.createElementNS(SVG_NS, 'path');
+    path.setAttribute('d', d);
+    svg.append(path);
+  }
+  return svg;
+}
+
+/** One of the drawings of the themes (the decorations) as a small picture, in the text color. */
+export function decorIcon(name, className = 'ico ico-lg') {
+  const svg = document.createElementNS(SVG_NS, 'svg');
+  const [left, top, w, hgt] = ICON_BOX[name] || [0, 0, 24, 24];
+  svg.setAttribute('viewBox', `${left} ${top} ${w} ${hgt}`);
+  svg.setAttribute('class', className);
+  svg.setAttribute('aria-hidden', 'true');
+  for (const d of ICONS[name] || []) {
     const path = document.createElementNS(SVG_NS, 'path');
     path.setAttribute('d', d);
     svg.append(path);

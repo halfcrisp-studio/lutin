@@ -9,6 +9,7 @@ import { icon } from './dom.js';
 import { DPI, SHEET_FORMAT, SHEET_MM } from './formats.js';
 import { initThemeToggle } from './theme.js';
 import { onPhotoChange, restorePhoto } from './photos.js';
+import { albumLoaded, onAlbumChange, restoreAlbum } from './album.js';
 import { handleSharedLink, openZoom } from './dialogs.js';
 import { registerServiceWorker } from './pwa.js';
 import { recordHistory } from './share.js';
@@ -94,6 +95,7 @@ function requestRender() {
 
 /** Exports wait for the chosen font, so the output matches the preview. */
 function readyToExport() {
+  if (!albumLoaded()) return false; // the photos kept on the device are still being read
   if (renderedFontId === state.fontId) return true;
   requestRender();
   return false;
@@ -197,6 +199,8 @@ function init() {
 
   onPhotoChange(requestRender);
   restorePhoto();
+  onAlbumChange(requestRender);
+  restoreAlbum();
 
   handleSharedLink();
   registerServiceWorker();

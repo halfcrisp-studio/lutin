@@ -9,6 +9,7 @@ import { editButton, pickList, subNav } from './box-ui.js';
 import { badges, heartButton, ideaRows, searchBox } from './idea-parts.js';
 import { planPanel } from './plan-ui.js';
 import { minePanel } from './mine-ui.js';
+import { albumPanel } from './album-ui.js';
 import { IDEAS_ICONS, modeHeader } from './nav.js';
 
 /** In December: which day of the elf season it is, and the letter that fits the day. */
@@ -146,6 +147,7 @@ export function ideasContent() {
     tonightPanel(),
     sosPanel(),
     showIf(planPanel(), () => state.ideasTab === 'plan'),
+    showIf(albumPanel(), () => state.ideasTab === 'album'),
     showIf(minePanel(), () => state.ideasTab === 'mine'),
   );
 }

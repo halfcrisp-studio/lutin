@@ -229,6 +229,13 @@ export function drawIcon(ctx, item) {
   ctx.restore();
 }
 
+/** A big drawing to colour in: the icon centred in a square of `size`, with a thick outline (a share of its size). */
+export function drawArt(ctx, { icon, x, y, size, color = '#2b2b2b' }) {
+  const [, , w, h] = ICON_BOX[icon] || [0, 0, 24, 24];
+  const line = size * 0.016; // in drawing pixels: about 2.5 mm on an A4 page
+  drawIcon(ctx, { icon, x, y, size, rot: 0, color, stroke: (line * Math.max(w, h)) / size });
+}
+
 const CORNER_ANGLE = { tl: 0, tr: 90, br: 180, bl: 270 };
 
 function drawWeb(ctx, item) {

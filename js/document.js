@@ -11,6 +11,7 @@ const onModels = (s) => s.mode === 'tools' && s.toolsTab === 'models';
 /** The state to hand to the renderer: its mode turned into 'note', 'invite' or 'form'. */
 export function sceneState(s, card = s.card || 0) {
   if (onModels(s)) return { ...s, mode: 'form', card };
+  if (s.mode === 'ideas' && s.ideasTab === 'album') return { ...s, mode: 'form', formId: 'album', card: 0 };
   if (s.mode === 'ideas' || s.mode === 'tools') return { ...s, mode: 'note', text: toolMessage(s), card: 0 };
   return { ...s, text: messageText(), card: 0 };
 }

@@ -1,9 +1,9 @@
 // Toolbox: key letters, templates with fields (the catalog of printable papers) and
 // calendar reminders.
 import { t } from './i18n.js';
-import { field, h, icon, onSync, segmented, showIf } from './dom.js';
+import { decorIcon, field, h, icon, onSync, segmented, showIf } from './dom.js';
 import { resetForm, setFormField, setFormFields, state, update } from './state.js';
-import { FORMS, FORM_GROUPS, FORM_IDS, editableFields, formCount, formValue, getForm, isSet } from './forms.js';
+import { FORMS, FORM_GROUPS, FORM_IDS, choiceList, editableFields, formCount, formValue, getForm, isSet } from './forms.js';
 import { FORM_PRESETS } from './content.js';
 import { LETTERS, TOOLS_TABS, fold, remindersIcs } from './toolbox.js';
 import { batchStates } from './document.js';
@@ -32,6 +32,11 @@ export const MODEL_ICONS = {
   courses: 'shopping-basket',
   etiquette: 'tag',
   retablissement: 'heart-handshake',
+  code: 'lock-keyhole',
+  coloriage: 'palette',
+  banderole: 'flag-triangle-right',
+  album: 'images',
+  souvenirs: 'book-image',
 };
 const tab = (name) => () => state.mode === 'tools' && state.toolsTab === name;
 const plural = (n, key) => t(`${key}.${n === 1 ? 'one' : 'many'}`, { n });
@@ -155,9 +160,40 @@ function setInfo() {
     if (el.hidden) return;
     const [cols, rows] = SHEET_CELLS[state.format] || [1, 1];
     const cards = formCount(state);
-    el.textContent = `${plural(cards, 'tools.set.cards')} · ${plural(Math.ceil(cards / (cols * rows)), 'tools.set.sheets')}. ${t('tools.set.hint')}`;
+    const hint = FORMS[state.formId].set.hint;
+    el.textContent = `${plural(cards, 'tools.set.cards')} · ${plural(Math.ceil(cards / (cols * rows)), 'tools.set.sheets')}. ${t(hint ? `tools.set.hint.${hint}` : 'tools.set.hint')}`;
   });
   return el;
+}
+
+/** A field picked from a list: chips with words (the code of a secret message) or little drawings (a colouring page). */
+function choiceInput(id, key) {
+  const row = h('div', { class: 'chips', role: 'group', 'aria-label': t(`tools.form.${id}.${key}`) });
+  const drawings = key === 'drawing';
+  const buttons = new Map();
+  let shown = '';
+  onSync(() => {
+    if (state.formId !== id) return;
+    const list = choiceList(id, key, state);
+    if (list.join('|') !== shown) {
+      shown = list.join('|');
+      buttons.clear();
+      row.replaceChildren(
+        ...list.map((value, i) => {
+          const b = h(
+            'button',
+            { type: 'button', class: drawings ? 'chip chip-draw' : 'chip', 'aria-label': drawings ? `${t(`tools.form.${id}.${key}`)} ${i + 1}` : null, onclick: () => setFormField(id, key, value) },
+            drawings ? decorIcon(value) : t(`tools.form.${id}.${key}.${value}`),
+          );
+          buttons.set(value, b);
+          return b;
+        }),
+      );
+    }
+    const current = formValue(state, id, key);
+    for (const [value, b] of buttons) b.setAttribute('aria-pressed', String(value === current));
+  });
+  return field(`tools.form.${id}.${key}`, row);
 }
 
 function modelsPanel() {
@@ -177,7 +213,7 @@ function modelsPanel() {
   });
   const fieldsOf = (id) =>
     showIf(
-      h('div', { class: 'tool-panel' }, presetsOf(id), ...editableFields(getForm(id)).map((key) => fieldInput(id, key))),
+      h('div', { class: 'tool-panel' }, presetsOf(id), ...editableFields(getForm(id)).map((key) => (getForm(id).choices?.[key] ? choiceInput(id, key) : fieldInput(id, key)))),
       () => state.formId === id,
     );
   return showIf(
