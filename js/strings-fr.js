@@ -240,13 +240,9 @@ export default {
   'tools.form.chasse.clues': 'Les indices (un par ligne)',
   'tools.form.chasse.final': 'Carte finale',
   'tools.form.plan': 'Plan des 24 soirs',
-  'tools.form.plan.desc': 'À afficher au frigo',
   'tools.form.plan.title': 'Titre',
-  'tools.form.plan.list': 'Les soirs',
   'tools.form.courses': 'Liste de courses',
-  'tools.form.courses.desc': 'Pour les soirs prévus',
   'tools.form.courses.title': 'Titre',
-  'tools.form.courses.list': 'La liste',
   'doc.billet': 'le billet d’arrivée',
   'doc.adoption': 'le certificat d’adoption',
   'doc.recherche': 'l’avis de recherche',
@@ -513,7 +509,6 @@ export default {
   'tools.form.coloriage.hint': 'Petit mot',
 
   'tools.form.banderole': 'Banderole de lettres',
-  'tools.form.banderole.desc': 'Une lettre par carte, à accrocher en guirlande',
   'tools.form.banderole.text': 'Le mot ou la phrase',
   'tools.set.hint.letters': 'Chaque lettre fait une carte (les espaces n’en font pas). Accroche-les sur une ficelle, dans l’ordre.',
   'tools.preset.label.banderole': 'Des idées',
@@ -528,7 +523,6 @@ export default {
   'tools.form.album.title.names': 'Les 24 nuits de {names}',
   'tools.form.album.subtitle.year': 'Noël {year}',
   'tools.form.souvenirs': 'Cartes souvenirs',
-  'tools.form.souvenirs.desc': 'Une carte par photo de l’album',
   'tools.form.souvenirs.title': 'Titre',
   'tools.set.hint.album': 'Une carte par nuit avec photo, à imprimer (4 par feuille) ou à enregistrer.',
 
@@ -839,4 +833,12 @@ export default {
   // Templates with their own design (batch C): signs, clues, scene posters, little cards
   'design.clue.treasure': 'LE TRÉSOR',
   'design.poster.by': 'Organisé par {names}',
+  // Designs for the plan, the shopping list, the banner and the memory cards
+  'design.plan.year': 'NOËL {year}',
+  'design.shop.empty': 'Rien à acheter pour l’instant : choisis des idées dans le plan des 24 soirs.',
+  'design.shop.nights': 'soirs {nights}',
+  'tools.form.plan.desc': 'Un vrai planning des 24 soirs, une case par soir',
+  'tools.form.courses.desc': 'Un bloc-notes avec les achats des soirs à venir',
+  'tools.form.banderole.desc': 'De vrais fanions, une lettre chacun',
+  'tools.form.souvenirs.desc': 'Une photo souvenir par nuit, façon photo instantanée',
 };

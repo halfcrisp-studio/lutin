@@ -11,6 +11,8 @@ import { formValue } from './forms.js';
 import { keepNumbersTogether } from './invitation.js';
 import { getPhoto } from './photos.js';
 import { formatNames } from './signature.js';
+import { NIGHTS, nightDate, planIdea, seasonYear, shoppingList, tonight } from './plan.js';
+import { albumImage, albumKey, albumNights } from './album.js';
 
 /** The fonts of the designs (loaded with the app, so the print matches the preview). */
 export const DESIGN_FONTS = ['playfair', 'andika', 'patrick', 'dancing', 'elite', 'bungee', 'cinzel'];
@@ -87,6 +89,10 @@ function sheet(page, refW, refH) {
       for (let i = 0; i <= 48; i++) points.push([X(x + (w * i) / 48), Y(y + amp * Math.sin((Math.PI * 2 * periods * i) / 48))]);
       items.push({ t: 'poly', points, w: lw * k, color });
     },
+    /** A pennant: a flag with a straight top and a pointed bottom, lightly tinted. */
+    flag(x, y, w, h, color, lw) {
+      items.push({ t: 'flag', x: X(x), y: Y(y), w: w * k, h: h * k, color, lw: lw * k });
+    },
     /** A striped "caution" band. */
     stripes(x, y, w, h, color) {
       items.push({ t: 'stripes', x: X(x), y: Y(y), w: w * k, h: h * k, color });
@@ -124,7 +130,7 @@ function sheet(page, refW, refH) {
     },
     /** The elf's photo cropped to fill a frame, or a dashed frame with a line to stick one in. */
     photo(x, y, w, h, o = {}) {
-      items.push({ t: 'photo', x: X(x), y: Y(y), w: w * k, h: h * k, r: (o.r || 0) * k, color: o.color || DARK, lw: (o.w || 3) * k, label: o.label || '', font: o.font || 'andika', size: (o.size || 24) * k });
+      items.push({ t: 'photo', x: X(x), y: Y(y), w: w * k, h: h * k, r: (o.r || 0) * k, color: o.color || DARK, lw: (o.w || 3) * k, label: o.label || '', font: o.font || 'andika', size: (o.size || 24) * k, key: o.key ?? undefined });
     },
     /** A square code (only a drawing: it is not read by phones), always the same for the same seed. */
     matrix(x, y, size, n, seed, color) {
@@ -817,7 +823,98 @@ function smallCard(state, page, ink, v) {
   return { items: s.items, overflow: false };
 }
 
-const DESIGNS = { prescription, ticket, boarding, certificate, diploma, wanted, coupon, santaLetter, wishList, santaReply, menuCard, placeCard, giftTag, doorSign, clueCard, eventPoster, smallCard };
+/** The plan of the 24 nights as a planner: a box per night with its day, the idea and a tick when it is done. */
+function planner(state, page, ink, v) {
+  const s = sheet(page, 1000, 1414);
+  const accent = ink.lines[0];
+  const accent2 = ink.lines[1] || accent;
+  const elf = getDecorSet(state.decorSet).icons[0] || 'star';
+  s.text(v('title'), 500, 120, 70, 'dancing', { weight: 700, color: accent, align: 'center', maxW: 820 });
+  s.text(t('design.plan.year', { year: seasonYear() }), 500, 168, 26, 'andika', { color: GRAY, align: 'center', spacing: 3 });
+  s.icon(elf, 90, 105, 64, accent2, { stroke: 2 });
+  s.icon(elf, 910, 105, 64, accent2, { stroke: 2 });
+  const cols = 4;
+  const cw = 215;
+  const ch = 196;
+  for (let i = 0; i < NIGHTS; i++) {
+    const night = i + 1;
+    const x = 70 + (i % cols) * (cw + 5);
+    const y = 205 + Math.floor(i / cols) * (ch + 6);
+    const idea = planIdea(state, night);
+    const done = idea && state.doneIdeas?.includes(idea.id);
+    s.rect(x, y, cw, ch, { r: 14, stroke: accent, w: 2.5 });
+    s.text(String(night), x + 16, y + 52, 46, 'bungee', { color: accent });
+    s.text(nightDate(night).toLocaleDateString(locale, { weekday: 'short' }), x + cw - 14, y + 36, 18, 'andika', { color: GRAY, align: 'right' });
+    if (idea) s.wrap(idea.title, 25, 'patrick', cw - 30).slice(0, 4).forEach((line, k) => s.text(line, x + 15, y + 92 + k * 26, 25, 'patrick', { color: PEN }));
+    else s.line(x + 15, y + 130, x + cw - 15, y + 130, 1.2, '#9aa3ad');
+    if (done) s.checkbox(x + cw - 44, y + ch - 44, 30, accent, PEN);
+    else s.rect(x + cw - 44, y + ch - 44, 30, 30, { r: 5, stroke: accent, w: 2, alpha: 0.6 });
+  }
+  return { items: s.items, overflow: false };
+}
+
+/** The shopping list on a spiral notepad: what the nights to come need, a box to tick, how many, for which nights. */
+function shopping(state, page, ink, v) {
+  const s = sheet(page, 1000, 1414);
+  const accent = ink.lines[0];
+  const accent2 = ink.lines[1] || accent;
+  s.rect(60, 70, 880, 1290, { r: 26, stroke: accent, w: 4 });
+  for (let i = 0; i < 12; i++) s.circle(130 + i * 67, 70, 16, { stroke: GRAY, w: 4, fill: WHITE });
+  s.text(v('title'), 500, 200, 64, 'dancing', { weight: 700, color: accent, align: 'center', maxW: 780 });
+  s.line(140, 230, 860, 230, 2, accent, { alpha: 0.6 });
+  const list = shoppingList(state, { from: tonight() });
+  if (!list.length) s.wrap(t('design.shop.empty'), 34, 'patrick', 700).forEach((line, i) => s.text(line, 500, 400 + i * 44, 34, 'patrick', { color: GRAY, align: 'center' }));
+  list.slice(0, 18).forEach(({ item, count, nights }, i) => {
+    const y = 300 + i * 58;
+    const done = state.shopDone?.includes(item);
+    if (done) s.checkbox(120, y - 26, 32, accent, PEN);
+    else s.rect(120, y - 26, 32, 32, { r: 6, stroke: accent, w: 2.5 });
+    s.text(count > 1 ? `${item} ×${count}` : item, 175, y, 34, 'patrick', { color: PEN, maxW: 520, alpha: done ? 0.5 : 1 });
+    s.text(t('design.shop.nights', { nights: nights.join(', ') }), 870, y, 20, 'andika', { color: GRAY, align: 'right', maxW: 200 });
+    s.line(175, y + 14, 870, y + 14, 1, '#c3c9d0');
+  });
+  s.icon('gift', 860, 1300, 50, accent2, { stroke: 2 });
+  return { items: s.items, overflow: false };
+}
+
+/** A pennant of the letter banner: a flag hanging from its string, the letter in big, a little drawing. */
+function pennant(state, page, ink, v) {
+  const s = sheet(page, 1000, 1414);
+  const accent = ink.lines[0];
+  const fills = ink.lines;
+  const elf = getDecorSet(state.decorSet).icons[0] || 'star';
+  const chars = Array.from(String(v('text')).normalize('NFC')).filter((c) => !/\s/.test(c));
+  const n = Math.min(Math.max(0, state.card || 0), Math.max(0, chars.length - 1));
+  const color = fills[n % fills.length];
+  s.wave(0, 120, 1000, 14, 4, GRAY, 1);
+  s.flag(90, 140, 820, 1180, color, 7);
+  s.circle(170, 190, 18, { stroke: color, w: 4 });
+  s.circle(830, 190, 18, { stroke: color, w: 4 });
+  s.text(chars[n] || '', 500, 640, 560, state.fontId, { color, align: 'center', baseline: 'middle', maxW: 640 });
+  s.icon(elf, 500, 1050, 110, accent, { stroke: 2 });
+  return { items: s.items, overflow: false };
+}
+
+/** A memory card as an instant photo: the night's photo with a wide white bottom, a strip of tape, the date and the caption by hand. */
+function polaroid(state, page, ink, v) {
+  const s = sheet(page, 1000, 1414);
+  const accent = ink.lines[0];
+  const nights = albumNights();
+  const n = Math.min(Math.max(0, state.card || 0), Math.max(0, nights.length - 1));
+  const night = nights[n];
+  s.text(v('title'), 500, 110, 46, 'dancing', { weight: 700, color: accent, align: 'center', maxW: 860 });
+  s.rect(110, 170, 780, 1080, { r: 10, stroke: '#c9ced6', w: 3 });
+  s.photo(150, 210, 700, 700, { key: night ? albumKey(night) : null, color: '#c9ced6', w: 2, label: night ? '' : t('album.cards.empty'), size: 32 });
+  s.rect(380, 140, 240, 70, { fill: accent, alpha: 0.35 });
+  if (night) {
+    s.text(t('plan.night.date', { n: night, date: nightDate(night).toLocaleDateString(locale, { day: 'numeric', month: 'long' }) }), 500, 1000, 46, 'patrick', { color: PEN, align: 'center', maxW: 700 });
+    const caption = (state.albumNotes?.[night] || planIdea(state, night)?.title || '').trim();
+    s.wrap(caption, 38, 'patrick', 700).slice(0, 3).forEach((line, i) => s.text(line, 500, 1070 + i * 46, 38, 'patrick', { color: PEN, align: 'center', alpha: 0.85 }));
+  }
+  return { items: s.items, overflow: false };
+}
+
+const DESIGNS = { prescription, ticket, boarding, certificate, diploma, wanted, coupon, santaLetter, wishList, santaReply, menuCard, placeCard, giftTag, doorSign, clueCard, eventPoster, smallCard, planner, shopping, pennant, polaroid };
 
 /** The drawing items of a template with its own design (state.formId), in sheet pixels. */
 export function buildDesign(state, page, ink, kind) {
@@ -927,7 +1024,8 @@ function roundPath(ctx, x, y, w, h, r) {
 }
 
 function drawPhotoFrame(ctx, it) {
-  const image = getPhoto();
+  // A photo of the album (by its key), or the elf's photo.
+  const image = it.key !== undefined ? (it.key ? albumImage(it.key) : null) : getPhoto();
   ctx.strokeStyle = it.color;
   ctx.lineWidth = it.lw;
   if (image) {
@@ -1017,6 +1115,20 @@ export function drawDesign(ctx, items) {
       drawPhotoFrame(ctx, it);
     } else if (it.t === 'matrix') {
       drawMatrix(ctx, it);
+    } else if (it.t === 'flag') {
+      ctx.beginPath();
+      ctx.moveTo(it.x, it.y);
+      ctx.lineTo(it.x + it.w, it.y);
+      ctx.lineTo(it.x + it.w / 2, it.y + it.h);
+      ctx.closePath();
+      ctx.fillStyle = it.color;
+      ctx.globalAlpha *= 0.12;
+      ctx.fill();
+      ctx.globalAlpha /= 0.12;
+      ctx.strokeStyle = it.color;
+      ctx.lineWidth = it.lw;
+      ctx.lineJoin = 'round';
+      ctx.stroke();
     } else if (it.t === 'stripes') {
       ctx.beginPath();
       ctx.rect(it.x, it.y, it.w, it.h);

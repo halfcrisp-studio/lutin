@@ -8,7 +8,7 @@ import { EXCUSES, FORM_EXAMPLES, IDEAS, LETTERS } from '../js/content.js';
 import * as TOOLBOX_FR from '../js/toolbox-fr.js';
 import * as TOOLBOX_EN from '../js/toolbox-en.js';
 import { IDEAS_TABS, MATERIALS, TOOLS_TABS, filteredIdeas, fold, remindersIcs, searchIdeas, seasonInfo } from '../js/toolbox.js';
-import { NIGHTS, fillPlan, nightDate, otherIdeaFor, planText, seasonYear, shoppingList, shoppingText } from '../js/plan.js';
+import { NIGHTS, fillPlan, nightDate, otherIdeaFor, planText, seasonYear, shoppingList, shoppingText, tonight } from '../js/plan.js';
 import { LOOK_KEYS, SLOTS, pickLook, slotOf, splitLook, startLook } from '../js/looks.js';
 import { UNIVERSES, UNIVERSE_GROUPS, universePatch } from '../js/universes.js';
 import { ALL_FORMATS, FORMATS, SHEET_CELLS, SHEET_FORMAT, SHEET_MM, localFormat, noteSizePx } from '../js/formats.js';
@@ -150,7 +150,7 @@ check('sets: one card per line, a final card for the hunt', formCount(setState('
 check('sets: each clue card has its own text and the right number, the last one is the treasure', (() => { const texts = (card) => buildScene(slotState('chasse', 'lutins', { card })).design.filter((it) => it.t === 'text').map((it) => it.text); const clues = FORM_EXAMPLES.chasse.clues.split('\n'); return texts(0).includes(`${FORM_EXAMPLES.chasse.step}1`) && texts(2).includes(`${FORM_EXAMPLES.chasse.step}3`) && texts(clues.length).join(' ').includes(FORM_EXAMPLES.chasse.final.split(' ')[0]); })());
 check('sets: the treasure hunt carries no signature', !formBlocks(setState('chasse'), { signature: ['Signé A'] }).some((b) => b.signature));
 check('templates: lines and photo are not fields', FORM_IDS.every((id) => editableFields(FORMS[id]).every((k) => !k.startsWith('~'))));
-check('templates: the plan and the list are computed, unless typed', formValue({ ...setState('plan'), plan: { 1: 'frigo' } }, 'plan', 'list').startsWith(`1. ${idea('frigo').title}`) && formValue({ ...setState('plan', { plan: { list: 'à moi' } }), plan: { 1: 'frigo' } }, 'plan', 'list') === 'à moi');
+check('designs: the planner shows the idea of each night, the notepad what to buy, the banner one letter per pennant', (() => { const texts = (slot, extra) => buildScene(slotState(slot, 'lutins', extra)).design.filter((it) => it.t === 'text').map((it) => it.text).join(' '); const plan = { [tonight()]: 'peche-evier' }; return texts('plan', { plan: { 1: 'frigo' } }).includes(idea('frigo').title.split(' ')[0]) && texts('courses', { plan }).includes(need('peche-evier')) && texts('banderole', { forms: { banderole: { text: 'AB C' } }, card: 2 }).includes('C') && formCount(setState('banderole', { banderole: { text: 'AB C' } })) === 3; })());
 
 // ---- Secret messages, colouring page, letter banner, album of the nights ----
 check('code: shift and atbash by the alphabet, with their keys that decode', (() => {
@@ -274,7 +274,10 @@ check('code: the clue follows the code, unless typed', formValue(setState('code'
     size(fr2, 'petite mais précieuse') < size(fr2, 'Crotte de renne') && size(en2, 'dark chocolate') < size(en2, 'Santa poop') && plain.some(([x]) => x === 'Place pour un doudou') && !plain.some(([x]) => x === ''));
 }
 check('banner: one card per visible character, spaces make none', formCount(withForms('banderole', { banderole: { text: 'AB CD !' } })) === 5 && formCount(withForms('banderole', { banderole: { text: '' } })) === 1 && formCount(withForms('banderole', { banderole: { text: 'x'.repeat(100) } })) === 48);
-check('banner: each card holds one big letter', formBlocks({ ...withForms('banderole', { banderole: { text: 'JOY' } }), card: 1 }, {}).map((b) => b.paragraphs.join('')).join() === 'O' && formBlocks({ ...withForms('banderole', { banderole: { text: 'JOY' } }), card: 2 }, {})[0].scale > 2);
+check('banner: each pennant holds one big letter', (() => {
+  const letter = (card) => buildScene(slotState('banderole', 'lutins', { forms: { banderole: { text: 'JOY' } }, card })).design.filter((it) => it.t === 'text');
+  return letter(1).length === 1 && letter(1)[0].text === 'O' && letter(2)[0].text === 'Y' && letter(2)[0].size > 200;
+})());
 check('colouring page: the drawings are those of the theme, and a big drawing is in the page', (() => {
   const st = withForms('coloriage', {});
   const icons = getDecorSet('cadeaux').icons;
@@ -326,7 +329,10 @@ check('mirror writing flips the whole card, and only that code does', (() => {
   const big = albumImage(albumKey(7));
   check('album: photos are kept in order, small enough to draw with', albumNights().join() === '3,7' && big && Math.max(big.width, big.height) <= 700 && big.width > big.height);
   const withPhotos = { ...withForms('souvenirs', {}), albumNotes: { 7: 'Au frigo !' }, plan: { 3: 'frigo' } };
-  check('memory cards: one per night with a photo, in order, with the date and a caption', formCount(withPhotos) === 2 && formBlocks({ ...withPhotos, card: 0 }, {}).some((b) => b.photo?.key === albumKey(3)) && formBlocks({ ...withPhotos, card: 1 }, {}).some((b) => b.photo?.key === albumKey(7)) && formBlocks({ ...withPhotos, card: 1 }, {}).some((b) => (b.paragraphs || []).includes('Au frigo !')) && formBlocks({ ...withPhotos, card: 0 }, {}).some((b) => (b.paragraphs || []).some((p) => p.includes(idea('frigo').title))));
+  const memory = (card) => buildScene(slotState('souvenirs', 'lutins', { albumNotes: withPhotos.albumNotes, plan: withPhotos.plan, card })).design;
+  const photoOf = (card) => memory(card).find((it) => it.t === 'photo')?.key;
+  const wordsOf = (card) => memory(card).filter((it) => it.t === 'text').map((it) => it.text).join(' ').replace(/\s/gu, ' ');
+  check('memory cards: one per night with a photo, in order, with the date and a caption', formCount(withPhotos) === 2 && photoOf(0) === albumKey(3) && photoOf(1) === albumKey(7) && wordsOf(1).includes('Au frigo !') && wordsOf(0).includes(idea('frigo').title.split(' ')[0]));
   const poster = buildScene(slotState('album', 'lutins'));
   const items = poster.photos.find((p) => p.grid).grid.items;
   check('poster of the nights: the photos are in their cells, the others are empty', items[6].image && items[2].image && !items[0].image && items.length === 24);

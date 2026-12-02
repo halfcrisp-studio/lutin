@@ -241,13 +241,9 @@ export default {
   'tools.form.chasse.clues': 'The clues (one per line)',
   'tools.form.chasse.final': 'Final card',
   'tools.form.plan': '24-night plan',
-  'tools.form.plan.desc': 'To hang on the fridge',
   'tools.form.plan.title': 'Title',
-  'tools.form.plan.list': 'The nights',
   'tools.form.courses': 'Shopping list',
-  'tools.form.courses.desc': 'For the planned nights',
   'tools.form.courses.title': 'Title',
-  'tools.form.courses.list': 'The list',
   'doc.billet': 'the arrival ticket',
   'doc.adoption': 'the adoption certificate',
   'doc.recherche': 'the wanted poster',
@@ -514,7 +510,6 @@ export default {
   'tools.form.coloriage.hint': 'Little note',
 
   'tools.form.banderole': 'Letter banner',
-  'tools.form.banderole.desc': 'One letter per card, to hang as a garland',
   'tools.form.banderole.text': 'The word or phrase',
   'tools.set.hint.letters': 'Each letter makes a card (spaces make none). Hang them on a string, in order.',
   'tools.preset.label.banderole': 'Ideas',
@@ -529,7 +524,6 @@ export default {
   'tools.form.album.title.names': 'The 24 nights of {names}',
   'tools.form.album.subtitle.year': 'Christmas {year}',
   'tools.form.souvenirs': 'Memory cards',
-  'tools.form.souvenirs.desc': 'One card per album photo',
   'tools.form.souvenirs.title': 'Title',
   'tools.set.hint.album': 'One card per night with a photo, to print (4 per sheet) or save.',
 
@@ -840,4 +834,12 @@ export default {
   // Templates with their own design (batch C): signs, clues, scene posters, little cards
   'design.clue.treasure': 'THE TREASURE',
   'design.poster.by': 'Hosted by {names}',
+  // Designs for the plan, the shopping list, the banner and the memory cards
+  'design.plan.year': 'CHRISTMAS {year}',
+  'design.shop.empty': 'Nothing to buy for now: pick ideas in the plan of the 24 nights.',
+  'design.shop.nights': 'nights {nights}',
+  'tools.form.plan.desc': 'A real planner of the 24 nights, one box per night',
+  'tools.form.courses.desc': 'A notepad with what the nights to come need',
+  'tools.form.banderole.desc': 'Real pennants, one letter each',
+  'tools.form.souvenirs.desc': 'A memory photo per night, like an instant photo',
 };

@@ -367,11 +367,9 @@ export const FORM_EXAMPLES = {
   },
   plan: {
     title: 'Les 24 soirs du lutin',
-    list: 'Le plan est vide : remplis-le dans la boîte à idées.',
   },
   courses: {
     title: 'Liste de courses du lutin',
-    list: 'Rien à acheter pour l’instant : ajoute des soirs dans le plan.',
   },
   etiquette: {
     top: 'Pour',

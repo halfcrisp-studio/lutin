@@ -369,11 +369,9 @@ export const FORM_EXAMPLES = {
   },
   plan: {
     title: "The elf's 24 nights",
-    list: 'The plan is empty: fill it in from the idea box.',
   },
   courses: {
     title: "The elf's shopping list",
-    list: 'Nothing to buy for now: add nights to the plan.',
   },
   etiquette: {
     top: 'To',

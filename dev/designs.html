@@ -18,6 +18,7 @@ canvas { display: block; }
 <div class="row" id="b1"></div>
 <div class="row" id="b2"></div>
 <div class="row" id="c1"></div>
+<div class="row" id="d1"></div>
 <script type="module">
 import { buildScene, drawScene } from '../js/render.js';
 import { loadAllFonts } from '../js/fonts.js';
@@ -57,6 +58,10 @@ show('c1', slotState('chasse', 'perenoel', { card: 1 }), 340, 'indice 2');
 show('c1', slotState('chasse', 'perenoel', { card: 6 }), 340, 'carte du trésor');
 show('c1', slotState('affiche', 'painepices'), 340, 'affiche de scène');
 show('b2', slotState('cartons', 'lutins', { card: 1 }), 520, 'petit carton (étiquette du musée)');
+show('d1', slotState('plan', 'lutins', { plan: { 1: 'frigo', 2: 'peche-evier', 3: 'musee-caca', 7: 'lave' }, doneIdeas: ['frigo'] }), 340, 'plan des 24 soirs');
+show('d1', slotState('courses', 'lutins', { plan: { 22: 'peche-evier', 23: 'bar-chocolat', 24: 'spa' } }), 340, 'courses');
+show('d1', slotState('banderole', 'perenoel', { card: 1 }), 300, 'banderole');
+show('d1', slotState('souvenirs', 'lutins'), 300, 'carte souvenir (sans photo)');
 </script>
 </body>
 </html>
