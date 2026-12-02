@@ -4,7 +4,8 @@
 import { t } from './i18n.js';
 import { field, h, icon, onSync, segmented, showIf, toggle } from './dom.js';
 import { state, update } from './state.js';
-import { EXCUSES, IDEAS_TABS, MATERIALS, activeFilters, currentIdea, filteredIdeas, randomIdeaId, seasonInfo, sosIdeas, toolItem } from './toolbox.js';
+import { EXCUSES, IDEAS_TABS, LETTERS, MATERIALS, activeFilters, currentIdea, filteredIdeas, randomIdeaId, seasonInfo, sosIdeas, toolItem, toolMessage } from './toolbox.js';
+import { remindersPanel } from './tools-ui.js';
 import { editButton, pickList, subNav } from './box-ui.js';
 import { badges, heartButton, ideaRows, printLinks, searchBox } from './idea-parts.js';
 import { planPanel } from './plan-ui.js';
@@ -30,7 +31,7 @@ function seasonLine() {
     { class: 'season' },
     icon('calendar-days'),
     h('span', { class: 'season-text' }, text),
-    letter ? h('button', { type: 'button', class: 'btn', onclick: () => update({ mode: 'tools', toolsTab: 'letters', letterId: letter }) }, t(`season.${info.phase}.open`)) : null,
+    letter ? h('button', { type: 'button', class: 'btn', onclick: () => update({ mode: 'note', letterId: letter, text: toolMessage(state, LETTERS.find((l) => l.id === letter)) }) }, t(`season.${info.phase}.open`)) : null,
   );
 }
 
@@ -150,5 +151,6 @@ export function ideasContent() {
     showIf(planPanel(), () => state.ideasTab === 'plan'),
     showIf(albumPanel(), () => state.ideasTab === 'album'),
     showIf(minePanel(), () => state.ideasTab === 'mine'),
+    remindersPanel(),
   );
 }

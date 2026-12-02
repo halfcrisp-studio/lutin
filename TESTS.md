@@ -80,6 +80,12 @@ Vérifié sans appareil : rendu des thèmes et des options (planches `dev/galler
 - Ordonnance en A5 : le docteur porte le nom du premier lutin qui signe, la date est celle du jour ; un traitement de 6 lignes rapetisse mais reste lisible ; imprimée, l'écriture « stylo bleu » et le cachet rendent bien.
 - Tickets : 4 tickets sur la feuille de 10, places 12, 13, 14, 15 et numéros qui se suivent ; on peut découper le talon le long des pointillés.
 
+## Séance 9 : Créer + Idées (5 min, téléphone)
+- En haut, seulement Créer et Idées ; depuis Idées, Créer revient au dernier document.
+- « Changer de document » : toutes les familles, la recherche (« ticket ») ; toucher un document l'ouvre et descend jusqu'à ses champs.
+- Mot des lutins : toucher « L'arrivée (1er décembre) » remplit le message ; on peut le changer ensuite.
+- Idées > Rappels : le fichier d'agenda se télécharge comme avant.
+
 ## Séance 2 : vraie imprimante (10 min)
 - A4 portrait avec cadre festif : rien n'est rogné sur les bords, pas d'URL ni de date imprimées.
 - A5 en deux exemplaires : les deux moitiés se découpent au trait de coupe.

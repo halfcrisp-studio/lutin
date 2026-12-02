@@ -7,8 +7,10 @@ import { EXCUSES, IDEAS, LETTERS, MATERIALS } from './content.js';
 import { renderTemplate } from './templates.js';
 
 export { EXCUSES, IDEAS, LETTERS, MATERIALS };
-export const IDEAS_TABS = ['tonight', 'sos', 'plan', 'album', 'mine'];
-export const TOOLS_TABS = ['letters', 'models', 'reminders'];
+export const IDEAS_TABS = ['tonight', 'sos', 'plan', 'album', 'mine', 'reminders'];
+// Since 02/12 everything is made in "Créer": the letters are ready-made texts of the note, the
+// reminders are in the idea box; only the templates are left here (internal mode 'tools').
+export const TOOLS_TABS = ['models'];
 
 /** The built-in ideas and the ones the family wrote. */
 export function allIdeas(state) {

@@ -27,7 +27,7 @@ import { ensureContrast } from './color.js';
 
 import { block, field, h, onSync, segmented, showIf, slider, syncAll, tabs, toggle } from './dom.js';
 import { ideasContent } from './ideas-ui.js';
-import { toolsContent } from './tools-ui.js';
+import { docCard, readyTexts, toolsContent } from './tools-ui.js';
 import { themePanel } from './theme-ui.js';
 import { goTo, initNav, modeHeader } from './nav.js';
 
@@ -139,7 +139,6 @@ function noteContent() {
   return h(
     'div',
     { class: 'box' },
-    modeHeader('note'),
     block(
       'section.message',
       ta,
@@ -150,6 +149,7 @@ function noteContent() {
         clear,
       ),
     ),
+    readyTexts(),
   );
 }
 
@@ -170,7 +170,6 @@ function inviteContent() {
   return h(
     'div',
     { class: 'box' },
-    modeHeader('invite'),
     block(
       null,
       field(
@@ -197,6 +196,7 @@ function contentPanel() {
   return h(
     'div',
     { class: 'box' },
+    showIf(docCard(), () => state.mode !== 'ideas'),
     showIf(noteContent(), () => state.mode === 'note'),
     showIf(inviteContent(), () => state.mode === 'invite'),
     showIf(ideasContent(), () => state.mode === 'ideas'),

@@ -1,10 +1,10 @@
-// Navigation: the bar at the top ("what do I make?"), the theme and format shortcuts
+// Navigation: the bar at the top (make something, or find an idea), the theme and format shortcuts
 // under the preview, and the "Où trouver quoi ?" map that lists everything.
 import { locale, t } from './i18n.js';
 import { h, icon, onSync } from './dom.js';
 import { MODES, PANELS, setMode, state, update } from './state.js';
 import { SHEET_CELLS } from './formats.js';
-import { IDEAS_TABS, TOOLS_TABS } from './toolbox.js';
+import { IDEAS_TABS } from './toolbox.js';
 import { cardCount } from './document.js';
 import { IDEAS_ICONS, MODE_ICONS, TOOLS_ICONS } from './nav-icons.js';
 import { openHistory, openShare, openZoom } from './dialogs.js';
@@ -37,22 +37,31 @@ export function modeHeader(mode) {
   );
 }
 
-/** The four big choices, always visible at the top: two things to make, two boxes. */
+/**
+ * The two big choices, always visible at the top: make something (the note, the invitation,
+ * a template: picked inside), or find an idea. "Créer" comes back to the last document made.
+ */
 function modeBar() {
   const nav = h('nav', { class: 'mode-bar', 'aria-label': t('nav.label') });
-  const buttons = MODES.map((mode) => {
+  let lastMade = state.mode === 'ideas' ? 'note' : state.mode;
+  const entries = [
+    ['create', () => state.mode === 'ideas' && update({ mode: lastMade }), () => state.mode !== 'ideas'],
+    ['ideas', () => setMode('ideas'), () => state.mode === 'ideas'],
+  ];
+  const buttons = entries.map(([name, go, current]) => {
     const b = h(
       'button',
-      { type: 'button', class: `mode-btn mode-${mode}`, onclick: () => setMode(mode) },
-      icon(MODE_ICONS[mode], 'ico ico-lg'),
-      h('span', { class: 'mode-name' }, h('span', { class: 'long' }, t(`mode.${mode}`)), h('span', { class: 'short' }, t(`mode.${mode}.short`))),
+      { type: 'button', class: `mode-btn mode-${name}`, onclick: go },
+      icon(MODE_ICONS[name], 'ico ico-lg'),
+      h('span', { class: 'mode-name' }, h('span', { class: 'long' }, t(`mode.${name}`)), h('span', { class: 'short' }, t(`mode.${name}.short`))),
     );
     nav.append(b);
-    return [mode, b];
+    return [current, b];
   });
   onSync(() => {
-    for (const [mode, b] of buttons) {
-      if (mode === state.mode) b.setAttribute('aria-current', 'true');
+    if (state.mode !== 'ideas') lastMade = state.mode;
+    for (const [current, b] of buttons) {
+      if (current()) b.setAttribute('aria-current', 'true');
       else b.removeAttribute('aria-current');
     }
   });
@@ -112,15 +121,15 @@ function mapDialog() {
     goTo(patch, { scroll: true });
   };
   const chips = (items) => h('div', { class: 'chips' }, ...items.map(([label, patch, name]) => h('button', { type: 'button', class: 'chip chip-icon', onclick: go(patch) }, icon(name), label)));
-  const place = (mode, ...extra) =>
+  const place = (name, patch, ...extra) =>
     h(
       'li',
       { class: 'map-place' },
       h(
         'button',
-        { type: 'button', class: 'map-head', onclick: go({ mode }) },
-        h('span', { class: 'mode-head-icon' }, icon(MODE_ICONS[mode], 'ico ico-lg')),
-        h('span', { class: 'map-text' }, h('strong', {}, t(`mode.${mode}`)), h('span', { class: 'hint' }, t(`map.${mode}`))),
+        { type: 'button', class: 'map-head', onclick: go(patch) },
+        h('span', { class: 'mode-head-icon' }, icon(MODE_ICONS[name], 'ico ico-lg')),
+        h('span', { class: 'map-text' }, h('strong', {}, t(`mode.${name}`)), h('span', { class: 'hint' }, t(`map.${name}`))),
       ),
       ...extra,
     );
@@ -130,14 +139,19 @@ function mapDialog() {
   dialog.append(
     h('h2', { id: 'map-title', class: 'map-title' }, t('map.title')),
     h('p', { class: 'hint' }, t('map.intro')),
-    h('h3', { class: 'field-label small' }, t('map.create')),
-    h('ul', { class: 'map-list' }, place('note'), place('invite')),
-    h('h3', { class: 'field-label small' }, t('map.boxes')),
     h(
       'ul',
       { class: 'map-list' },
-      place('ideas', chips(IDEAS_TABS.map((tab) => [t(`ideas.tab.${tab}`), { mode: 'ideas', ideasTab: tab }, IDEAS_ICONS[tab]]))),
-      place('tools', chips(TOOLS_TABS.map((tab) => [t(`tools.tab.${tab}`), { mode: 'tools', toolsTab: tab }, TOOLS_ICONS[tab]]))),
+      place(
+        'create',
+        { mode: 'note' },
+        chips([
+          [t('mode.note'), { mode: 'note' }, MODE_ICONS.note],
+          [t('mode.invite'), { mode: 'invite' }, MODE_ICONS.invite],
+          [t('map.models'), { mode: 'tools', toolsTab: 'models' }, 'clipboard-pen-line'],
+        ]),
+      ),
+      place('ideas', { mode: 'ideas' }, chips(IDEAS_TABS.map((tab) => [t(`ideas.tab.${tab}`), { mode: 'ideas', ideasTab: tab }, IDEAS_ICONS[tab]]))),
     ),
     h('h3', { class: 'field-label small' }, t('map.tabs')),
     h('ul', { class: 'map-list map-rows' }, ...panelRows),

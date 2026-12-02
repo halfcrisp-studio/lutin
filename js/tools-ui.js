@@ -1,18 +1,17 @@
-// Toolbox: key letters, templates with fields (the catalog of printable papers) and
-// calendar reminders.
+// "Créer": the document picker (the note, the invitation, every template), the templates'
+// fields, the ready-made texts of the note (letters) and the calendar reminders (idea box).
 import { t } from './i18n.js';
-import { decorIcon, field, h, icon, onSync, segmented, showIf } from './dom.js';
+import { block, decorIcon, field, h, icon, onSync, segmented, showIf } from './dom.js';
 import { resetForm, setFormField, setFormFields, state, update } from './state.js';
 import { FORMS, FORM_GROUPS, FORM_IDS, choiceList, editableFields, formCount, formValue, getForm, isSet } from './forms.js';
 import { FORM_PRESETS } from './content.js';
-import { LETTERS, TOOLS_TABS, fold, remindersIcs } from './toolbox.js';
+import { LETTERS, fold, remindersIcs, toolMessage } from './toolbox.js';
 import { batchStates } from './document.js';
 import { SHEET_CELLS, localFormat } from './formats.js';
 import { download } from './sheet.js';
 import { printBatch } from './output.js';
 import { universePatch } from './universes.js';
-import { editButton, pickList, subNav } from './box-ui.js';
-import { TOOLS_ICONS, goTo, modeHeader } from './nav.js';
+import { goTo } from './nav.js';
 
 export const MODEL_ICONS = {
   billet: 'ticket',
@@ -50,56 +49,68 @@ export const MODEL_ICONS = {
 const tab = (name) => () => state.mode === 'tools' && state.toolsTab === name;
 const plural = (n, key) => t(`${key}.${n === 1 ? 'one' : 'many'}`, { n });
 
-function lettersPanel() {
+/** "Partir d'un texte tout prêt": a letter of the big moments fills the note in one tap (it can be changed after). */
+export function readyTexts() {
   const message = h('p', { class: 'hint', role: 'status' });
   const printAll = () => {
     message.textContent = printBatch(batchStates(state, LETTERS), localFormat('a6')) ? '' : t('batch.wait');
   };
-  return showIf(
-    h(
-      'div',
-      { class: 'tool-panel' },
-      h('p', { class: 'hint' }, t('tools.letters.intro')),
-      pickList(() => LETTERS, () => state.letterId, (id) => update({ letterId: id })),
-      h('div', { class: 'row wrap' }, editButton(), h('button', { type: 'button', class: 'btn', onclick: printAll }, icon('printer'), t('tools.letters.printAll'))),
-      message,
-    ),
-    tab('letters'),
+  const chips = h('div', { class: 'chips' }, ...LETTERS.map((l) => h('button', { type: 'button', class: 'chip', onclick: () => update({ letterId: l.id, text: toolMessage(state, l) }) }, l.title)));
+  return block(
+    'note.ready',
+    h('p', { class: 'hint' }, t('note.ready.hint')),
+    chips,
+    h('div', { class: 'row wrap' }, h('button', { type: 'button', class: 'btn btn-quiet', onclick: printAll }, icon('printer'), t('tools.letters.printAll'))),
+    message,
   );
+}
+
+// The documents made in "Créer": the elves' note, their invitation, and every template.
+const DOC_ICONS = { note: 'feather', invite: 'party-popper' };
+const isWriting = (kind) => kind === 'note' || kind === 'invite';
+const docName = (kind) => (isWriting(kind) ? t(`mode.${kind}`) : t(`tools.form.${kind}`));
+const docDesc = (kind) => (isWriting(kind) ? t(`doc.${kind}.desc`) : t(`tools.form.${kind}.desc`));
+const docIcon = (kind) => DOC_ICONS[kind] || MODEL_ICONS[kind] || 'clipboard-pen-line';
+/** The document being made: 'note', 'invite' or a template id. */
+export const currentDoc = (s = state) => (s.mode === 'tools' ? s.formId : s.mode === 'invite' ? 'invite' : 'note');
+/** Open a document in "Créer". */
+export function openDoc(kind) {
+  goTo(isWriting(kind) ? { mode: kind } : { mode: 'tools', toolsTab: 'models', formId: kind }, { scroll: true });
 }
 
 /** A tile of the catalog: icon, name, one line. */
-function modelTile(id, onPick, pressed = () => state.formId === id) {
+function docTile(kind, onPick) {
   const b = h(
     'button',
-    { type: 'button', class: 'tile-btn', onclick: () => onPick(id) },
-    h('span', { class: 'tile-icon' }, icon(MODEL_ICONS[id] || 'clipboard-pen-line', 'ico ico-lg')),
-    h('span', { class: 'tile-text' }, h('strong', {}, t(`tools.form.${id}`)), h('span', { class: 'hint' }, t(`tools.form.${id}.desc`))),
+    { type: 'button', class: 'tile-btn', onclick: () => onPick(kind) },
+    h('span', { class: 'tile-icon' }, icon(docIcon(kind), 'ico ico-lg')),
+    h('span', { class: 'tile-text' }, h('strong', {}, docName(kind)), h('span', { class: 'hint' }, docDesc(kind))),
   );
-  onSync(() => b.setAttribute('aria-pressed', String(pressed())));
+  onSync(() => b.setAttribute('aria-pressed', String(currentDoc() === kind)));
   return b;
 }
 
-/** "Tous les modèles": every template by family, with a search. Built the first time it opens. */
+/** "Que veux-tu fabriquer ?": every document by family (the note and the invitation first), with a search. */
 function pickerDialog() {
   const dialog = h('dialog', { class: 'map-dialog pick-dialog', 'aria-labelledby': 'pick-title' });
   const search = h('input', { type: 'search', class: 'text-input', placeholder: t('tools.pick.search'), 'aria-label': t('tools.pick.search'), autocomplete: 'off' });
   const list = h('div', { class: 'pick-groups' });
-  const pick = (id) => {
+  const pick = (kind) => {
     dialog.close();
-    goTo({ formId: id }, { scroll: true });
+    openDoc(kind);
   };
+  const families = [['write', ['note', 'invite'], 'doc.group.write'], ...FORM_GROUPS.map((group) => [group, FORM_IDS.filter((id) => FORMS[id].group === group), `tools.group.${group}`])];
   const render = () => {
     const q = fold(search.value).trim();
-    const groups = FORM_GROUPS.map((group) => {
-      const ids = FORM_IDS.filter((id) => FORMS[id].group === group && (!q || fold(`${t(`tools.form.${id}`)} ${t(`tools.form.${id}.desc`)}`).includes(q)));
-      return ids.length ? h('section', { class: 'block' }, h('h3', { class: 'field-label small' }, t(`tools.group.${group}`)), h('div', { class: 'tile-grid' }, ...ids.map((id) => modelTile(id, pick)))) : null;
+    const groups = families.map(([, all, label]) => {
+      const kinds = all.filter((kind) => !q || fold(`${docName(kind)} ${docDesc(kind)}`).includes(q));
+      return kinds.length ? h('section', { class: 'block' }, h('h3', { class: 'field-label small' }, t(label)), h('div', { class: 'tile-grid' }, ...kinds.map((kind) => docTile(kind, pick)))) : null;
     }).filter(Boolean);
     list.replaceChildren(...(groups.length ? groups : [h('p', { class: 'hint' }, t('tools.pick.none'))]));
   };
   search.addEventListener('input', render);
   dialog.append(
-    h('h2', { id: 'pick-title', class: 'map-title' }, t('tools.pick.title')),
+    h('h2', { id: 'pick-title', class: 'map-title' }, t('doc.pick.title')),
     search,
     list,
     h('div', { class: 'row end' }, h('button', { type: 'button', class: 'btn', onclick: () => dialog.close() }, t('tools.pick.close'))),
@@ -113,8 +124,8 @@ function pickerDialog() {
   return { dialog, open: () => (render(), dialog.showModal ? dialog.showModal() : dialog.setAttribute('open', '')) };
 }
 
-/** The chosen template: its name and one line, and the way to change it. */
-function currentModel() {
+/** At the top of "Créer": the document being made, and the way to pick another one. */
+export function docCard() {
   const picker = pickerDialog();
   document.body.append(picker.dialog);
   const iconBox = h('span', { class: 'tile-icon' });
@@ -125,12 +136,13 @@ function currentModel() {
     { class: 'model-current' },
     iconBox,
     h('span', { class: 'tile-text' }, name, desc),
-    h('button', { type: 'button', class: 'btn', onclick: picker.open }, icon('layout-grid'), t('tools.pick.open')),
+    h('button', { type: 'button', class: 'btn', onclick: picker.open }, icon('layout-grid'), t('doc.change')),
   );
   onSync(() => {
-    iconBox.replaceChildren(icon(MODEL_ICONS[state.formId] || 'clipboard-pen-line', 'ico ico-lg'));
-    name.textContent = t(`tools.form.${state.formId}`);
-    desc.textContent = t(`tools.form.${state.formId}.desc`);
+    const kind = currentDoc();
+    iconBox.replaceChildren(icon(docIcon(kind), 'ico ico-lg'));
+    name.textContent = docName(kind);
+    desc.textContent = docDesc(kind);
   });
   return el;
 }
@@ -239,8 +251,6 @@ function modelsPanel() {
     h(
       'div',
       { class: 'tool-panel' },
-      h('p', { class: 'hint' }, t('tools.models.intro')),
-      currentModel(),
       suggestion(),
       ...FORM_IDS.map(fieldsOf),
       setInfo(),
@@ -251,7 +261,8 @@ function modelsPanel() {
   );
 }
 
-function remindersPanel() {
+/** Calendar reminders (in the idea box since 02/12): each evening, the idea of the night. */
+export function remindersPanel() {
   const result = h('p', { class: 'hint' });
   const add = () => {
     const url = `${location.origin}${location.pathname}`;
@@ -276,22 +287,11 @@ function remindersPanel() {
       result,
       h('p', { class: 'hint' }, t('tools.reminders.hint')),
     ),
-    tab('reminders'),
+    () => state.mode === 'ideas' && state.ideasTab === 'reminders',
   );
 }
 
+/** The templates' fields (the document picker is above, see docCard). */
 export function toolsContent() {
-  return h(
-    'div',
-    { class: 'box' },
-    modeHeader('tools'),
-    subNav(
-      TOOLS_TABS.map((v) => ({ value: v, icon: TOOLS_ICONS[v], label: t(`tools.tab.${v}`) })),
-      () => state.toolsTab,
-      (v) => update({ toolsTab: v }),
-    ),
-    lettersPanel(),
-    modelsPanel(),
-    remindersPanel(),
-  );
+  return h('div', { class: 'box' }, modelsPanel());
 }

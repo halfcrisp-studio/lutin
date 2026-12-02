@@ -138,7 +138,7 @@ button, input, textarea { font: inherit; color: inherit; }
    two things to make (a note, an invitation), two boxes (ideas, tools). */
 .mode-sticky { position: sticky; top: 0; z-index: 20; background: var(--nav-bg); -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px); }
 .mode-wrap { max-width: 1200px; margin: 0 auto; padding: 8px 16px; }
-.mode-bar { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 4px; padding: 4px; border-radius: 18px; background: var(--card); border: 1px solid var(--line); }
+.mode-bar { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 4px; padding: 4px; border-radius: 18px; background: var(--card); border: 1px solid var(--line); }
 .mode-btn { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; min-height: 54px; padding: 6px 2px; border: 0; border-radius: 14px; background: transparent; color: var(--card-ink); font-weight: 600; font-size: 12.5px; line-height: 1.15; cursor: pointer; transition: background 0.12s, color 0.12s; }
 .mode-btn:hover { background: var(--accent-soft); }
 .mode-btn[aria-current='true'] { background: var(--accent); color: #fff; }
