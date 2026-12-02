@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<style>
+body { margin: 8px; font: 12px system-ui; background: #ddd; }
+.row { display: flex; gap: 10px; align-items: flex-start; margin-bottom: 10px; flex-wrap: wrap; }
+figure { margin: 0; background: #fff; padding: 4px; }
+canvas { display: block; }
+</style>
+</head>
+<body>
+<p>Les modèles à identité propre (designs.js), dessinés comme dans l’appli.</p>
+<div class="row" id="rx"></div>
+<div class="row" id="tk"></div>
+<script type="module">
+import { buildScene, drawScene } from '../js/render.js';
+import { loadAllFonts } from '../js/fonts.js';
+import { FORM_PRESETS } from '../js/content.js';
+import { slotState } from './slots.js';
+
+await loadAllFonts();
+const show = (where, state, w, label) => {
+  const scene = buildScene(state);
+  const c = document.createElement('canvas');
+  c.width = w;
+  c.height = Math.round((w * scene.page.h) / scene.page.w);
+  drawScene(c.getContext('2d'), scene, w / scene.page.w);
+  const fig = document.createElement('figure');
+  fig.append(c, Object.assign(document.createElement('figcaption'), { textContent: `${label}${scene.overflow ? ' DÉPASSE' : ''}` }));
+  document.getElementById(where).append(fig);
+};
+for (const theme of ['lutins', 'neige', 'grognon']) show('rx', slotState('ordonnance', theme, { recipients: 1 }), 470, `ordonnance ${theme}`);
+const presets = FORM_PRESETS.ticket;
+show('tk', slotState('ticket', 'lutins', { forms: { ticket: presets[0].values } }), 560, 'ticket cinéma, lutins');
+show('tk', slotState('ticket', 'perenoel', { forms: { ticket: presets[1].values }, card: 1 }), 560, 'ticket concert, Père Noël, 2e');
+show('tk', slotState('ticket', 'painepices', { forms: { ticket: presets[2].values } }), 560, 'ticket spectacle, pain d’épices');
+</script>
+</body>
+</html>

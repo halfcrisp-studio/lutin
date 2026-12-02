@@ -21,6 +21,7 @@ import { GLYPHS, pigpenId } from '../js/glyphs.js';
 import { ICONS } from '../js/decor-icons.js';
 import { inlineDrawing, wordParts } from '../js/layout.js';
 import { bingoPool, rebusText } from '../js/forms.js';
+import { ticketNumber, ticketSeat } from '../js/designs.js';
 import { albumImage, albumKey, albumNights, removeAlbumPhoto, setAlbumPhoto } from '../js/album.js';
 import { sceneState } from '../js/document.js';
 import { getDecorSet } from '../js/decor.js';
@@ -242,6 +243,15 @@ check('code: a choice is always one of the options', formValue(withForms('code',
   check('bingo: a card per player with different drawings, all of them on the sheet to draw from', cards.length === 4 && cards.slice(0, 3).every((c) => c.length === 16 && new Set(c).size === 16 && c.every((a) => pool.includes(a))) && cards[3].length === 20 && cards[0].join() !== cards[1].join() && pool.every((a) => ICONS[a]));
   const cal = formBlocks(withForms('calendrier', {}), {}).find((b) => b.photo?.grid).photo.grid;
   check('calendar: 24 numbered boxes with drawings of the theme', cal.items.length === 24 && cal.items.map((it) => it.label).join() === Array.from({ length: 24 }, (_, i) => i + 1).join() && cal.items.every((it) => getDecorSet('cadeaux').icons.includes(it.art)));
+}
+{
+  // Templates with their own design: drawn by it (no text blocks); one ticket per seat, the seat and the number go up.
+  const rx = buildScene(slotState('ordonnance', 'lutins'));
+  const tk = buildScene(slotState('ticket', 'lutins', { card: 2 }));
+  const texts = (scene) => scene.design.filter((it) => it.t === 'text').map((it) => it.text);
+  check('designs: the prescription and the ticket are drawn by their design; the doctor is the first elf; the third ticket has the third seat', rx.design && !rx.overflow && rx.runs.length === 0 && texts(rx).some((x) => x.includes('Lutin Farceur')) &&
+    tk.design && texts(tk).includes(ticketSeat(FORM_EXAMPLES.ticket.seat, 2)) && texts(tk).some((x) => x.includes(ticketNumber(FORM_EXAMPLES.ticket.number, 2))) && formBlocks(withForms('ordonnance', {}), {}).length === 0);
+  check('ticket: as many as asked, the seat number and the ticket number go up', formCount(withForms('ticket', { ticket: { count: '6' } })) === 6 && ticketSeat('12', 3) === '15' && ticketSeat('B12', 1) === 'B13' && ticketSeat('A', 2) === 'A' && ticketNumber('000247', 2) === '000249' && ticketNumber('N° 99', 1) === '100');
 }
 check('code: the clue follows the code, unless typed', formValue(setState('code'), 'code', 'hint') !== formValue(withForms('code', { code: { mode: 'mirror' } }), 'code', 'hint') && formValue(withForms('code', { code: { hint: 'à moi' } }), 'code', 'hint') === 'à moi');
 {

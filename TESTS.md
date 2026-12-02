@@ -76,6 +76,10 @@ Vérifié sans appareil : rendu des thèmes et des options (planches `dev/galler
 - Imprimer l'affiche (A4) et les étiquettes (10 par feuille) : les traits de coupe tombent juste, le détail en petit reste lisible une fois découpé.
 - Dans le plan, choisir « L'hôpital des doudous » pour un soir : les boutons Affiche et Ordonnance sont là aussi.
 
+## Séance 8 : ordonnance et ticket (10 min, imprimante)
+- Ordonnance en A5 : le docteur porte le nom du premier lutin qui signe, la date est celle du jour ; un traitement de 6 lignes rapetisse mais reste lisible ; imprimée, l'écriture « stylo bleu » et le cachet rendent bien.
+- Tickets : 4 tickets sur la feuille de 10, places 12, 13, 14, 15 et numéros qui se suivent ; on peut découper le talon le long des pointillés.
+
 ## Séance 2 : vraie imprimante (10 min)
 - A4 portrait avec cadre festif : rien n'est rogné sur les bords, pas d'URL ni de date imprimées.
 - A5 en deux exemplaires : les deux moitiés se découpent au trait de coupe.

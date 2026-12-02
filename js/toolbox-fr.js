@@ -157,7 +157,7 @@ export const IDEAS = [
   { id: 'ballons', title: 'Fête surprise', time: 10, mess: 1, mat: 'deco', needs: ['Ballons de baudruche'],
     how: 'Quelques ballons gonflés autour du lutin.',
     msg: 'Fête surprise ! {s:J’ai|Nous avons} gonflé des ballons toute la nuit. {s:J’ai|Nous avons} encore les joues toutes rondes !' },
-  { id: 'cinema', title: 'Soirée cinéma', time: 10, mess: 0, mat: 'cuisine', needs: ['Pop-corn'], print: [['affiche', 'cinema'], ['cartons', 'cinema']],
+  { id: 'cinema', title: 'Soirée cinéma', time: 10, mess: 0, mat: 'cuisine', needs: ['Pop-corn'], print: [['affiche', 'cinema'], ['ticket', 'cinema']],
     how: 'Le lutin devant la télé éteinte ou une tablette, un bol de pop-corn à côté.',
     msg: 'Soirée cinéma cette nuit ! Il reste un peu de pop-corn… si {d:tu en veux|vous en voulez}.' },
   { id: 'bowling', title: 'Bowling de rouleaux', time: 10, mess: 1, mat: 'papier-toilette', needs: ['Rouleaux de papier toilette (6)', 'Mandarines'],
@@ -203,7 +203,7 @@ export const IDEAS = [
   { id: 'crottes-renne', title: 'Les crottes de renne', time: 2, mess: 0, mat: 'cuisine', needs: ['Raisins secs enrobés de chocolat', 'Petits sachets transparents'], print: [['etiquette', 'renne']],
     how: 'Des raisins enrobés de chocolat dans un petit sachet fermé par son étiquette, posé près de la porte ou de la fenêtre.',
     msg: 'Les rennes sont passés cette nuit… et ils ont laissé un petit souvenir ! Ne {d:t’inquiète|vous inquiétez} pas, c’est du chocolat.' },
-  { id: 'concert', title: 'Le concert du lutin', time: 10, mess: 0, mat: 'jouets', needs: [], print: [['affiche', 'concert']],
+  { id: 'concert', title: 'Le concert du lutin', time: 10, mess: 0, mat: 'jouets', needs: [], print: [['affiche', 'concert'], ['ticket', 'concert']],
     how: 'Des instruments de fortune (casseroles, cuillères, flûte, petite guitare), les peluches en public, un pot pour les pourboires et l’affiche du concert.',
     msg: '{s:J’ai|Nous avons} donné un grand concert cette nuit ! Les doudous ont applaudi très fort. Prochaine représentation : ce soir, si {d:tu es sage|vous êtes sages}…' },
 ];
@@ -285,12 +285,29 @@ export const FORM_EXAMPLES = {
     date: 'Fait au Pôle Nord, le 24 décembre',
   },
   ordonnance: {
-    title: 'ORDONNANCE',
-    office: 'Cabinet médical du Pôle Nord',
-    patient: 'Pour : {d:l’enfant de la maison|les enfants de la maison}',
-    diagnosis: '{s:J’ai|Nous avons} fait {s:mon|notre} diagnostic cette nuit : {d:tu as|vous avez} attrapé l’esprit de Noël ! C’est très contagieux.',
-    treatment: 'Traitement, jusqu’au 24 décembre :\n3 câlins par jour\n1 fou rire avant chaque repas\n1 chanson de Noël en se brossant les dents\n1 cuillère de gentillesse, matin et soir',
-    closing: 'Effet secondaire : des étoiles plein les yeux.',
+    doctor: '',
+    specialty: 'Médecin des enfants sages… et des autres',
+    address: 'Diplômé de la Faculté de médecine du Pôle Nord\nAtelier n° 7, allée des Sucres d’orge, Pôle Nord\nTél. 24 12 24 12 24 · Consultations la nuit',
+    date: '',
+    patient: '{d:L’enfant de la maison|Les enfants de la maison}',
+    age: 'L’âge de croire à la magie',
+    treatment: 'Câlins magiques : 3 par jour, matin, midi et soir\nSirop de rire à la cannelle : 1 cuillère avant chaque repas\nChansons de Noël : à volonté, surtout sous la douche\nGrosse nuit de sommeil : 1 chaque soir, sans négocier',
+    renewal: 'jusqu’au 24 décembre',
+    stamp: 'Cabinet médical du Pôle Nord',
+    footer: 'En cas d’urgence magique : appeler le Père Noël, 24 h sur 24 le 24 décembre. Ne pas laisser à la portée des grands trop sérieux.',
+  },
+  ticket: {
+    count: '4',
+    cinema: 'Ciné Pôle Nord',
+    film: 'Le Lutin et la Nuit magique',
+    date: '24/12',
+    time: '20 h 30',
+    room: '3',
+    row: 'G',
+    seat: '12',
+    price: '1 câlin',
+    number: '000247',
+    validity: 'Valable uniquement pour la séance indiquée. Pop-corn non compris… sauf chez les lutins.',
   },
   lettrepn: {
     title: 'Lettre au Père Noël',
@@ -416,6 +433,11 @@ export const FORM_EXAMPLES = {
 // One tap fills fields: the label's top line, the sign's text, a whole treasure hunt.
 // Each preset: values of some fields (the label comes from the strings: tools.preset.<form>.<id>).
 export const FORM_PRESETS = {
+  ticket: [
+    { id: 'cinema', values: { cinema: 'Ciné Pôle Nord', film: 'Le Lutin et la Nuit magique', room: '3', row: 'G', price: '1 câlin', validity: 'Valable uniquement pour la séance indiquée. Pop-corn non compris… sauf chez les lutins.' } },
+    { id: 'concert', values: { cinema: 'Salle des fêtes du Pôle Nord', film: 'Le grand concert du lutin', room: 'Scène', row: 'Fosse', price: '1 bisou', validity: 'Applaudissements obligatoires. Rappel garanti.' } },
+    { id: 'spectacle', values: { cinema: 'Théâtre des Doudous', film: 'La grande parade des peluches', room: 'Salon', row: 'A', price: '1 sourire', validity: 'Le spectacle commence quand tout le monde est assis… sur le canapé.' } },
+  ],
   affiche: [
     { id: 'musee', values: { title: 'MUSÉE DU CACA', sub: 'Collection unique au monde', details: 'Entrée gratuite\nNe pas toucher les œuvres\nNe pas manger les œuvres (sauf permission des parents)', bottom: 'Ouvert jusqu’au 24 décembre' } },
     { id: 'lave', values: { title: 'ATTENTION !', sub: 'Le sol est de la lave', details: 'Interdit de toucher le sol\nSaute de coussin en coussin\nLes chaussettes ne protègent pas de la lave', bottom: 'Bonne chance !' } },

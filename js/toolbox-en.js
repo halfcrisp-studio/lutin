@@ -159,7 +159,7 @@ export const IDEAS = [
   { id: 'ballons', title: 'Surprise party', time: 10, mess: 1, mat: 'deco', needs: ['Balloons'],
     how: 'A few blown-up balloons around the elf.',
     msg: 'Surprise party! {s:I|We} blew up balloons all night. {s:My|Our} cheeks are still puffed up!' },
-  { id: 'cinema', title: 'Movie night', time: 10, mess: 0, mat: 'cuisine', needs: ['Popcorn'], print: [['affiche', 'cinema'], ['cartons', 'cinema']],
+  { id: 'cinema', title: 'Movie night', time: 10, mess: 0, mat: 'cuisine', needs: ['Popcorn'], print: [['affiche', 'cinema'], ['ticket', 'cinema']],
     how: 'The elf in front of the TV (turned off) or a tablet, a bowl of popcorn nearby.',
     msg: "Movie night last night! There's a little popcorn left… if you want some." },
   { id: 'bowling', title: 'Toilet paper bowling', time: 10, mess: 1, mat: 'papier-toilette', needs: ['Toilet paper rolls (6)', 'Mandarins or clementines'],
@@ -205,7 +205,7 @@ export const IDEAS = [
   { id: 'crottes-renne', title: 'Reindeer poop', time: 2, mess: 0, mat: 'cuisine', needs: ['Chocolate-covered raisins', 'Small clear bags'], print: [['etiquette', 'renne']],
     how: 'Chocolate-covered raisins in a small bag closed with its label, left by the door or the window.',
     msg: "The reindeer came by last night… and they left a little souvenir! Don't worry, it's chocolate." },
-  { id: 'concert', title: 'The elf concert', time: 10, mess: 0, mat: 'jouets', needs: [], print: [['affiche', 'concert']],
+  { id: 'concert', title: 'The elf concert', time: 10, mess: 0, mat: 'jouets', needs: [], print: [['affiche', 'concert'], ['ticket', 'concert']],
     how: 'Makeshift instruments (pots, spoons, a recorder, a toy guitar), the stuffed animals as the audience, a tip jar and the concert poster.',
     msg: '{s:I|We} gave a big concert last night! The stuffed animals clapped really hard. Next show: tonight, if you behave…' },
 ];
@@ -287,12 +287,29 @@ export const FORM_EXAMPLES = {
     date: 'Signed at the North Pole, December 24',
   },
   ordonnance: {
-    title: 'PRESCRIPTION',
-    office: "North Pole Doctor's Office",
-    patient: 'Patient: {d:the child in this house|the kids in this house}',
-    diagnosis: "{s:I|We} made {s:my|our} diagnosis last night: you've caught the Christmas spirit! It's very contagious.",
-    treatment: 'Treatment through December 24:\n3 hugs a day\n1 belly laugh before every meal\n1 Christmas carol while brushing your teeth\n1 spoonful of kindness, morning and night',
-    closing: 'Side effect: stars in your eyes.',
+    doctor: '',
+    specialty: 'Doctor for good children… and the others',
+    address: 'Graduate of the North Pole School of Medicine\nWorkshop 7, Candy Cane Lane, North Pole\nPhone 24 12 24 12 24 · Night appointments',
+    date: '',
+    patient: '{d:The child of the house|The children of the house}',
+    age: 'Old enough to believe in magic',
+    treatment: 'Magic hugs: 3 a day, morning, noon and night\nCinnamon giggle syrup: 1 spoonful before each meal\nChristmas songs: as many as you like, especially in the shower\nA big night’s sleep: 1 every night, no bargaining',
+    renewal: 'until December 24',
+    stamp: 'North Pole Medical Office',
+    footer: 'In case of a magic emergency: call Santa, 24 hours a day on December 24. Keep out of reach of very serious grown-ups.',
+  },
+  ticket: {
+    count: '4',
+    cinema: 'North Pole Cinema',
+    film: 'The Elf and the Magic Night',
+    date: '12/24',
+    time: '8:30 p.m.',
+    room: '3',
+    row: 'G',
+    seat: '12',
+    price: '1 hug',
+    number: '000247',
+    validity: 'Valid only for the show printed on it. Popcorn not included… except at the elves’.',
   },
   lettrepn: {
     title: 'Letter to Santa',
@@ -418,6 +435,11 @@ export const FORM_EXAMPLES = {
 // One tap fills fields: the label's top line, the sign's text, a whole treasure hunt.
 // Each preset: values of some fields (the label comes from the strings: tools.preset.<form>.<id>).
 export const FORM_PRESETS = {
+  ticket: [
+    { id: 'cinema', values: { cinema: 'North Pole Cinema', film: 'The Elf and the Magic Night', room: '3', row: 'G', price: '1 hug', validity: 'Valid only for the show printed on it. Popcorn not included… except at the elves’.' } },
+    { id: 'concert', values: { cinema: 'North Pole Hall', film: 'The Elf’s Big Concert', room: 'Stage', row: 'Pit', price: '1 kiss', validity: 'Clapping required. Encore guaranteed.' } },
+    { id: 'spectacle', values: { cinema: 'Teddy Bear Theater', film: 'The Great Stuffed Animal Parade', room: 'Living room', row: 'A', price: '1 smile', validity: 'The show starts when everyone is sitting… on the couch.' } },
+  ],
   affiche: [
     { id: 'musee', values: { title: 'POOP MUSEUM', sub: 'One of a kind in the world', details: 'Free admission\nDo not touch the art\nNo eating the art (ask your parents)', bottom: 'Open until December 24' } },
     { id: 'lave', values: { title: 'WATCH OUT!', sub: 'The floor is lava', details: 'Do not touch the floor\nJump from cushion to cushion\nSocks do not protect you from lava', bottom: 'Good luck!' } },

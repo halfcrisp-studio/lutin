@@ -176,18 +176,40 @@ export const FORMS = {
     style: { title: [1.6, 0], subtitle: [0.7, 0.05], to: [0.85, 0.7], text: [0.65, 0.5], date: [0.55, 0.6] },
     centered: ['title', 'subtitle', 'to', 'text', 'date'],
   },
+  // A real prescription (design: see designs.js): letterhead, date, patient, the treatment line
+  // by line ("Remedy : how to take it"), refills, stamp and signature, with an elf touch.
   ordonnance: {
     group: 'lutin',
-    fields: ['title', 'office', 'patient', 'diagnosis', 'treatment', 'closing'],
-    multiline: ['diagnosis', 'treatment'],
-    elves: true,
+    design: 'prescription',
+    fields: ['doctor', 'specialty', 'address', 'date', 'patient', 'age', 'treatment', 'renewal', 'stamp', 'footer'],
+    multiline: ['address', 'treatment', 'footer'],
+    elves: false,
     kids: true,
-    start: { format: 'a4', orientation: 'portrait', fillSheet: false },
-    style: { title: [1.15, 0], office: [0.6, 0.05], patient: [0.75, 0.6], diagnosis: [0.75, 0.45], treatment: [0.75, 0.45], closing: [0.65, 0.45] },
-    centered: ['title', 'office'],
+    start: { format: 'a5', orientation: 'portrait', fillSheet: false },
+    dynamic: {
+      doctor: (state) => t('design.rx.doctor', { name: state.signers?.[0] || t('design.rx.doctorDefault') }),
+      date: () => t('design.rx.date', { date: new Date().toLocaleDateString(locale, { day: 'numeric', month: 'long', year: 'numeric' }) }),
+    },
+    style: {},
+    centered: [],
   },
   // Elf scenes (poop museum, floor is lava, spa…): the poster of the scene, and its little
   // cards (museum labels, tickets, North Pole bills). The ideas of the idea box link to them.
+  // A real ticket (design: see designs.js): band, film, date, show, room, row, seat, price,
+  // number, a tear-off stub with a barcode. One per ticket asked: the seat and the number go up.
+  ticket: {
+    group: 'scene',
+    design: 'ticket',
+    fields: ['count', 'cinema', 'film', 'date', 'time', 'room', 'row', 'seat', 'price', 'number', 'validity'],
+    choices: { count: ['1', '2', '4', '6', '8', '10'] },
+    multiline: ['validity'],
+    elves: false,
+    kids: false,
+    start: { format: 'etiquette', orientation: 'landscape', fillSheet: false },
+    style: {},
+    centered: [],
+    set: { hint: 'tickets', cards: (v) => Array.from({ length: Number(v.count) || 1 }, () => []) },
+  },
   affiche: {
     group: 'scene',
     fields: ['title', 'sub', 'details', 'bottom'],
@@ -611,6 +633,7 @@ export function formMirror(state) {
 export function formBlocks(state, { prepare = (s) => s, signature = [], align = 'center' } = {}) {
   const id = formId(state);
   const form = FORMS[id];
+  if (form.design) return []; // drawn by its own design (designs.js), not as text blocks
   if (form.set) {
     const cards = setCards(state, form, id, prepare, signature);
     const index = Math.min(Math.max(0, state.card || 0), Math.max(0, cards.length - 1));

@@ -3,7 +3,8 @@
 // so the preview, the print sheet and the PNG are the same picture.
 import { REF_SIZE, layoutText, messageBlocks } from './layout.js';
 import { invitationBlocks } from './invitation.js';
-import { formBlocks, formMirror } from './forms.js';
+import { formBlocks, formMirror, getForm } from './forms.js';
+import { buildDesign, drawDesign } from './designs.js';
 import { effectiveWeight, familyOf, fontString, getFont, isLoaded, supportsOutline } from './fonts.js';
 import { resolveInk } from './palettes.js';
 import { colorSequence, ensureContrast, mulberry32 } from './color.js';
@@ -62,6 +63,12 @@ export function buildScene(state) {
   const font = getFont(state.fontId);
   const weight = effectiveWeight(font, state.weight);
   const ink = resolveInk(state);
+  // A template with its own design (a prescription, a ticket…) is drawn by it, not as centered text.
+  const design = state.mode === 'form' ? getForm(state.formId).design : null;
+  if (design) {
+    const d = buildDesign(state, page, ink, design);
+    return { page, font, weight, outline: false, pastel: ink.pastel, runs: [], inlineIcons: [], rules: [], photos: [], frame: null, decor: [], overflow: d.overflow, size: 0, mirror: false, design: d.items };
+  }
   const colors = ink.fills;
   const seed = state.seed | 0;
   const set = getDecorSet(state.decorSet);
@@ -463,6 +470,11 @@ export function drawScene(ctx, scene, scale) {
   ctx.setTransform(scale, 0, 0, scale, 0, 0);
   ctx.fillStyle = '#ffffff';
   ctx.fillRect(0, 0, scene.page.w, scene.page.h);
+  if (scene.design) {
+    drawDesign(ctx, scene.design);
+    ctx.restore();
+    return;
+  }
   if (scene.mirror) {
     // Mirror writing: the whole card is flipped, as seen in a mirror.
     ctx.translate(scene.page.w, 0);

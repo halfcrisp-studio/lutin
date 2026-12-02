@@ -38,6 +38,7 @@ export const MODEL_ICONS = {
   souvenirs: 'book-image',
   affiche: 'presentation',
   cartons: 'tickets',
+  ticket: 'film',
   motsmeles: 'text-search',
   labyrinthe: 'route',
   calendrier: 'calendar-heart',

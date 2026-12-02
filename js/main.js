@@ -1,6 +1,7 @@
 import { locale, switchLocale, t } from './i18n.js';
 import { state, subscribe, update } from './state.js';
 import { DEFAULT_FONT_ID, getFont, isLoaded, loadFont, restoreCustomFonts } from './fonts.js';
+import { DESIGN_FONTS, designFontsReady } from './designs.js';
 import { buildScene, drawScene } from './render.js';
 import { printStates, saveStates } from './output.js';
 import { sceneState, sceneStates } from './document.js';
@@ -96,6 +97,7 @@ function requestRender() {
 /** Exports wait for the chosen font, so the output matches the preview. */
 function readyToExport() {
   if (!albumLoaded()) return false; // the photos kept on the device are still being read
+  if (!designFontsReady()) return false; // the fonts of the prescription, the ticket… are still coming
   if (renderedFontId === state.fontId) return true;
   requestRender();
   return false;
@@ -205,6 +207,8 @@ function init() {
   handleSharedLink();
   registerServiceWorker();
 
+  // The fonts of the templates with their own design, in the background: drawn again once here.
+  Promise.all(DESIGN_FONTS.map((id) => loadFont(getFont(id)))).then(requestRender);
   restoreCustomFonts().then((fonts) => {
     if (fonts.length) refreshFonts();
     // A saved imported font that is gone (site data cleared…): back to the default.
