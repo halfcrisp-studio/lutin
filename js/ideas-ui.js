@@ -6,7 +6,7 @@ import { field, h, icon, onSync, segmented, showIf, toggle } from './dom.js';
 import { state, update } from './state.js';
 import { EXCUSES, IDEAS_TABS, MATERIALS, activeFilters, currentIdea, filteredIdeas, randomIdeaId, seasonInfo, sosIdeas, toolItem } from './toolbox.js';
 import { editButton, pickList, subNav } from './box-ui.js';
-import { badges, heartButton, ideaRows, searchBox } from './idea-parts.js';
+import { badges, heartButton, ideaRows, printLinks, searchBox } from './idea-parts.js';
 import { planPanel } from './plan-ui.js';
 import { minePanel } from './mine-ui.js';
 import { albumPanel } from './album-ui.js';
@@ -95,6 +95,7 @@ function tonightPanel() {
       h('div', { class: 'idea-head' }, h('h3', { class: 'idea-title' }, idea.title), heartButton(() => currentIdea(state)?.id)),
       badges(idea),
       h('p', { class: 'idea-how' }, idea.how),
+      printLinks(idea),
     );
   });
 

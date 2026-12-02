@@ -44,7 +44,7 @@ Puis ouvrir http://127.0.0.1:8793/ (ajouter `?lang=en` pour voir la version angl
 | `js/tools-ui.js`, `js/box-ui.js` | Boîte à outils (lettres, catalogue de modèles, rappels) et pièces communes |
 | `js/toolbox.js`, `js/plan.js` | Logique des boîtes : recherche, filtres, saison, rappels agenda ; plan, remplissage intelligent, liste de courses |
 | `js/toolbox-fr.js`, `js/toolbox-en.js`, `js/content.js` | Contenu des boîtes dans chaque langue (idées, excuses, lettres, exemples des modèles) ; `content.js` choisit selon la langue |
-| `js/forms.js` | Les 22 modèles à champs (champs, choix, lignes pour écrire, photo, dessin à colorier, grille de photos, ensembles, groupes) |
+| `js/forms.js` | Les 24 modèles à champs (champs, choix, lignes pour écrire, photo, dessin à colorier, grille de photos, ensembles, groupes) |
 | `js/cipher.js` | Les codes du mot codé : alphabet décalé ou à l'envers (avec leur clé), mots à l'envers, lettres mélangées |
 | `js/invitation.js` | Invitation : champs → blocs de texte (rien n'est mémorisé) |
 | `js/photos.js`, `js/photo-ui.js` | Photo du lutin : gardée dans la base locale du navigateur, jamais envoyée |

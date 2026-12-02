@@ -27,6 +27,8 @@ ICONS = [
     "armchair", "compass",
     # more templates: secret message, banner of letters, album poster, memory cards
     "lock-keyhole", "flag-triangle-right", "images", "book-image",
+    # elf scenes: scene poster, little cards
+    "presentation", "tickets",
     # tabs, chips and buttons: theme, format, help, actions, preview tools
     "palette", "ruler", "circle-help", "dices", "check", "sparkles", "printer",
     "image-down", "rotate-ccw", "chevron-left", "chevron-right", "maximize-2",

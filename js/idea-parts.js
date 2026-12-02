@@ -4,6 +4,27 @@ import { t } from './i18n.js';
 import { h, icon, onSync } from './dom.js';
 import { state, update } from './state.js';
 import { fold, searchIdeas } from './toolbox.js';
+import { FORM_PRESETS } from './content.js';
+import { MODEL_ICONS } from './tools-ui.js';
+import { goTo } from './nav.js';
+
+/** Open a template (toolbox > Modèles) filled with one of its presets: the poster of a scene, its cards… */
+export function openPrintable(form, presetId) {
+  const preset = FORM_PRESETS[form]?.find((p) => p.id === presetId);
+  const forms = preset ? { ...state.forms, [form]: { ...(state.forms[form] || {}), ...preset.values } } : state.forms;
+  goTo({ mode: 'tools', toolsTab: 'models', formId: form, forms, card: 0 }, { scroll: true });
+}
+
+/** The papers that go with an idea (the poster of its scene, its little cards…), one tap each. */
+export function printLinks(idea) {
+  if (!idea?.print?.length) return null;
+  return h(
+    'div',
+    { class: 'idea-print' },
+    h('span', { class: 'field-label small' }, t('ideas.print')),
+    h('div', { class: 'row wrap' }, ...idea.print.map(([form, preset]) => h('button', { type: 'button', class: 'btn', onclick: () => openPrintable(form, preset) }, icon(MODEL_ICONS[form] || 'printer'), t(`tools.form.${form}`)))),
+  );
+}
 
 export function badges(idea) {
   return h(

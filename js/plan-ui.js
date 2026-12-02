@@ -5,7 +5,7 @@ import { h, icon, onSync, toggle } from './dom.js';
 import { state, update } from './state.js';
 import { seasonInfo } from './toolbox.js';
 import { editButton } from './box-ui.js';
-import { badges, heartButton, ideaPickerDialog } from './idea-parts.js';
+import { badges, heartButton, ideaPickerDialog, printLinks } from './idea-parts.js';
 import { NIGHTS, doneCount, fillPlan, nightDate, otherIdeaFor, planIdea, plannedCount, shoppingList, tonight } from './plan.js';
 import { batchStates } from './document.js';
 import { printBatch } from './output.js';
@@ -85,6 +85,7 @@ function nightDetail(picker) {
       h('div', { class: 'idea-head' }, h('h3', { class: 'idea-title' }, idea.title), heartButton(() => planIdea(state, night())?.id)),
       badges(idea),
       h('p', { class: 'idea-how' }, idea.how),
+      printLinks(idea),
     );
   });
   return h('div', { class: 'block' }, title, card, empty, actions);

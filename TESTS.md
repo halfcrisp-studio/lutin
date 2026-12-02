@@ -70,6 +70,11 @@ Vérifié sans appareil : rendu des thèmes et des options (planches `dev/galler
 - Album (Boîte à idées > Album) : ajouter une photo prise avec l'appareil photo du téléphone (la nuit d'hier est proposée), une légende ; fermer et rouvrir le site : elle est toujours là ; ajouter 24 photos de suite : l'appli reste fluide ; l'aperçu montre l'affiche des 24 nuits ; imprimer l'affiche, puis les cartes souvenirs (4 par feuille).
 - Aucune photo ne doit apparaître dans un lien de partage : envoie un lien depuis l'album, ouvre-le sur un autre téléphone, l'album est vide.
 
+## Séance 7 : mises en scène (10 min, téléphone et imprimante)
+- Boîte à idées : « Le musée du caca » montre « À imprimer pour cette idée » avec deux boutons ; « Affiche de scène » ouvre l'affiche du musée, « Petits cartons » ses étiquettes (Carte 1 sur 8).
+- Imprimer l'affiche (A4) et les étiquettes (10 par feuille) : les traits de coupe tombent juste, le détail en petit reste lisible une fois découpé.
+- Dans le plan, choisir « L'hôpital des doudous » pour un soir : les boutons Affiche et Ordonnance sont là aussi.
+
 ## Séance 2 : vraie imprimante (10 min)
 - A4 portrait avec cadre festif : rien n'est rogné sur les bords, pas d'URL ni de date imprimées.
 - A5 en deux exemplaires : les deux moitiés se découpent au trait de coupe.

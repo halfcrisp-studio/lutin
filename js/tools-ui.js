@@ -37,6 +37,8 @@ export const MODEL_ICONS = {
   banderole: 'flag-triangle-right',
   album: 'images',
   souvenirs: 'book-image',
+  affiche: 'presentation',
+  cartons: 'tickets',
 };
 const tab = (name) => () => state.mode === 'tools' && state.toolsTab === name;
 const plural = (n, key) => t(`${key}.${n === 1 ? 'one' : 'many'}`, { n });

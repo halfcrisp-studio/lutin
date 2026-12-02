@@ -35,7 +35,7 @@ import { NIGHT_COUNT, albumKey, albumNights } from './album.js';
 //  list instead of typed (a list, or a function of the state) · "~art" a big line
 //  drawing to colour in (art: { field, share }) · "~grid" the photos of the 24 nights
 //  (grid: { share }) · mirror: the whole card drawn as in a mirror.
-export const FORM_GROUPS = ['lutin', 'noel', 'fete', 'jeux', 'plans', 'pratique'];
+export const FORM_GROUPS = ['lutin', 'scene', 'noel', 'fete', 'jeux', 'plans', 'pratique'];
 
 const MAX_CARDS = 48;
 const clean = (text) => keepNumbersTogether(String(text).trim());
@@ -46,6 +46,11 @@ const para = (text, scale, extra = {}) => ({ paragraphs: String(text).split(/\r?
 const filled = (block) => block.paragraphs.some(Boolean);
 // One card per visible character of a banner ("JOYEUX NOËL": ten cards, the space makes none).
 const letters = (text) => Array.from(String(text).normalize('NFC')).filter((c) => !/\s/.test(c)).slice(0, MAX_CARDS);
+// A little card's line "Name : detail" (or "Name: detail"): the name big, the detail small under it.
+const splitLabel = (line) => {
+  const m = String(line).match(/^(.+?)\s*:\s+(.+)$/u);
+  return m ? [m[1], m[2]] : [line, ''];
+};
 // The title of the album papers: the elves' names when there are some.
 const albumTitle = (state) => (state.signers.length ? t('tools.form.album.title.names', { names: formatNames(state.signers, t('signature.and')) }) : '');
 const nightLabel = (n) => t('plan.night.date', { n, date: nightDate(n).toLocaleDateString(locale, { day: 'numeric', month: 'long' }) });
@@ -133,6 +138,37 @@ export const FORMS = {
     start: { format: 'a4', orientation: 'portrait', fillSheet: false },
     style: { title: [1.15, 0], office: [0.6, 0.05], patient: [0.75, 0.6], diagnosis: [0.75, 0.45], treatment: [0.75, 0.45], closing: [0.65, 0.45] },
     centered: ['title', 'office'],
+  },
+  // Elf scenes (poop museum, floor is lava, spa…): the poster of the scene, and its little
+  // cards (museum labels, tickets, North Pole bills). The ideas of the idea box link to them.
+  affiche: {
+    group: 'scene',
+    fields: ['title', 'sub', 'details', 'bottom'],
+    multiline: ['details'],
+    elves: true,
+    kids: false,
+    start: { format: 'a4', orientation: 'portrait', fillSheet: false },
+    style: { title: [1.5, 0], sub: [0.7, 0.1], details: [0.62, 0.6], bottom: [0.55, 0.6] },
+    centered: ['title', 'sub', 'details', 'bottom'],
+  },
+  cartons: {
+    group: 'scene',
+    fields: ['top', 'items', 'bottom'],
+    multiline: ['items'],
+    elves: false,
+    kids: false,
+    start: { format: 'etiquette', orientation: 'landscape', fillSheet: false },
+    style: {},
+    centered: ['top', 'items', 'bottom'],
+    set: {
+      field: 'items',
+      hint: 'cartons',
+      cards: (v) =>
+        lines(v.items).map((item) => {
+          const [name, detail] = splitLabel(item);
+          return [para(v.top, 0.45), para(name, 0.95, { gapBefore: 0.15 }), para(detail, 0.5, { gapBefore: 0.15 }), para(v.bottom, 0.4, { gapBefore: 0.25 })].filter(filled);
+        }),
+    },
   },
   lettrepn: {
     group: 'noel',

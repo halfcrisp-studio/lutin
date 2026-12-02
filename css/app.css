@@ -273,6 +273,7 @@ button, input, textarea { font: inherit; color: inherit; }
 .idea-card { border: 1px solid var(--line); border-radius: 12px; padding: 12px 14px; background: #fffdf9; display: grid; gap: 8px; }
 .idea-title { margin: 0; font-family: 'Lutin UI', system-ui, sans-serif; font-size: 20px; }
 .idea-how { margin: 0; line-height: 1.5; }
+.idea-print { display: grid; gap: 6px; margin-top: 12px; }
 .idea-badges { display: flex; flex-wrap: wrap; gap: 6px; }
 .badge { font-size: 12px; font-weight: 600; padding: 3px 9px; border-radius: 999px; background: #f2ebe2; color: var(--muted); }
 .idea-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 8px; }

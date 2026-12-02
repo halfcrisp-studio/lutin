@@ -112,8 +112,8 @@ const WORDS = locale === 'en' ? { pasta: 'pasta', flour: 'flour' } : { pasta: 'p
 check('search finds by text without accents', searchIdeas(ideaState({ ideaQuery: WORDS.pasta })).some((i) => i.id === 'message-pates') && searchIdeas(ideaState({ ideaQuery: WORDS.flour })).length >= 2);
 check('search narrows the list but not the filters', filteredIdeas(ideaState({ ideaQuery: 'zzzz' })).length === 0 && filteredIdeas(ideaState({ ideaQuery: 'zzzz' }), { search: false }).length === IDEAS.length);
 check('favorites filter', filteredIdeas(ideaState({ favOnly: true, favIdeas: ['frigo'] })).map((i) => i.id).join() === 'frigo');
-const mine = { id: 'my-1', title: 'Camping au salon', how: 'Une tente', msg: 'Coucou', time: 10, mess: 0, mat: 'rien', needs: ['Lampe'], mine: true };
-check('own ideas join the lists', filteredIdeas(ideaState({ myIdeas: [mine] })).length === IDEAS.length + 1 && searchIdeas(ideaState({ myIdeas: [mine], ideaQuery: 'camping' })).length === 1);
+const mine = { id: 'my-1', title: 'Igloo de coussins au salon', how: 'Une tente', msg: 'Coucou', time: 10, mess: 0, mat: 'rien', needs: ['Lampe'], mine: true };
+check('own ideas join the lists', filteredIdeas(ideaState({ myIdeas: [mine] })).length === IDEAS.length + 1 && searchIdeas(ideaState({ myIdeas: [mine], ideaQuery: 'coussins au salon' })).length === 1);
 
 const seeded = (seed) => { let x = seed; return () => ((x = (x * 1664525 + 1013904223) % 4294967296) / 4294967296); };
 const filled = fillPlan(ideaState(), { rng: seeded(7), now: new Date(2026, 10, 30) });
@@ -167,6 +167,16 @@ const withForms = (id, forms, extra = {}) => ({ ...setState(id), forms, decorSet
 check('code: the message and, for an alphabet, a key card; one card for the other codes', formCount(setState('code')) === 2 && formCount(withForms('code', { code: { mode: 'atbash' } })) === 2 && ['reverse', 'scramble', 'mirror'].every((mode) => formCount(withForms('code', { code: { mode } })) === 1));
 check('code: a choice is always one of the options', formValue(withForms('code', { code: { mode: 'nope' } }), 'code', 'mode') === 'shift' && formValue(withForms('code', { code: { mode: 'mirror' } }), 'code', 'mode') === 'mirror' && choiceList('code', 'mode', setState('code')).join() === CODE_MODES.join());
 check('code: the clue follows the code, unless typed', formValue(setState('code'), 'code', 'hint') !== formValue(withForms('code', { code: { mode: 'mirror' } }), 'code', 'hint') && formValue(withForms('code', { code: { hint: 'à moi' } }), 'code', 'hint') === 'à moi');
+{
+  // Little cards of a scene: "Name : detail" (French) or "Name: detail" (English) puts the detail small under the name.
+  const card = (items) => formBlocks(withForms('cartons', { cartons: { top: 'Musée', items, bottom: '' } }), {}).map((b) => [b.paragraphs.join('/'), b.scale]);
+  const fr2 = card('Crotte de renne : petite mais précieuse');
+  const en2 = card('Santa poop: dark chocolate');
+  const plain = card('Place pour un doudou');
+  check('scene cards: one per line, the detail after the colon is small', formCount(withForms('cartons', { cartons: { items: 'a\nb : c\nd' } })) === 3 &&
+    fr2.length === 3 && fr2[1][0] === 'Crotte de renne' && fr2[2][0] === 'petite mais précieuse' && fr2[2][1] < fr2[1][1] &&
+    en2[1][0] === 'Santa poop' && en2[2][0] === 'dark chocolate' && plain.length === 2 && plain[1][0] === 'Place pour un doudou');
+}
 check('banner: one card per visible character, spaces make none', formCount(withForms('banderole', { banderole: { text: 'AB CD !' } })) === 5 && formCount(withForms('banderole', { banderole: { text: '' } })) === 1 && formCount(withForms('banderole', { banderole: { text: 'x'.repeat(100) } })) === 48);
 check('banner: each card holds one big letter', formBlocks({ ...withForms('banderole', { banderole: { text: 'JOY' } }), card: 1 }, {}).map((b) => b.paragraphs.join('')).join() === 'O' && formBlocks({ ...withForms('banderole', { banderole: { text: 'JOY' } }), card: 2 }, {})[0].scale > 2);
 check('colouring page: the drawings are those of the theme, and a big drawing is in the page', (() => {
@@ -308,6 +318,13 @@ for (const [name, dict] of [['fr', fr], ['en', en]]) for (const key of Object.ke
     }
   }
   same(Object.keys(FR.FORM_PRESETS), Object.keys(EN.FORM_PRESETS), 'preset groups');
+  // The papers of an idea (its scene poster, its cards) open a template that exists, with a preset that exists, in both languages;
+  // a preset only fills fields of its template.
+  same(FR.IDEAS.map((i) => i.print || null), EN.IDEAS.map((i) => i.print || null), 'printables of the ideas');
+  for (const [name, content] of [['fr', FR], ['en', EN]]) {
+    for (const idea of content.IDEAS) for (const [form, preset] of idea.print || []) if (!FORMS[form] || (preset && !content.FORM_PRESETS[form]?.some((p) => p.id === preset))) failures.push(`idea ${idea.id} (${name}) prints ${form} / ${preset}: not found`);
+    for (const [form, list] of Object.entries(content.FORM_PRESETS)) for (const p of list) if (!FORMS[form] || Object.keys(p.values).some((k) => !editableFields(FORMS[form]).includes(k)) || !fr[`tools.preset.${form}.${p.id}`] || !en[`tools.preset.${form}.${p.id}`]) failures.push(`preset ${form}.${p.id} (${name}): unknown template, field or label`);
+  }
   for (const group of Object.keys(FR.FORM_PRESETS)) same(FR.FORM_PRESETS[group].map((x) => [x.id, Object.keys(x.values)]), EN.FORM_PRESETS[group].map((x) => [x.id, Object.keys(x.values)]), `presets of ${group}`);
   const everyText = (value, where, fn) => (typeof value === 'string' ? fn(value, where) : Array.isArray(value) ? value.forEach((x, i) => everyText(x, `${where}[${i}]`, fn)) : value && typeof value === 'object' ? Object.entries(value).forEach(([k, v]) => everyText(v, `${where}.${k}`, fn)) : null);
   for (const [name, content] of [['fr', FR], ['en', EN]]) {
