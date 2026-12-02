@@ -837,4 +837,7 @@ export default {
   'design.reply.approved': 'APPROVED BY SANTA',
   'design.reply.address': 'Santa’s Office · Toy Workshop · North Pole',
   'design.place.fold': 'fold here',
+  // Templates with their own design (batch C): signs, clues, scene posters, little cards
+  'design.clue.treasure': 'THE TREASURE',
+  'design.poster.by': 'Hosted by {names}',
 };

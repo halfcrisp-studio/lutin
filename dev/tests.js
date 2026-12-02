@@ -147,7 +147,7 @@ check('photo room: a third of the box, text below it', photoLine && Math.abs(pho
 const setState = (id, forms = {}) => ({ formId: id, forms, signers: ['A'], recipients: 2, plan: {}, card: 0, doneIdeas: [] });
 check('sets: coupons, place cards, treasure hunt', isSet('bons') && isSet('marqueplace') && isSet('chasse') && !isSet('ordonnance') && formCount(setState('bons')) === 10 && formCount(setState('marqueplace')) === 4 && formCount(setState('chasse')) === 7);
 check('sets: one card per line, a final card for the hunt', formCount(setState('chasse', { chasse: { clues: 'a\nb\nc', final: '' } })) === 3 && formCount(setState('chasse', { chasse: { clues: 'a\nb\nc', final: 'Bravo' } })) === 4 && formCount(setState('bons', { bons: { items: '' } })) === 1);
-check('sets: each card has its own text and the right number', formBlocks(setState('chasse'), {}).some((b) => (b.paragraphs || []).some((p) => p.includes(`${FORM_EXAMPLES.chasse.step}1`))) && formBlocks({ ...setState('chasse'), card: 2 }, {}).some((b) => (b.paragraphs || []).some((p) => p.includes(`${FORM_EXAMPLES.chasse.step}3`))));
+check('sets: each clue card has its own text and the right number, the last one is the treasure', (() => { const texts = (card) => buildScene(slotState('chasse', 'lutins', { card })).design.filter((it) => it.t === 'text').map((it) => it.text); const clues = FORM_EXAMPLES.chasse.clues.split('\n'); return texts(0).includes(`${FORM_EXAMPLES.chasse.step}1`) && texts(2).includes(`${FORM_EXAMPLES.chasse.step}3`) && texts(clues.length).join(' ').includes(FORM_EXAMPLES.chasse.final.split(' ')[0]); })());
 check('sets: the treasure hunt carries no signature', !formBlocks(setState('chasse'), { signature: ['Signé A'] }).some((b) => b.signature));
 check('templates: lines and photo are not fields', FORM_IDS.every((id) => editableFields(FORMS[id]).every((k) => !k.startsWith('~'))));
 check('templates: the plan and the list are computed, unless typed', formValue({ ...setState('plan'), plan: { 1: 'frigo' } }, 'plan', 'list').startsWith(`1. ${idea('frigo').title}`) && formValue({ ...setState('plan', { plan: { list: 'à moi' } }), plan: { 1: 'frigo' } }, 'plan', 'list') === 'à moi');
@@ -265,13 +265,13 @@ check('code: a choice is always one of the options', formValue(withForms('code',
 check('code: the clue follows the code, unless typed', formValue(setState('code'), 'code', 'hint') !== formValue(withForms('code', { code: { mode: 'mirror' } }), 'code', 'hint') && formValue(withForms('code', { code: { hint: 'à moi' } }), 'code', 'hint') === 'à moi');
 {
   // Little cards of a scene: "Name : detail" (French) or "Name: detail" (English) puts the detail small under the name.
-  const card = (items) => formBlocks(withForms('cartons', { cartons: { top: 'Musée', items, bottom: '' } }), {}).map((b) => [b.paragraphs.join('/'), b.scale]);
+  const card = (items) => buildScene(slotState('cartons', 'lutins', { forms: { cartons: { top: 'Musée', items, bottom: '' } } })).design.filter((it) => it.t === 'text').map((it) => [it.text, it.size]);
   const fr2 = card('Crotte de renne : petite mais précieuse');
   const en2 = card('Santa poop: dark chocolate');
   const plain = card('Place pour un doudou');
+  const size = (list, text) => (list.find(([x]) => x === text) || [])[1];
   check('scene cards: one per line, the detail after the colon is small', formCount(withForms('cartons', { cartons: { items: 'a\nb : c\nd' } })) === 3 &&
-    fr2.length === 3 && fr2[1][0] === 'Crotte de renne' && fr2[2][0] === 'petite mais précieuse' && fr2[2][1] < fr2[1][1] &&
-    en2[1][0] === 'Santa poop' && en2[2][0] === 'dark chocolate' && plain.length === 2 && plain[1][0] === 'Place pour un doudou');
+    size(fr2, 'petite mais précieuse') < size(fr2, 'Crotte de renne') && size(en2, 'dark chocolate') < size(en2, 'Santa poop') && plain.some(([x]) => x === 'Place pour un doudou') && !plain.some(([x]) => x === ''));
 }
 check('banner: one card per visible character, spaces make none', formCount(withForms('banderole', { banderole: { text: 'AB CD !' } })) === 5 && formCount(withForms('banderole', { banderole: { text: '' } })) === 1 && formCount(withForms('banderole', { banderole: { text: 'x'.repeat(100) } })) === 48);
 check('banner: each card holds one big letter', formBlocks({ ...withForms('banderole', { banderole: { text: 'JOY' } }), card: 1 }, {}).map((b) => b.paragraphs.join('')).join() === 'O' && formBlocks({ ...withForms('banderole', { banderole: { text: 'JOY' } }), card: 2 }, {})[0].scale > 2);

@@ -145,6 +145,7 @@ export const FORMS = {
   },
   panneau: {
     group: 'lutin',
+    design: 'doorSign',
     fields: ['text', 'sub'],
     multiline: [],
     elves: false,
@@ -213,6 +214,7 @@ export const FORMS = {
   },
   affiche: {
     group: 'scene',
+    design: 'eventPoster',
     fields: ['title', 'sub', 'details', 'bottom'],
     multiline: ['details'],
     elves: true,
@@ -223,6 +225,7 @@ export const FORMS = {
   },
   cartons: {
     group: 'scene',
+    design: 'smallCard',
     fields: ['top', 'items', 'bottom'],
     multiline: ['items'],
     elves: false,
@@ -304,6 +307,7 @@ export const FORMS = {
   },
   chasse: {
     group: 'jeux',
+    design: 'clueCard',
     fields: ['title', 'step', 'clues', 'final'],
     multiline: ['clues', 'final'],
     elves: false,

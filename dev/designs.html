@@ -17,6 +17,7 @@ canvas { display: block; }
 <div class="row" id="a2"></div>
 <div class="row" id="b1"></div>
 <div class="row" id="b2"></div>
+<div class="row" id="c1"></div>
 <script type="module">
 import { buildScene, drawScene } from '../js/render.js';
 import { loadAllFonts } from '../js/fonts.js';
@@ -51,6 +52,11 @@ show('b1', slotState('reponsepn', 'perenoel', { recipients: 1 }), 420, 'réponse
 show('b1', slotState('menu', 'neige'), 420, 'menu');
 show('b2', slotState('marqueplace', 'perenoel'), 520, 'marque-place');
 show('b2', slotState('etiquette', 'lutins', { forms: { etiquette: { name: 'Mamie' } } }), 520, 'étiquette cadeau');
+show('c1', slotState('panneau', 'lutins'), 340, 'panneau');
+show('c1', slotState('chasse', 'perenoel', { card: 1 }), 340, 'indice 2');
+show('c1', slotState('chasse', 'perenoel', { card: 6 }), 340, 'carte du trésor');
+show('c1', slotState('affiche', 'painepices'), 340, 'affiche de scène');
+show('b2', slotState('cartons', 'lutins', { card: 1 }), 520, 'petit carton (étiquette du musée)');
 </script>
 </body>
 </html>

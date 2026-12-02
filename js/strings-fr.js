@@ -836,4 +836,7 @@ export default {
   'design.reply.approved': 'APPROUVÉ PAR LE PÈRE NOËL',
   'design.reply.address': 'Bureau du Père Noël · Atelier des jouets · Pôle Nord',
   'design.place.fold': 'plier ici',
+  // Templates with their own design (batch C): signs, clues, scene posters, little cards
+  'design.clue.treasure': 'LE TRÉSOR',
+  'design.poster.by': 'Organisé par {names}',
 };

@@ -10,6 +10,7 @@ import { locale, t } from './i18n.js';
 import { formValue } from './forms.js';
 import { keepNumbersTogether } from './invitation.js';
 import { getPhoto } from './photos.js';
+import { formatNames } from './signature.js';
 
 /** The fonts of the designs (loaded with the app, so the print matches the preview). */
 export const DESIGN_FONTS = ['playfair', 'andika', 'patrick', 'dancing', 'elite', 'bungee', 'cinzel'];
@@ -59,9 +60,11 @@ function sheet(page, refW, refH) {
     /** A text broken into lines no wider than maxW (units). */
     wrap(text, size, font, maxW, weight = null) {
       const lines = [];
-      for (const para of String(text).split('\n')) {
+      for (const raw of String(text).split('\n')) {
+        // French spaced punctuation stays with its word ("pas !" never leaves "!" alone on a line).
+        const para = raw.replace(/ ([!?:;»…])/gu, ' $1').replace(/« /gu, '« ');
         let line = '';
-        for (const word of para.split(/\s+/).filter(Boolean)) {
+        for (const word of para.split(/[ \t]+/).filter(Boolean)) {
           const next = line ? `${line} ${word}` : word;
           if (line && s.width(next, size, font, weight) > maxW) {
             lines.push(line);
@@ -83,6 +86,10 @@ function sheet(page, refW, refH) {
       const points = [];
       for (let i = 0; i <= 48; i++) points.push([X(x + (w * i) / 48), Y(y + amp * Math.sin((Math.PI * 2 * periods * i) / 48))]);
       items.push({ t: 'poly', points, w: lw * k, color });
+    },
+    /** A striped "caution" band. */
+    stripes(x, y, w, h, color) {
+      items.push({ t: 'stripes', x: X(x), y: Y(y), w: w * k, h: h * k, color });
     },
     /** A gift tag: a card whose left end is cut to a point. */
     tag(x, y, w, h, point, color, lw) {
@@ -689,7 +696,128 @@ function giftTag(state, page, ink, v) {
   return { items: s.items, overflow: false };
 }
 
-const DESIGNS = { prescription, ticket, boarding, certificate, diploma, wanted, coupon, santaLetter, wishList, santaReply, menuCard, placeCard, giftTag };
+/** A sign: a screwed plate with a medallion, the text in big, a line under it and a striped "caution" band. */
+function doorSign(state, page, ink, v) {
+  const s = sheet(page, 1000, 1414);
+  const accent = ink.lines[0];
+  const accent2 = ink.lines[1] || accent;
+  const elf = getDecorSet(state.decorSet).icons[0] || 'star';
+  s.rect(60, 110, 880, 1190, { r: 44, stroke: accent, w: 14 });
+  s.rect(92, 142, 816, 1126, { r: 28, stroke: accent, w: 3 });
+  for (const [x, y] of [[135, 185], [865, 185], [135, 1225], [865, 1225]]) {
+    s.circle(x, y, 18, { stroke: GRAY, w: 4 });
+    s.line(x - 11, y - 11, x + 11, y + 11, 4, GRAY);
+  }
+  s.circle(500, 330, 112, { stroke: accent, w: 8 });
+  s.icon(elf, 500, 330, 132, accent, { stroke: 2 });
+  // The text and the line under it, centered between the medallion and the striped band; smaller if needed.
+  const sub = s.wrap(v('sub'), 40, 'andika', 720).slice(0, 2);
+  let size = 130;
+  let lines = s.wrap(v('text'), size, state.fontId, 740);
+  const height = () => lines.length * size * 1.1 + (sub.length ? 30 + sub.length * 52 : 0);
+  while ((lines.length > 3 || height() > 560) && size > 56) {
+    size -= 8;
+    lines = s.wrap(v('text'), size, state.fontId, 740);
+  }
+  let y = 465 + (575 - height()) / 2 + size * 0.85;
+  for (const line of lines.slice(0, 3)) {
+    s.text(line, 500, y, size, state.fontId, { color: DARK, align: 'center', maxW: 760 });
+    y += size * 1.1;
+  }
+  sub.forEach((line, i) => s.text(line, 500, y + 18 + i * 52, 40, 'andika', { color: GRAY, align: 'center' }));
+  s.stripes(92, 1090, 816, 100, accent);
+  s.icon('sparkles', 830, 260, 48, accent2, { stroke: 2 });
+  return { items: s.items, overflow: false };
+}
+
+/** A clue of the treasure hunt: a band, the number in a magnifying glass, the clue in handwriting; the last card is the treasure. */
+function clueCard(state, page, ink, v) {
+  const s = sheet(page, 1000, 1414);
+  const accent = ink.lines[0];
+  const accent2 = ink.lines[1] || accent;
+  const clues = v('clues').split('\n').map((l) => l.trim()).filter(Boolean);
+  const n = Math.max(0, state.card || 0);
+  const final = n >= clues.length && v('final');
+  s.rect(30, 30, 940, 1354, { r: 40, stroke: accent, w: 5, dash: [16, 12] });
+  s.rect(70, 70, 860, 120, { r: 24, fill: accent });
+  s.text(v('title').toLocaleUpperCase(locale), 500, 148, 44, 'bungee', { color: WHITE, align: 'center', maxW: 800 });
+  if (final) {
+    s.circle(500, 520, 240, { stroke: accent, w: 10 });
+    s.icon('treasure-chest', 500, 520, 300, accent, { stroke: 1.6 });
+    s.text(t('design.clue.treasure'), 500, 860, 56, 'bungee', { color: accent2, align: 'center', spacing: 6 });
+  } else {
+    s.circle(470, 480, 210, { stroke: accent, w: 16 });
+    s.line(620, 630, 760, 770, 34, accent);
+    s.text(String(n + 1), 470, 480, 260, 'bungee', { color: accent, align: 'center', baseline: 'middle' });
+    s.text(`${v('step')}${n + 1}`, 500, 860, 54, 'bungee', { color: accent2, align: 'center' });
+  }
+  const text = final ? v('final') : clues[Math.min(n, clues.length - 1)] || '';
+  let size = 60;
+  let lines = s.wrap(text, size, 'patrick', 800);
+  while (lines.length > 6 && size > 36) {
+    size -= 4;
+    lines = s.wrap(text, size, 'patrick', 800);
+  }
+  lines.slice(0, 6).forEach((line, i) => s.text(line, 500, 970 + i * size * 1.2, size, 'patrick', { color: PEN, align: 'center' }));
+  for (let i = 0; i < 4; i++) s.icon('footprints', 160 + i * 230, 1320 - (i % 2) * 18, 48, accent2, { stroke: 2, alpha: 0.6, rot: 0.3 });
+  return { items: s.items, overflow: false };
+}
+
+/** The poster of a scene: a title band, a subtitle, a big medallion, the lines with stars, a ribbon at the bottom, "hosted by" the elves. */
+function eventPoster(state, page, ink, v) {
+  const s = sheet(page, 1000, 1414);
+  const accent = ink.lines[0];
+  const accent2 = ink.lines[1] || accent;
+  const elf = getDecorSet(state.decorSet).icons[0] || 'star';
+  s.rect(30, 30, 940, 1354, { r: 30, stroke: accent, w: 6 });
+  const titleLines = s.wrap(v('title').toLocaleUpperCase(locale), 92, 'bungee', 820).slice(0, 2);
+  const band = 80 + titleLines.length * 100;
+  s.rect(30, 30, 940, band, { r: 30, fill: accent });
+  titleLines.forEach((line, i) => s.text(line, 500, 145 + i * 100, 92, 'bungee', { color: WHITE, align: 'center', maxW: 860 }));
+  let y = 30 + band;
+  s.text(v('sub'), 500, y + 80, 58, 'dancing', { weight: 700, color: accent2, align: 'center', maxW: 860 });
+  s.circle(500, y + 300, 160, { stroke: accent, w: 8 });
+  s.icon(elf, 500, y + 300, 190, accent, { stroke: 1.8 });
+  for (const [dx, dy] of [[-210, -110], [210, -90], [-190, 130], [200, 120]]) s.icon('sparkles', 500 + dx, y + 300 + dy, 50, accent2, { stroke: 2 });
+  y += 540;
+  for (const line of v('details').split('\n').map((l) => l.trim()).filter(Boolean).slice(0, 5)) {
+    const lines = s.wrap(line, 40, 'andika', 720).slice(0, 2);
+    s.icon('star', 120, y - 13, 30, accent, { stroke: 2.2 });
+    lines.forEach((l, i) => s.text(l, 160, y + i * 46, 40, 'andika', { color: DARK }));
+    y += lines.length * 46 + 26;
+  }
+  const bottom = v('bottom');
+  if (bottom) {
+    s.rect(110, 1190, 780, 90, { r: 45, fill: accent2 });
+    s.text(bottom, 500, 1248, 38, 'andika', { color: WHITE, align: 'center', maxW: 720 });
+  }
+  if (state.signers?.length) s.text(t('design.poster.by', { names: formatNames(state.signers, t('signature.and')) }), 500, 1340, 34, 'dancing', { weight: 700, color: PEN, align: 'center', maxW: 860 });
+  return { items: s.items, overflow: false };
+}
+
+/** A little card (museum label, ticket, North Pole bill): a header line, the name in big, the detail in italics, a number and a footer. */
+function smallCard(state, page, ink, v) {
+  const s = sheet(page, 1000, 575);
+  const accent = ink.lines[0];
+  const accent2 = ink.lines[1] || accent;
+  const elf = getDecorSet(state.decorSet).icons[0] || 'star';
+  const items = v('items').split('\n').map((l) => l.trim()).filter(Boolean);
+  const n = Math.max(0, state.card || 0);
+  const [name, detail] = split(items[Math.min(n, items.length - 1)] || '');
+  s.rect(14, 14, 972, 547, { r: 16, stroke: accent, w: 3 });
+  s.text(v('top').toLocaleUpperCase(locale), 60, 92, 26, 'andika', { color: accent, spacing: 4, maxW: 760 });
+  s.line(60, 112, 940, 112, 2, accent, { alpha: 0.6 });
+  s.icon(elf, 905, 70, 50, accent2, { stroke: 2 });
+  const nameLines = s.wrap(name, 66, 'playfair', 860, 700).slice(0, 2);
+  nameLines.forEach((line, i) => s.text(line, 60, 200 + i * 74, 66, 'playfair', { weight: 700, color: DARK, maxW: 880 }));
+  if (detail) s.wrap(detail, 34, 'playfair', 860).slice(0, 2).forEach((line, i) => s.text(line, 60, 220 + nameLines.length * 74 + i * 42, 34, 'playfair', { color: GRAY, maxW: 880 }));
+  s.line(60, 470, 940, 470, 1.5, accent, { alpha: 0.4 });
+  s.text(`${t('design.ticket.number')} ${String(n + 1).padStart(3, '0')}`, 60, 520, 22, 'elite', { color: GRAY });
+  s.text(v('bottom'), 940, 520, 26, 'andika', { color: accent, align: 'right', maxW: 640 });
+  return { items: s.items, overflow: false };
+}
+
+const DESIGNS = { prescription, ticket, boarding, certificate, diploma, wanted, coupon, santaLetter, wishList, santaReply, menuCard, placeCard, giftTag, doorSign, clueCard, eventPoster, smallCard };
 
 /** The drawing items of a template with its own design (state.formId), in sheet pixels. */
 export function buildDesign(state, page, ink, kind) {
@@ -889,6 +1017,21 @@ export function drawDesign(ctx, items) {
       drawPhotoFrame(ctx, it);
     } else if (it.t === 'matrix') {
       drawMatrix(ctx, it);
+    } else if (it.t === 'stripes') {
+      ctx.beginPath();
+      ctx.rect(it.x, it.y, it.w, it.h);
+      ctx.clip();
+      ctx.fillStyle = it.color;
+      const step = it.h * 0.9;
+      for (let sx = it.x - it.h; sx < it.x + it.w + it.h; sx += step * 2) {
+        ctx.beginPath();
+        ctx.moveTo(sx, it.y + it.h);
+        ctx.lineTo(sx + it.h, it.y);
+        ctx.lineTo(sx + it.h + step, it.y);
+        ctx.lineTo(sx + step, it.y + it.h);
+        ctx.closePath();
+        ctx.fill();
+      }
     } else if (it.t === 'poly') {
       ctx.strokeStyle = it.color;
       ctx.lineWidth = it.w;
