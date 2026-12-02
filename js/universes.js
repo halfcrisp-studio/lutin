@@ -1,10 +1,9 @@
 // Universes (themes) are plain configuration. Picking one sets everything at once
 // (font, colors, frame, decorations); every setting can be changed afterwards.
-// Every universe works for every kind of document: notes, invitations, templates
-// (the interface never hides or forces one). The site is about the elves only (02/12):
-// the other themes (parties, adventures, seasons…) were set aside, see the git tag
-// avant-recentrage-lutins. Adding one means adding an entry here and its label.
-export const UNIVERSE_GROUPS = ['noel'];
+// Every universe works for every kind of document: notes, invitations,
+// prescription, labels, cards (the interface never hides or forces one).
+// Adding one (Halloween, Petite Souris…) means adding an entry here and its label.
+export const UNIVERSE_GROUPS = ['noel', 'saisons', 'fete', 'aventure', 'heros', 'attentions'];
 
 const u = (id, group, palette, font, decorSet, placement, frame, frameStyle) => ({
   id, group, palette, font, decor: true, decorSet, placement, frame, frameStyle, frameColor: 'auto',
@@ -16,6 +15,40 @@ export const UNIVERSES = [
   u('neige', 'noel', 'givre', 'cinzel', 'flocons', 'scatter', true, 'double'),
   u('painepices', 'noel', 'pain', 'chewy', 'bonbons', 'corners', true, 'dots'),
   u('grognon', 'noel', 'grognon', 'freckle', 'grognon', 'corners', true, 'simple'),
+
+  u('halloween', 'saisons', 'halloween', 'freckle', 'halloween', 'scatter', true, 'dots'),
+  u('paques', 'saisons', 'paques', 'sniglet', 'paques', 'corners', true, 'festive'),
+  u('galette', 'saisons', 'galette', 'playfair', 'galette', 'corners', true, 'double'),
+  u('amour', 'saisons', 'amour', 'dancing', 'amour', 'scatter', true, 'festive'),
+  u('rentree', 'saisons', 'rentree', 'andika', 'rentree', 'corners', true, 'simple'),
+
+  u('anniversaire', 'fete', 'arc', 'chewy', 'anniversaire', 'corners', true, 'festive'),
+  u('pyjama', 'fete', 'pyjama', 'chewy', 'pyjama', 'corners', true, 'dots'),
+  u('deguisee', 'fete', 'fete', 'bungee', 'deguisee', 'scatter', false, 'simple'),
+  u('boum', 'fete', 'boum', 'righteous', 'boum', 'edges', true, 'simple'),
+  u('cirque', 'fete', 'cirque', 'bungee', 'cirque', 'edges', true, 'candy'),
+  u('gourmandises', 'fete', 'bonbons', 'lobster', 'gourmandises', 'scatter', true, 'festive'),
+
+  u('pirates', 'aventure', 'pirates', 'pirata', 'pirates', 'corners', true, 'dots'),
+  u('dino', 'aventure', 'dino', 'sniglet', 'dino', 'edges', false, 'simple'),
+  u('espace', 'aventure', 'espace', 'orbitron', 'espace', 'scatter', false, 'simple'),
+  u('sirenes', 'aventure', 'sirenes', 'pacifico', 'sirenes', 'corners', true, 'festive'),
+  u('chevaliers', 'aventure', 'chevaliers', 'almendra', 'chevaliers', 'corners', true, 'double'),
+  u('police', 'aventure', 'police', 'elite', 'police', 'corners', true, 'candy'),
+  u('voleurs', 'aventure', 'voleurs', 'bungee', 'voleurs', 'corners', true, 'candy'),
+  u('medecin', 'aventure', 'medecin', 'patrick', 'medecin', 'corners', true, 'simple'),
+
+  u('magie', 'heros', 'magie', 'hennypenny', 'magie', 'corners', true, 'double'),
+  u('princesse', 'heros', 'princesse', 'yeseva', 'conte', 'corners', true, 'festive'),
+  u('licorne', 'heros', 'licorne', 'pacifico', 'licorne', 'scatter', true, 'festive'),
+  u('superheros', 'heros', 'heros', 'bangers', 'heros', 'corners', true, 'simple'),
+  u('araignee', 'heros', 'araignee', 'bangers', 'toile', 'corners', true, 'simple'),
+  u('idoles', 'heros', 'idoles', 'bungee', 'musique', 'scatter', false, 'simple'),
+  u('chiots', 'heros', 'chiots', 'titan', 'pattes', 'edges', true, 'dots'),
+
+  u('retablissement', 'attentions', 'arc', 'chewy', 'retablissement', 'corners', true, 'dots'),
+  u('souris', 'attentions', 'souris', 'patrick', 'souris', 'corners', true, 'dots'),
+  u('jardin', 'attentions', 'jardin', 'sniglet', 'jardin', 'corners', true, 'festive'),
 ];
 
 export function getUniverse(id) {

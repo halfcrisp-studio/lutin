@@ -38,7 +38,7 @@ import { mulberry32 } from './color.js';
 //  list instead of typed (a list, or a function of the state) · "~art" a big line
 //  drawing to colour in (art: { field, share }) · "~grid" the photos of the 24 nights
 //  (grid: { share }) · mirror: the whole card drawn as in a mirror.
-export const FORM_GROUPS = ['lutin', 'scene', 'noel', 'fete', 'jeux', 'plans'];
+export const FORM_GROUPS = ['lutin', 'scene', 'noel', 'fete', 'jeux', 'plans', 'pratique'];
 
 const MAX_CARDS = 48;
 const clean = (text) => keepNumbersTogether(String(text).trim());
@@ -138,6 +138,7 @@ export const FORMS = {
     multiline: ['traits', 'warning'],
     elves: false,
     kids: false,
+    suggest: 'police',
     start: { format: 'a4', orientation: 'portrait', fillSheet: false },
     dynamic: { elf: (state) => state.signers?.[0] || '' },
     style: {},
@@ -187,6 +188,7 @@ export const FORMS = {
     multiline: ['address', 'treatment', 'footer'],
     elves: false,
     kids: true,
+    suggest: 'medecin',
     start: { format: 'a5', orientation: 'portrait', fillSheet: false },
     dynamic: {
       doctor: (state) => t('design.rx.doctor', { name: state.signers?.[0] || t('design.rx.doctorDefault') }),
@@ -646,6 +648,18 @@ export const FORMS = {
     start: { format: 'etiquette', orientation: 'landscape', fillSheet: true },
     style: {},
     centered: [],
+  },
+  retablissement: {
+    group: 'pratique',
+    fields: ['title', 'to', 'message', 'from'],
+    multiline: ['message'],
+    elves: false,
+    kids: false,
+    suggest: 'retablissement',
+    start: { format: 'a5', orientation: 'portrait', fillSheet: false },
+    style: { title: [1.25, 0], to: [0.8, 0.45], message: [0.8, 0.45], from: [0.7, 0.55] },
+    centered: ['title', 'to'],
+    right: ['from'],
   },
 };
 export const FORM_IDS = Object.keys(FORMS);
