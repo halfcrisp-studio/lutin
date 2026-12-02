@@ -15,6 +15,8 @@ canvas { display: block; }
 <div class="row" id="tk"></div>
 <div class="row" id="a1"></div>
 <div class="row" id="a2"></div>
+<div class="row" id="b1"></div>
+<div class="row" id="b2"></div>
 <script type="module">
 import { buildScene, drawScene } from '../js/render.js';
 import { loadAllFonts } from '../js/fonts.js';
@@ -43,6 +45,12 @@ show('a1', slotState('bons', 'grognon', { card: 4 }), 520, 'bon du lutin n° 5, 
 show('a2', slotState('adoption', 'lutins', { recipients: 1 }), 600, 'certificat d’adoption');
 show('a2', slotState('diplome', 'perenoel'), 600, 'diplôme');
 show('a2', slotState('recherche', 'lutins'), 420, 'avis de recherche');
+show('b1', slotState('lettrepn', 'perenoel'), 420, 'lettre au Père Noël');
+show('b1', slotState('listenoel', 'lutins'), 420, 'liste de Noël');
+show('b1', slotState('reponsepn', 'perenoel', { recipients: 1 }), 420, 'réponse du Père Noël');
+show('b1', slotState('menu', 'neige'), 420, 'menu');
+show('b2', slotState('marqueplace', 'perenoel'), 520, 'marque-place');
+show('b2', slotState('etiquette', 'lutins', { forms: { etiquette: { name: 'Mamie' } } }), 520, 'étiquette cadeau');
 </script>
 </body>
 </html>

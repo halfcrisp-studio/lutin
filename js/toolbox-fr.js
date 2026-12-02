@@ -328,20 +328,23 @@ export const FORM_EXAMPLES = {
     title: 'Lettre au Père Noël',
     hello: 'Cher Père Noël,',
     bye: 'Je t’embrasse très fort,',
+    address: 'Au Père Noël\nAtelier des jouets\nPôle Nord',
   },
   listenoel: {
     title: 'Ma liste de Noël',
     subtitle: 'J’ai été sage… presque tout le temps !',
     want: 'Je voudrais :',
     give: 'Et je voudrais offrir :',
+    sage: 'sage / très sage / presque sage',
   },
   reponsepn: {
-    header: 'Du Pôle Nord',
+    header: 'Bureau du Père Noël',
     hello: '{d:Cher enfant|Chers enfants},',
     body: 'J’ai bien reçu {d:ta lettre et je l’ai lue|vos lettres et je les ai lues} avec beaucoup d’attention.\nMes lutins m’ont raconté {d:tes|vos} plus belles bêtises, et surtout {d:ta|votre} gentillesse.\nJe ferai de mon mieux pour que Noël soit magique !',
     closing: 'Avec toute mon affection,',
     signer: 'Le Père Noël',
     ps: 'P.-S. Mes lutins {d:te|vous} surveillent… gentiment !',
+    date: '',
   },
   menu: {
     title: 'MENU DE NOËL',
@@ -350,6 +353,7 @@ export const FORM_EXAMPLES = {
     main: 'Plat : dinde aux marrons',
     dessert: 'Dessert : bûche de Noël',
     drinks: 'Boissons : chocolat chaud des lutins',
+    chef: 'Cuisiné avec amour par les lutins',
   },
   marqueplace: {
     top: 'Joyeux Noël',

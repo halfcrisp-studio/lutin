@@ -76,7 +76,17 @@ function sheet(page, refW, refH) {
       items.push({ t: 'line', x1: X(x1), y1: Y(y1), x2: X(x2), y2: Y(y2), w: w * k, color, dash: o.dash ? o.dash.map((d) => d * k) : null, alpha: o.alpha ?? 1 });
     },
     rect(x, y, w, h, o = {}) {
-      items.push({ t: 'rect', x: X(x), y: Y(y), w: w * k, h: h * k, r: (o.r || 0) * k, fill: o.fill || null, stroke: o.stroke || null, lw: (o.w || 2) * k, alpha: o.alpha ?? 1 });
+      items.push({ t: 'rect', x: X(x), y: Y(y), w: w * k, h: h * k, r: (o.r || 0) * k, fill: o.fill || null, stroke: o.stroke || null, lw: (o.w || 2) * k, alpha: o.alpha ?? 1, dash: o.dash ? o.dash.map((d) => d * k) : null });
+    },
+    /** A wavy line (postmark, string): `periods` waves over the width. */
+    wave(x, y, w, amp, lw, color, periods = 3) {
+      const points = [];
+      for (let i = 0; i <= 48; i++) points.push([X(x + (w * i) / 48), Y(y + amp * Math.sin((Math.PI * 2 * periods * i) / 48))]);
+      items.push({ t: 'poly', points, w: lw * k, color });
+    },
+    /** A gift tag: a card whose left end is cut to a point. */
+    tag(x, y, w, h, point, color, lw) {
+      items.push({ t: 'tag', x: X(x), y: Y(y), w: w * k, h: h * k, point: point * k, r: 24 * k, color, lw: lw * k });
     },
     circle(x, y, r, o = {}) {
       items.push({ t: 'circle', x: X(x), y: Y(y), r: r * k, fill: o.fill || null, stroke: o.stroke || null, lw: (o.w || 2) * k, alpha: o.alpha ?? 1 });
@@ -501,7 +511,185 @@ function coupon(state, page, ink, v) {
   return { items: s.items, overflow: false };
 }
 
-const DESIGNS = { prescription, ticket, boarding, certificate, diploma, wanted, coupon };
+/** A postage stamp (dotted edge, the elf drawing, a value) and its round postmark with wavy lines. */
+function postage(s, x, y, w, h, accent, accent2, elf, label, value) {
+  s.rect(x, y, w, h, { stroke: accent, w: 6, dash: [1, 12] });
+  s.rect(x + 12, y + 12, w - 24, h - 24, { stroke: accent, w: 2.5 });
+  s.icon(elf, x + w / 2, y + h * 0.45, h * 0.42, accent, { stroke: 2 });
+  s.text(value, x + w / 2, y + h - 26, 20, 'bungee', { color: accent, align: 'center', maxW: w - 30 });
+  s.circle(x - 40, y + h * 0.62, 66, { stroke: accent2, w: 3, alpha: 0.7 });
+  s.ring(`${label} ✦ `, x - 40, y + h * 0.62, 50, 14, 'andika', accent2, { alpha: 0.75, rot: 0.3 });
+  for (let i = 0; i < 3; i++) s.wave(x - 120, y + h * 0.42 + i * 22, 210, 6, 3, accent2);
+}
+
+/** The letter to Santa: address, stamp and postmark, a red margin and writing lines, the goodbye and the signature line. */
+function santaLetter(state, page, ink, v) {
+  const s = sheet(page, 1000, 1414);
+  const accent = ink.lines[0];
+  const accent2 = ink.lines[1] || accent;
+  const elf = getDecorSet(state.decorSet).icons[0] || 'star';
+  v('address').split('\n').filter(Boolean).slice(0, 3).forEach((line, i) => s.text(line, 90, 120 + i * 38, i ? 28 : 34, i ? 'elite' : 'patrick', { color: i ? DARK : PEN, maxW: 520 }));
+  postage(s, 790, 70, 140, 170, accent, accent2, elf, t('design.letter.postmark'), t('design.letter.stamp'));
+  s.text(v('title'), 500, 330, 72, 'dancing', { weight: 700, color: accent, align: 'center', maxW: 820 });
+  s.text(v('hello'), 150, 440, 42, 'patrick', { color: PEN, maxW: 760 });
+  // School paper: a red margin and grey lines to write on.
+  s.line(120, 400, 120, 1300, 2, '#d64545', { alpha: 0.8 });
+  for (let i = 0; i < 12; i++) s.line(80, 510 + i * 58, 920, 510 + i * 58, 1.3, '#9aa3ad', { alpha: 0.8 });
+  s.text(v('bye'), 150, 1250, 38, 'patrick', { color: PEN, maxW: 600 });
+  s.text(t('design.letter.signed'), 560, 1330, 22, 'andika', { color: GRAY });
+  s.line(660, 1334, 920, 1334, 1.5, '#9aa3ad');
+  s.icon(elf, 80, 1350, 44, accent2, { stroke: 2, alpha: 0.8 });
+  return { items: s.items, overflow: false };
+}
+
+/** The wish list: name and age to fill, "this year I was…" boxes, wishes and gifts to give with boxes and lines, a drawing frame. */
+function wishList(state, page, ink, v) {
+  const s = sheet(page, 1000, 1414);
+  const accent = ink.lines[0];
+  const accent2 = ink.lines[1] || accent;
+  const elf = getDecorSet(state.decorSet).icons[0] || 'star';
+  s.icon(elf, 110, 120, 80, accent2, { stroke: 2 });
+  s.icon(elf, 890, 120, 80, accent2, { stroke: 2 });
+  s.text(v('title'), 500, 150, 80, 'dancing', { weight: 700, color: accent, align: 'center', maxW: 640 });
+  s.text(v('subtitle'), 500, 205, 30, 'patrick', { color: GRAY, align: 'center', maxW: 760 });
+  const label = (text, x, y, lineTo) => {
+    const w = s.width(text, 24, 'andika');
+    s.text(text, x, y, 24, 'andika', { color: DARK });
+    s.line(x + w + 10, y + 4, lineTo, y + 4, 1.4, '#9aa3ad');
+  };
+  label(t('design.list.name'), 90, 290, 620);
+  label(t('design.list.age'), 650, 290, 910);
+  s.text(t('design.list.was'), 90, 360, 24, 'andika', { color: DARK });
+  let x = 90 + s.width(t('design.list.was'), 24, 'andika') + 24;
+  for (const option of v('sage').split('/').map((o) => o.trim()).filter(Boolean).slice(0, 3)) {
+    s.rect(x, 336, 28, 28, { r: 5, stroke: accent, w: 2.5 });
+    s.text(option, x + 40, 360, 26, 'patrick', { color: PEN });
+    x += 40 + s.width(option, 26, 'patrick') + 34;
+  }
+  const section = (title, y, rows) => {
+    s.text(title, 90, y, 34, 'patrick', { color: accent, maxW: 820 });
+    for (let i = 0; i < rows; i++) {
+      const ry = y + 58 + i * 62;
+      s.rect(90, ry - 26, 30, 30, { r: 6, stroke: accent, w: 2.5 });
+      s.line(140, ry + 4, 910, ry + 4, 1.4, '#9aa3ad');
+    }
+    return y + 58 + rows * 62;
+  };
+  const end = section(v('want'), 450, 8);
+  section(v('give'), end + 40, 3);
+  s.rect(620, 1190, 290, 170, { r: 14, stroke: accent2, w: 2.5, dash: [10, 8] });
+  s.text(t('design.list.drawing'), 765, 1282, 20, 'andika', { color: GRAY, align: 'center', maxW: 260 });
+  return { items: s.items, overflow: false };
+}
+
+/** Santa's reply on the letterhead of his office: seal, date, the letter in handwriting, signature, "approved" stamp, address. */
+function santaReply(state, page, ink, v) {
+  const s = sheet(page, 1000, 1414);
+  const accent = ink.lines[0];
+  const accent2 = ink.lines[1] || accent;
+  s.seal(500, 110, 54, accent);
+  s.icon('star', 500, 110, 40, WHITE, { stroke: 2.4 });
+  s.text(v('header').toLocaleUpperCase(locale), 500, 245, 34, 'cinzel', { weight: 700, color: accent, align: 'center', spacing: 3, maxW: 820 });
+  s.line(120, 272, 880, 272, 2.5, accent);
+  s.line(120, 281, 880, 281, 1, accent, { alpha: 0.6 });
+  s.text(v('date'), 880, 340, 26, 'andika', { color: GRAY, align: 'right', maxW: 500 });
+  s.text(v('hello'), 120, 410, 46, 'patrick', { color: PEN, maxW: 760 });
+  let y = 480;
+  let size = 36;
+  const body = v('body');
+  for (const f of [1, 0.9, 0.8, 0.72]) {
+    const lines = s.wrap(body, 36 * f, 'patrick', 760);
+    if (480 + lines.length * 36 * f * 1.35 <= 1010 || f === 0.72) {
+      size = 36 * f;
+      for (const line of lines) {
+        s.text(line, 120, y, size, 'patrick', { color: PEN });
+        y += size * 1.35;
+      }
+      break;
+    }
+  }
+  s.text(v('closing'), 120, Math.max(y + 40, 1060), 36, 'patrick', { color: PEN, maxW: 600 });
+  s.text(v('signer'), 690, 1170, 76, 'dancing', { weight: 700, color: accent, align: 'center', rot: -0.08, maxW: 420 });
+  s.circle(250, 1200, 78, { stroke: accent2, w: 4, alpha: 0.7 });
+  s.ring(`${t('design.reply.approved')} ✦ `, 250, 1200, 60, 16, 'andika', accent2, { rot: -0.4, alpha: 0.75 });
+  s.icon('sparkles', 250, 1200, 48, accent2, { stroke: 2, alpha: 0.75 });
+  s.wrap(v('ps'), 26, 'patrick', 760).slice(0, 2).forEach((line, i) => s.text(line, 120, 1300 + i * 34, 26, 'patrick', { color: PEN }));
+  s.line(120, 1362, 880, 1362, 1, accent, { alpha: 0.5 });
+  s.text(t('design.reply.address'), 500, 1390, 18, 'andika', { color: GRAY, align: 'center' });
+  return { items: s.items, overflow: false };
+}
+
+/** A restaurant menu: big title, subtitle, an ornament, each course ("Course : dish") with its little title, the chef. */
+function menuCard(state, page, ink, v) {
+  const s = sheet(page, 1000, 1414);
+  const accent = ink.lines[0];
+  const accent2 = ink.lines[1] || accent;
+  const elf = getDecorSet(state.decorSet).icons[0] || 'star';
+  s.rect(40, 40, 920, 1334, { r: 20, stroke: accent, w: 4 });
+  s.rect(58, 58, 884, 1298, { r: 12, stroke: accent, w: 1.5, alpha: 0.6 });
+  s.text(v('title'), 500, 225, 84, 'cinzel', { weight: 700, color: accent, align: 'center', spacing: 6, maxW: 740 });
+  s.text(v('subtitle'), 500, 300, 46, 'dancing', { weight: 700, color: accent2, align: 'center', maxW: 780 });
+  const ornament = (y) => {
+    s.line(250, y, 450, y, 2, accent, { alpha: 0.7 });
+    s.line(550, y, 750, y, 2, accent, { alpha: 0.7 });
+    s.icon(elf, 500, y, 52, accent, { stroke: 2 });
+  };
+  ornament(370);
+  let y = 480;
+  for (const key of ['starter', 'main', 'dessert', 'drinks']) {
+    const [course, dish] = split(v(key));
+    if (!course) continue;
+    if (dish) s.text(course.toLocaleUpperCase(locale), 500, y, 24, 'andika', { color: accent2, align: 'center', spacing: 5 });
+    s.wrap(dish || course, 46, 'playfair', 760).slice(0, 2).forEach((line, i) => s.text(line, 500, y + 62 + i * 54, 46, 'playfair', { color: DARK, align: 'center' }));
+    y += 210;
+    if (key !== 'drinks') s.icon('star', 500, y - 60, 22, accent, { stroke: 2, alpha: 0.6 });
+  }
+  ornament(1270);
+  s.text(v('chef'), 500, 1325, 30, 'dancing', { weight: 700, color: PEN, align: 'center', maxW: 760 });
+  return { items: s.items, overflow: false };
+}
+
+/** A place card to fold in two: the name upright below the fold, upside down above it, so it reads from both sides. */
+function placeCard(state, page, ink, v) {
+  const s = sheet(page, 1000, 575);
+  const accent = ink.lines[0];
+  const accent2 = ink.lines[1] || accent;
+  const elf = getDecorSet(state.decorSet).icons[0] || 'star';
+  const names = v('names').split('\n').map((l) => l.trim()).filter(Boolean);
+  const name = names[Math.min(Math.max(0, state.card || 0), names.length - 1)] || '';
+  s.rect(14, 14, 972, 547, { r: 20, stroke: accent, w: 3 });
+  s.line(30, 287, 970, 287, 2, GRAY, { dash: [12, 10], alpha: 0.6 });
+  s.text(t('design.place.fold'), 500, 280, 14, 'andika', { color: GRAY, align: 'center', alpha: 0.7 });
+  const half = (cy, rot) => {
+    const flip = rot ? -1 : 1;
+    s.text(v('top'), 500, cy - 70 * flip, 26, 'andika', { color: accent2, align: 'center', rot, baseline: 'middle', maxW: 700, spacing: 2 });
+    s.text(name, 500, cy + 18 * flip, 92, state.fontId, { color: accent, align: 'center', rot, baseline: 'middle', maxW: 760 });
+    s.icon(elf, 90, cy, 56, accent2, { stroke: 2, rot });
+    s.icon(elf, 910, cy, 56, accent2, { stroke: 2, rot });
+  };
+  half(150, Math.PI);
+  half(425, 0);
+  return { items: s.items, overflow: false };
+}
+
+/** A gift tag: a label cut to a point with a hole and its string; "For", the name in big, "from the elves". */
+function giftTag(state, page, ink, v) {
+  const s = sheet(page, 1000, 575);
+  const accent = ink.lines[0];
+  const accent2 = ink.lines[1] || accent;
+  const elf = getDecorSet(state.decorSet).icons[0] || 'star';
+  s.tag(30, 40, 940, 495, 150, accent, 5);
+  s.circle(115, 287, 26, { stroke: accent, w: 4 });
+  s.wave(10, 287, 80, 10, 1.5, accent2, 4);
+  s.text(v('top'), 610, 175, 34, 'andika', { color: accent2, align: 'center', maxW: 600, spacing: 2 });
+  s.text(v('name'), 610, 320, 110, state.fontId, { color: accent, align: 'center', baseline: 'middle', maxW: 640 });
+  s.text(v('bottom'), 610, 450, 30, 'dancing', { weight: 700, color: PEN, align: 'center', maxW: 600 });
+  s.icon(elf, 880, 110, 50, accent2, { stroke: 2 });
+  s.icon('sparkles', 330, 470, 36, accent2, { stroke: 2 });
+  return { items: s.items, overflow: false };
+}
+
+const DESIGNS = { prescription, ticket, boarding, certificate, diploma, wanted, coupon, santaLetter, wishList, santaReply, menuCard, placeCard, giftTag };
 
 /** The drawing items of a template with its own design (state.formId), in sheet pixels. */
 export function buildDesign(state, page, ink, kind) {
@@ -689,6 +877,10 @@ export function drawDesign(ctx, items) {
       if (it.stroke) {
         ctx.strokeStyle = it.stroke;
         ctx.lineWidth = it.lw;
+        if (it.dash) {
+          ctx.setLineDash(it.dash);
+          ctx.lineCap = 'round';
+        }
         ctx.stroke();
       }
     } else if (it.t === 'seal') {
@@ -697,6 +889,29 @@ export function drawDesign(ctx, items) {
       drawPhotoFrame(ctx, it);
     } else if (it.t === 'matrix') {
       drawMatrix(ctx, it);
+    } else if (it.t === 'poly') {
+      ctx.strokeStyle = it.color;
+      ctx.lineWidth = it.w;
+      ctx.lineCap = 'round';
+      ctx.lineJoin = 'round';
+      ctx.beginPath();
+      it.points.forEach(([px, py], i) => (i ? ctx.lineTo(px, py) : ctx.moveTo(px, py)));
+      ctx.stroke();
+    } else if (it.t === 'tag') {
+      const { x, y, w, h, point, r } = it;
+      ctx.beginPath();
+      ctx.moveTo(x + point, y);
+      ctx.lineTo(x + w - r, y);
+      ctx.arcTo(x + w, y, x + w, y + r, r);
+      ctx.lineTo(x + w, y + h - r);
+      ctx.arcTo(x + w, y + h, x + w - r, y + h, r);
+      ctx.lineTo(x + point, y + h);
+      ctx.lineTo(x, y + h / 2);
+      ctx.closePath();
+      ctx.strokeStyle = it.color;
+      ctx.lineWidth = it.lw;
+      ctx.lineJoin = 'round';
+      ctx.stroke();
     } else if (it.t === 'ticket') {
       ticketPath(ctx, it);
       ctx.strokeStyle = it.color;

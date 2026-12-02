@@ -330,20 +330,23 @@ export const FORM_EXAMPLES = {
     title: 'Letter to Santa',
     hello: 'Dear Santa,',
     bye: 'Lots of love,',
+    address: 'To Santa Claus\nToy Workshop\nNorth Pole',
   },
   listenoel: {
     title: 'My Christmas list',
     subtitle: "I've been good… almost all the time!",
     want: 'I would like:',
     give: 'And I would like to give:',
+    sage: 'good / very good / almost good',
   },
   reponsepn: {
-    header: 'From the North Pole',
+    header: 'Santa’s Office',
     hello: '{d:Dear child|Dear children},',
     body: 'I received {d:your letter and read it|your letters and read them} with great care.\nMy elves told me about your funniest antics, and most of all about your kindness.\nI will do my best to make Christmas magical!',
     closing: 'With all my love,',
     signer: 'Santa Claus',
     ps: 'P.S. My elves are watching you… in a friendly way!',
+    date: '',
   },
   menu: {
     title: 'CHRISTMAS MENU',
@@ -352,6 +355,7 @@ export const FORM_EXAMPLES = {
     main: 'Main course: turkey with chestnuts',
     dessert: 'Dessert: Yule log cake',
     drinks: "Drinks: the elves' hot chocolate",
+    chef: 'Cooked with love by the elves',
   },
   marqueplace: {
     top: 'Merry Christmas',

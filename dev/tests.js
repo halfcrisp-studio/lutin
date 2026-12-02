@@ -149,7 +149,7 @@ check('sets: coupons, place cards, treasure hunt', isSet('bons') && isSet('marqu
 check('sets: one card per line, a final card for the hunt', formCount(setState('chasse', { chasse: { clues: 'a\nb\nc', final: '' } })) === 3 && formCount(setState('chasse', { chasse: { clues: 'a\nb\nc', final: 'Bravo' } })) === 4 && formCount(setState('bons', { bons: { items: '' } })) === 1);
 check('sets: each card has its own text and the right number', formBlocks(setState('chasse'), {}).some((b) => (b.paragraphs || []).some((p) => p.includes(`${FORM_EXAMPLES.chasse.step}1`))) && formBlocks({ ...setState('chasse'), card: 2 }, {}).some((b) => (b.paragraphs || []).some((p) => p.includes(`${FORM_EXAMPLES.chasse.step}3`))));
 check('sets: the treasure hunt carries no signature', !formBlocks(setState('chasse'), { signature: ['Signé A'] }).some((b) => b.signature));
-check('templates: lines and photo are not fields', FORM_IDS.every((id) => editableFields(FORMS[id]).every((k) => !k.startsWith('~'))) && formBlocks(setState('lettrepn'), {}).filter((b) => b.rules).length === 2);
+check('templates: lines and photo are not fields', FORM_IDS.every((id) => editableFields(FORMS[id]).every((k) => !k.startsWith('~'))));
 check('templates: the plan and the list are computed, unless typed', formValue({ ...setState('plan'), plan: { 1: 'frigo' } }, 'plan', 'list').startsWith(`1. ${idea('frigo').title}`) && formValue({ ...setState('plan', { plan: { list: 'à moi' } }), plan: { 1: 'frigo' } }, 'plan', 'list') === 'à moi');
 
 // ---- Secret messages, colouring page, letter banner, album of the nights ----
@@ -256,6 +256,10 @@ check('code: a choice is always one of the options', formValue(withForms('code',
   const offers = String(FORM_EXAMPLES.bons.items).split('\n');
   check('designs: boarding pass, certificate, diploma, wanted poster and coupons are real documents', ['billet', 'adoption', 'diplome', 'recherche', 'bons'].every((id) => FORMS[id].design && buildScene(slotState(id, 'lutins')).design?.length > 10) &&
     texts2('billet').includes('Lutin Farceur') && texts2('recherche').some((x) => x.includes('LUTIN FARCEUR')) && texts2('bons', { card: 2 }).join(' ').includes(offers[2]) && texts2('bons', { card: 2 }).some((x) => x.includes('003')));
+  // Batch B: the Christmas papers draw their own document; a place card shows its name twice (upright and upside down).
+  const place = buildScene(slotState('marqueplace', 'lutins', { card: 1 })).design.filter((it) => it.t === 'text' && it.text === String(FORM_EXAMPLES.marqueplace.names).split('\n')[1]);
+  check('designs: letter and list to Santa, his reply, the menu, place cards and gift tags are real documents', ['lettrepn', 'listenoel', 'reponsepn', 'menu', 'marqueplace', 'etiquette'].every((id) => FORMS[id].design && buildScene(slotState(id, 'lutins')).design?.length > 6) &&
+    place.length === 2 && place.some((it) => Math.abs(it.rot - Math.PI) < 0.01) && place.some((it) => !it.rot));
   check('ticket: as many as asked, the seat number and the ticket number go up', formCount(withForms('ticket', { ticket: { count: '6' } })) === 6 && ticketSeat('12', 3) === '15' && ticketSeat('B12', 1) === 'B13' && ticketSeat('A', 2) === 'A' && ticketNumber('000247', 2) === '000249' && ticketNumber('N° 99', 1) === '100');
 }
 check('code: the clue follows the code, unless typed', formValue(setState('code'), 'code', 'hint') !== formValue(withForms('code', { code: { mode: 'mirror' } }), 'code', 'hint') && formValue(withForms('code', { code: { hint: 'à moi' } }), 'code', 'hint') === 'à moi');
