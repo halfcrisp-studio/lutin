@@ -43,6 +43,7 @@ export const DECOR_SETS = [
   { id: 'cirque', icons: ['circus-tent', 'star', 'drum', 'popcorn', 'ticket', 'balloon', 'party-popper'] },
   { id: 'jardin', icons: ['flower-2', 'butterfly', 'ladybug', 'sprout', 'leaf', 'sun', 'bird', 'droplets'] },
   { id: 'gourmandises', icons: ['ice-cream-cone', 'donut', 'cupcake', 'lollipop', 'candy', 'cherry', 'cake-slice', 'cookie'] },
+  { id: 'fastfood', icons: ['hamburger', 'french-fries', 'cup-soda', 'pizza', 'hot-dog', 'ice-cream-cone', 'sandwich'] },
 ];
 export const FRAME_STYLES = ['candy', 'simple', 'double', 'dots', 'festive'];
 export const PLACEMENTS = ['corners', 'edges', 'scatter'];

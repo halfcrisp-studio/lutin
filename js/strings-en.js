@@ -351,6 +351,7 @@ export default {
   'universe.police': 'Police',
   'universe.voleurs': 'Robbers',
   'universe.medecin': 'Doctors and Nurses',
+  'universe.fastfood': 'Fast Food',
 
   'names.placeholder': 'Elf’s name',
   'names.add': 'Add',
@@ -448,6 +449,7 @@ export default {
   'palette.souris': 'Tooth Fairy',
   'palette.jardin': 'Garden',
   'palette.halloween': 'Pumpkin',
+  'palette.fastfood': 'Ketchup & Mustard',
 
   'layout.sheet': 'The sheet',
   'layout.text': 'The text',
@@ -532,6 +534,7 @@ export default {
   'decor.set.cirque': 'Circus (big top)',
   'decor.set.jardin': 'Garden (flowers, butterfly)',
   'decor.set.gourmandises': 'Sweet treats (ice cream, donut)',
+  'decor.set.fastfood': 'Fast food (burger, fries)',
 
   'common.on': 'Yes',
   'common.off': 'No',
@@ -665,6 +668,11 @@ export default {
   'tools.preset.cartons.chocolat': 'North Pole bills',
   'tools.preset.cartons.spa': 'Spa tickets',
   'tools.preset.cartons.bisous': 'Kiss tickets',
+  'tools.preset.affiche.fastfood': 'Fast food',
+  'tools.preset.cartons.fastfood': 'Order tickets',
+  'tools.preset.label.menu': 'Which menu?',
+  'tools.preset.menu.noel': 'Christmas Eve',
+  'tools.preset.menu.fastfood': 'Elf fast food',
   'tools.preset.etiquette.renne': 'Reindeer poop',
   'tools.preset.etiquette.ouvrir': 'Open on…',
   'tools.set.hint.cartons': 'One card per line: cut them out and set one in front of each thing in the scene.',

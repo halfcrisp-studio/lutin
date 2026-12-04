@@ -55,6 +55,7 @@ export const PALETTES = [
   { id: 'cirque', group: 'universe', colors: ['#C62828', '#B26A00', '#1565C0', '#2E7D32', '#6A1B9A'] },
   { id: 'souris', group: 'universe', colors: ['#5C6BC0', '#D81B60', '#00897B', '#8D6E63'] },
   { id: 'jardin', group: 'universe', colors: ['#2E7D32', '#C2185B', '#6A1B9A', '#E65100'] },
+  { id: 'fastfood', group: 'universe', colors: ['#C62828', '#B26A00', '#2E7D32', '#5D4037'] },
 ];
 
 export function getPalette(id) {

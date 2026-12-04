@@ -350,6 +350,7 @@ export default {
   'universe.police': 'Police',
   'universe.voleurs': 'Voleurs',
   'universe.medecin': 'Médecins et Infirmiers',
+  'universe.fastfood': 'Fast-food',
 
   'names.placeholder': 'Nom du lutin',
   'names.add': 'Ajouter',
@@ -447,6 +448,7 @@ export default {
   'palette.souris': 'Petite Souris',
   'palette.jardin': 'Jardin',
   'palette.halloween': 'Citrouille',
+  'palette.fastfood': 'Ketchup-moutarde',
 
   'layout.sheet': 'La feuille',
   'layout.text': 'Le texte',
@@ -531,6 +533,7 @@ export default {
   'decor.set.cirque': 'Cirque (chapiteau)',
   'decor.set.jardin': 'Jardin (fleurs, papillon)',
   'decor.set.gourmandises': 'Gourmandises (glace, beignet)',
+  'decor.set.fastfood': 'Fast-food (burger, frites)',
 
   'common.on': 'Oui',
   'common.off': 'Non',
@@ -664,6 +667,11 @@ export default {
   'tools.preset.cartons.chocolat': 'Billets du Pôle Nord',
   'tools.preset.cartons.spa': 'Tickets du spa',
   'tools.preset.cartons.bisous': 'Tickets bisou',
+  'tools.preset.affiche.fastfood': 'Fast-food',
+  'tools.preset.cartons.fastfood': 'Tickets de commande',
+  'tools.preset.label.menu': 'Quel menu ?',
+  'tools.preset.menu.noel': 'Réveillon de Noël',
+  'tools.preset.menu.fastfood': 'Fast-food des lutins',
   'tools.preset.etiquette.renne': 'Crottes de renne',
   'tools.preset.etiquette.ouvrir': 'À ouvrir le…',
   'tools.set.hint.cartons': 'Un carton par ligne : à découper et à poser devant chaque objet de la scène.',

@@ -10,7 +10,7 @@ Générateur de petits mots de lutins à imprimer (le site ne parle que des luti
 
 - **En haut, toujours visible**, deux entrées : *Créer* (on choisit d'abord le document dans « Changer de document » : le mot des lutins, l'invitation, l'ordonnance, le ticket, les jeux… ; le mot peut partir d'un texte tout prêt, les lettres des grands moments) et *Idées* (idée du soir, SOS « j'ai oublié », plan des 24 soirs et courses, album photo, mes idées, rappels agenda).
 - **Sous l'aperçu**, les mêmes cinq onglets pour tout : *Contenu* · *Thème* · *Style* · *Décor* · *Format*. Des pastilles montrent le thème et le format en cours, avec *Agrandir*, *Partager* et *Historique*.
-- **Chaque document garde son propre look** (thème, police, couleurs, cadre, format) ; les 34 thèmes (dont médecins, police, pirates) et tous les formats marchent partout.
+- **Chaque document garde son propre look** (thème, police, couleurs, cadre, format) ; les 35 thèmes (dont médecins, police, pirates, fast-food) et tous les formats marchent partout.
 - **Les ensembles** (10 bons du lutin, marque-places, indices d'une chasse au trésor, les 7 prochains soirs, les 4 lettres du mois) se parcourent carte par carte sous l'aperçu et s'impriment en une fois, plusieurs cartes par feuille.
 
 ## Lancer en local

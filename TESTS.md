@@ -90,6 +90,10 @@ Vérifié sans appareil : rendu des thèmes et des options (planches `dev/galler
 - Cocher « QR code magique », imprimer le mot (ou l’afficher en grand) et le scanner avec l’appareil photo d’un iPhone puis d’un Android : le site s’ouvre et le message s’écrit lettre par lettre, puis la signature.
 - Un message long (une dizaine de lignes) donne un QR code plus dense : il se lit encore une fois imprimé en A5.
 
+## Séance 12 : fast-food (5 min)
+- Thème Fast-food sur un mot : le cadre rayé, les burgers et les frites se voient bien ; le jaune moutarde reste lisible une fois imprimé.
+- Idées > « Le fast-food des lutins » : l’affiche, le menu et les tickets s’ouvrent remplis ; Menu > « Réveillon de Noël » remet le menu de Noël.
+
 ## Séance 11 : souvenirs (10 min, deux téléphones)
 - Idées > Album > « Enregistrer mes souvenirs » : un fichier .json se télécharge ; sur l’autre téléphone, « Retrouver mes souvenirs » le recharge (plan, idées, photos) après confirmation.
 - Idées > Plan > « Envoyer le plan à l’autre parent » : le lien s’ouvre sur l’autre téléphone, demande confirmation, et le plan reçu s’affiche.
