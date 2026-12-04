@@ -352,6 +352,7 @@ export default {
   'universe.voleurs': 'Robbers',
   'universe.medecin': 'Doctors and Nurses',
   'universe.fastfood': 'Fast Food',
+  'universe.course': 'The Great Race',
 
   'names.placeholder': 'Elf’s name',
   'names.add': 'Add',
@@ -450,6 +451,7 @@ export default {
   'palette.jardin': 'Garden',
   'palette.halloween': 'Pumpkin',
   'palette.fastfood': 'Ketchup & Mustard',
+  'palette.course': 'Grand Prix',
 
   'layout.sheet': 'The sheet',
   'layout.text': 'The text',
@@ -488,6 +490,7 @@ export default {
   'decor.frame.double': 'Double',
   'decor.frame.dots': 'Dotted',
   'decor.frame.festive': 'Festive',
+  'decor.frame.damier': 'Checkered',
   'decor.frameColor': 'Frame color',
   'decor.frameColor.auto': 'Like the text',
   'decor.frameColor.custom': 'Other color',
@@ -535,6 +538,7 @@ export default {
   'decor.set.jardin': 'Garden (flowers, butterfly)',
   'decor.set.gourmandises': 'Sweet treats (ice cream, donut)',
   'decor.set.fastfood': 'Fast food (burger, fries)',
+  'decor.set.course': 'Race (sleigh, kart, trophy)',
 
   'common.on': 'Yes',
   'common.off': 'No',
@@ -609,6 +613,8 @@ export default {
   'tools.preset.banderole.noel': 'Merry Christmas',
   'tools.preset.banderole.lutin': 'Welcome Elf',
   'tools.preset.banderole.bravo': 'Hooray',
+  'tools.preset.banderole.depart': 'Start',
+  'tools.preset.banderole.arrivee': 'Finish',
 
   'tools.form.album': 'Poster of the 24 nights',
   'tools.form.album.desc': 'All the album photos on one page',
@@ -673,6 +679,8 @@ export default {
   'tools.preset.label.menu': 'Which menu?',
   'tools.preset.menu.noel': 'Christmas Eve',
   'tools.preset.menu.fastfood': 'Elf fast food',
+  'tools.preset.affiche.course': 'Great race',
+  'tools.preset.cartons.course': 'Race bibs',
   'tools.preset.etiquette.renne': 'Reindeer poop',
   'tools.preset.etiquette.ouvrir': 'Open on…',
   'tools.set.hint.cartons': 'One card per line: cut them out and set one in front of each thing in the scene.',
@@ -810,6 +818,7 @@ export default {
   'tools.preset.ticket.cinema': 'Movie',
   'tools.preset.ticket.concert': 'Concert',
   'tools.preset.ticket.spectacle': 'Stuffed animal show',
+  'tools.preset.ticket.course': 'Great race',
   'design.rx.doctor': 'Dr. {name}',
   'design.rx.doctorDefault': 'Elf',
   'design.rx.date': '{date}',

@@ -44,6 +44,8 @@ ICONS = [
     "ice-cream-cone", "donut", "cupcake", "cake-slice", "cherry", "coins",
     # fast food
     "hamburger", "pizza", "cup-soda", "sandwich",
+    # the great race
+    "trophy", "medal", "timer",
 ]
 # our name -> (Iconify prefix, icon name, indexes of drawn elements to drop)
 ICONIFY = {
@@ -83,6 +85,12 @@ ICONIFY = {
     # fast food
     "french-fries": ("iconoven", "french-fries", []),
     "hot-dog": ("lucide-lab", "hot-dog", []),
+    # the great race
+    "sleigh": ("iconoven", "sleigh", []),
+    "race-car": ("iconoven", "race-car", []),
+    "flag-checkered": ("iconoven", "flag-checkered", []),
+    "sled": ("iconoven", "sled", []),
+    "go-kart": ("uix", "go-kart-pedal", []),
 }
 CREDIT = {"iconoven": "IconOven, MIT", "lucide-lab": "Lucide Lab, ISC", "iconmind": "IconMind, MIT", "uix": "UIX Icons, MIT"}
 ROOT = pathlib.Path(__file__).resolve().parent.parent

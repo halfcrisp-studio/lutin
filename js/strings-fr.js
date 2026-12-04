@@ -351,6 +351,7 @@ export default {
   'universe.voleurs': 'Voleurs',
   'universe.medecin': 'Médecins et Infirmiers',
   'universe.fastfood': 'Fast-food',
+  'universe.course': 'La grande course',
 
   'names.placeholder': 'Nom du lutin',
   'names.add': 'Ajouter',
@@ -449,6 +450,7 @@ export default {
   'palette.jardin': 'Jardin',
   'palette.halloween': 'Citrouille',
   'palette.fastfood': 'Ketchup-moutarde',
+  'palette.course': 'Grand prix',
 
   'layout.sheet': 'La feuille',
   'layout.text': 'Le texte',
@@ -487,6 +489,7 @@ export default {
   'decor.frame.double': 'Double',
   'decor.frame.dots': 'Pointillés',
   'decor.frame.festive': 'Festif',
+  'decor.frame.damier': 'Damier',
   'decor.frameColor': 'Couleur du cadre',
   'decor.frameColor.auto': 'Comme le texte',
   'decor.frameColor.custom': 'Autre couleur',
@@ -534,6 +537,7 @@ export default {
   'decor.set.jardin': 'Jardin (fleurs, papillon)',
   'decor.set.gourmandises': 'Gourmandises (glace, beignet)',
   'decor.set.fastfood': 'Fast-food (burger, frites)',
+  'decor.set.course': 'Course (traîneau, kart, coupe)',
 
   'common.on': 'Oui',
   'common.off': 'Non',
@@ -608,6 +612,8 @@ export default {
   'tools.preset.banderole.noel': 'Joyeux Noël',
   'tools.preset.banderole.lutin': 'Bienvenue Lutin',
   'tools.preset.banderole.bravo': 'Bravo',
+  'tools.preset.banderole.depart': 'Départ',
+  'tools.preset.banderole.arrivee': 'Arrivée',
 
   'tools.form.album': 'Affiche des 24 nuits',
   'tools.form.album.desc': 'Toutes les photos de l’album sur une page',
@@ -672,6 +678,8 @@ export default {
   'tools.preset.label.menu': 'Quel menu ?',
   'tools.preset.menu.noel': 'Réveillon de Noël',
   'tools.preset.menu.fastfood': 'Fast-food des lutins',
+  'tools.preset.affiche.course': 'Grande course',
+  'tools.preset.cartons.course': 'Dossards de course',
   'tools.preset.etiquette.renne': 'Crottes de renne',
   'tools.preset.etiquette.ouvrir': 'À ouvrir le…',
   'tools.set.hint.cartons': 'Un carton par ligne : à découper et à poser devant chaque objet de la scène.',
@@ -809,6 +817,7 @@ export default {
   'tools.preset.ticket.cinema': 'Cinéma',
   'tools.preset.ticket.concert': 'Concert',
   'tools.preset.ticket.spectacle': 'Spectacle de doudous',
+  'tools.preset.ticket.course': 'Grande course',
   'design.rx.doctor': 'Dr {name}',
   'design.rx.doctorDefault': 'Lutin',
   'design.rx.date': 'Le {date}',

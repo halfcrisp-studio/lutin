@@ -187,6 +187,9 @@ export const IDEAS = [
   { id: 'fastfood', title: 'The elf burger joint', time: 10, mess: 1, mat: 'cuisine', needs: ['Dinner rolls', 'Carrot sticks', 'Paper cups'], print: [['affiche', 'fastfood'], ['menu', 'fastfood'], ['cartons', 'fastfood']],
     how: 'A cardboard counter (an upside-down box), mini burgers made from dinner rolls, carrot sticks as fries in a paper cone, the menu on display and the order tickets. The elf behind the counter, ready to serve the stuffed animals.',
     msg: '{s:I|We} opened a fast food joint last night! Snowflake burgers, reindeer carrot fries and reindeer milk shakes. To order, take a ticket… and pay with a hug.' },
+  { id: 'grande-course', title: 'The great elf race', time: 10, mess: 1, mat: 'jouets', needs: ['Colored tape'], print: [['affiche', 'course'], ['banderole', 'arrivee'], ['cartons', 'course'], ['ticket', 'course']],
+    how: 'A track drawn on the floor with colored tape, curves included; toy cars, sleds and the sleigh lined up at the start with their race bibs; the stuffed animals in the stands with their tickets; the FINISH banner at the end of the track. The elf in the lead… of course.',
+    msg: 'This morning is the great North Pole race! {s:I|We} drew the track all night: sleighs, karts and sleds are on the starting line. Pick your racer and cheer as loud as you can… the winner gets a medal!' },
   { id: 'photomaton', title: 'The photo booth', time: 10, mess: 0, mat: 'deco', needs: [], print: [['affiche', 'photomaton']],
     how: 'A cardboard frame (or the poster), paper props (glasses, hat, mustache) and the stuffed animals posing with the elf. The photo goes in the album!',
     msg: "Say cheese! {s:I|We} set up a photo booth last night. Strike a pose next to {s:me|us}… but don't touch!" },
@@ -489,6 +492,7 @@ export const FORM_PRESETS = {
     { id: 'cinema', values: { cinema: 'North Pole Cinema', film: 'The Elf and the Magic Night', room: '3', row: 'G', price: '1 hug', validity: 'Valid only for the show printed on it. Popcorn not included… except at the elves’.' } },
     { id: 'concert', values: { cinema: 'North Pole Hall', film: 'The Elf’s Big Concert', room: 'Stage', row: 'Pit', price: '1 kiss', validity: 'Clapping required. Encore guaranteed.' } },
     { id: 'spectacle', values: { cinema: 'Teddy Bear Theater', film: 'The Great Stuffed Animal Parade', room: 'Living room', row: 'A', price: '1 smile', validity: 'The show starts when everyone is sitting… on the couch.' } },
+    { id: 'course', values: { cinema: 'North Pole Speedway', film: 'The Great Sleigh Race', room: 'Stands', row: 'Finish', price: '1 cheer', validity: 'Good for the whole race. Shouting is allowed, even encouraged.' } },
   ],
   affiche: [
     { id: 'musee', values: { title: 'POOP MUSEUM', sub: 'One of a kind in the world', details: 'Free admission\nDo not touch the art\nNo eating the art (ask your parents)', bottom: 'Open until December 24' } },
@@ -505,6 +509,7 @@ export const FORM_PRESETS = {
     { id: 'camping', values: { title: 'NORTH POLE CAMPGROUND', sub: 'Welcome, campers!', details: 'Campfire at midnight\nRoasted marshmallows\n(Slightly) scary stories', bottom: 'Flashlights out: at sunrise' } },
     { id: 'concert', values: { title: 'BIG CONCERT', sub: 'Tonight, starring the elf', details: 'Christmas songs\nPot-and-pan solo\nEncore guaranteed', bottom: 'Tips welcome' } },
     { id: 'fastfood', values: { title: 'ELF BURGER', sub: 'The North Pole’s fast food', details: 'Snowflake burger: 1 hug\nReindeer carrot fries: 1 kiss\nReindeer milk shake: 1 smile\nElf meal: 1 Christmas song', bottom: 'Drive-thru open all night' } },
+    { id: 'course', values: { title: 'THE GREAT RACE', sub: 'The North Pole Grand Prix', details: 'Start at sunrise\nSleighs, karts and sleds\nThree laps\nA medal for the winner', bottom: 'Cheering required' } },
   ],
   cartons: [
     { id: 'musee', values: { top: 'Poop Museum', items: 'Santa poop: dark chocolate from the North Pole\nReindeer poop: small but precious\nSnowman poop: all white and very cold\nUnicorn poop: every color of the rainbow\nGrumpy poop: green, of course\nElf poop: tiny and full of glitter\nDragon poop: careful, it’s hot!\nPenguin poop: brought back from the ice', bottom: 'Do not touch' } },
@@ -513,6 +518,7 @@ export const FORM_PRESETS = {
     { id: 'spa', values: { top: 'Elf Spa', items: 'Cucumber facial\nCotton ball bath\nEar massage\nExtra-long nap\nStuffed animal manicure', bottom: 'Good for one treatment' } },
     { id: 'bisous', values: { top: 'Kiss Ticket', items: 'One kiss\nOne Eskimo kiss\nOne butterfly kiss\nOne big hug\nOne bear hug\nOne magic kiss', bottom: 'Kissing booth' } },
     { id: 'fastfood', values: { top: 'Elf Burger', items: 'Order #1: a snowflake burger\nOrder #2: reindeer carrot fries\nOrder #3: a reindeer milk shake\nOrder #4: gingerbread nuggets\nOrder #5: a candy cane sundae\nOrder #6: the Elf meal with a surprise toy', bottom: 'For here or to go' } },
+    { id: 'course', values: { top: 'North Pole Great Race', items: 'Bib #1: the red sleigh\nBib #2: the reindeer kart\nBib #3: the stuffed animal sled\nBib #4: the pedal racer\nBib #5: Santa’s sleigh\nBib #6: the elf’s kart', bottom: 'Official racer' } },
   ],
   menu: [
     { id: 'noel', values: { title: 'CHRISTMAS MENU', subtitle: 'Christmas Eve dinner', starter: 'Appetizer: North Pole toast bites', main: 'Main course: turkey with chestnuts', dessert: 'Dessert: Yule log cake', drinks: "Drinks: the elves' hot chocolate", chef: 'Cooked with love by the elves' } },
@@ -522,6 +528,8 @@ export const FORM_PRESETS = {
     { id: 'noel', values: { text: 'MERRY CHRISTMAS' } },
     { id: 'lutin', values: { text: 'WELCOME ELF' } },
     { id: 'bravo', values: { text: 'HOORAY' } },
+    { id: 'depart', values: { text: 'START' } },
+    { id: 'arrivee', values: { text: 'FINISH' } },
   ],
   etiquette: [
     { id: 'cadeau', values: { top: 'To', bottom: 'From the elves' } },
@@ -569,6 +577,10 @@ export const REBUS_WORDS = [
   ['burger', 'hamburger'],
   ['fries', 'french-fries'],
   ['pizza', 'pizza'],
+  ['sleigh', 'sleigh'],
+  ['sled', 'sled'],
+  ['trophy', 'trophy'],
+  ['medal', 'medal'],
   ['heart', 'heart'],
   ['moon', 'moon-star'],
   ['sun', 'sun'],

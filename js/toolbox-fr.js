@@ -185,6 +185,9 @@ export const IDEAS = [
   { id: 'fastfood', title: 'Le fast-food des lutins', time: 10, mess: 1, mat: 'cuisine', needs: ['Petits pains au lait', 'Bâtonnets de carotte', 'Gobelets'], print: [['affiche', 'fastfood'], ['menu', 'fastfood'], ['cartons', 'fastfood']],
     how: 'Un comptoir en carton (une boîte retournée), des mini-burgers en petits pains au lait, des bâtonnets de carotte en guise de frites dans un cornet de papier, le menu affiché et les tickets de commande. Le lutin derrière le comptoir, prêt à servir les doudous.',
     msg: '{s:J’ai|Nous avons} ouvert un fast-food cette nuit ! Burger de flocons, frites de carottes de renne et milk-shake au lait de renne. Pour commander, {d:prends|prenez} un ticket… et {d:paie|payez} avec un câlin.' },
+  { id: 'grande-course', title: 'La grande course des lutins', time: 10, mess: 1, mat: 'jouets', needs: ['Ruban adhésif de couleur'], print: [['affiche', 'course'], ['banderole', 'arrivee'], ['cartons', 'course'], ['ticket', 'course']],
+    how: 'Une piste tracée au ruban adhésif sur le sol, virages compris ; les petites voitures, les luges et le traîneau alignés sur la ligne de départ avec leur dossard ; les doudous en tribune avec leur billet ; la banderole ARRIVÉE au bout de la piste. Le lutin en tête… évidemment.',
+    msg: 'Ce matin, c’est la grande course du Pôle Nord ! {s:J’ai|Nous avons} tracé la piste toute la nuit : traîneaux, karts et luges sont sur la ligne de départ. {d:Choisis ton pilote|Choisissez vos pilotes} et {d:encourage-le|encouragez-les} très fort… le gagnant recevra une médaille !' },
   { id: 'photomaton', title: 'Le photomaton', time: 10, mess: 0, mat: 'deco', needs: [], print: [['affiche', 'photomaton']],
     how: 'Un cadre en carton (ou l’affiche), des accessoires en papier (lunettes, chapeau, moustache) et les peluches qui prennent la pose avec le lutin. La photo ira dans l’album !',
     msg: 'Ouistiti ! {s:J’ai|Nous avons} installé un photomaton cette nuit. {d:Prends|Prenez} la pose à côté de {s:moi|nous}… mais sans {s:me|nous} toucher !' },
@@ -487,6 +490,7 @@ export const FORM_PRESETS = {
     { id: 'cinema', values: { cinema: 'Ciné Pôle Nord', film: 'Le Lutin et la Nuit magique', room: '3', row: 'G', price: '1 câlin', validity: 'Valable uniquement pour la séance indiquée. Pop-corn non compris… sauf chez les lutins.' } },
     { id: 'concert', values: { cinema: 'Salle des fêtes du Pôle Nord', film: 'Le grand concert du lutin', room: 'Scène', row: 'Fosse', price: '1 bisou', validity: 'Applaudissements obligatoires. Rappel garanti.' } },
     { id: 'spectacle', values: { cinema: 'Théâtre des Doudous', film: 'La grande parade des peluches', room: 'Salon', row: 'A', price: '1 sourire', validity: 'Le spectacle commence quand tout le monde est assis… sur le canapé.' } },
+    { id: 'course', values: { cinema: 'Circuit du Pôle Nord', film: 'La grande course des traîneaux', room: 'Tribune', row: 'Arrivée', price: '1 encouragement', validity: 'Valable pour toute la course. Crier très fort est autorisé, et même conseillé.' } },
   ],
   affiche: [
     { id: 'musee', values: { title: 'MUSÉE DU CACA', sub: 'Collection unique au monde', details: 'Entrée gratuite\nNe pas toucher les œuvres\nNe pas manger les œuvres (sauf permission des parents)', bottom: 'Ouvert jusqu’au 24 décembre' } },
@@ -503,6 +507,7 @@ export const FORM_PRESETS = {
     { id: 'camping', values: { title: 'CAMPING DU PÔLE NORD', sub: 'Bienvenue, campeurs !', details: 'Feu de camp à minuit\nGuimauves grillées\nHistoires qui font (un peu) peur', bottom: 'Lampes éteintes au lever du soleil' } },
     { id: 'concert', values: { title: 'GRAND CONCERT', sub: 'Ce soir, le lutin en vedette', details: 'Chansons de Noël\nSolo de casserole\nRappel garanti', bottom: 'Les pourboires sont les bienvenus' } },
     { id: 'fastfood', values: { title: 'LUTIN BURGER', sub: 'Le fast-food du Pôle Nord', details: 'Burger de flocons : 1 câlin\nFrites de carottes de renne : 1 bisou\nMilk-shake au lait de renne : 1 sourire\nMenu Lutin : 1 chanson de Noël', bottom: 'Drive ouvert toute la nuit' } },
+    { id: 'course', values: { title: 'GRANDE COURSE', sub: 'Le grand prix du Pôle Nord', details: 'Départ au lever du soleil\nTraîneaux, karts et luges\nTrois tours de piste\nUne médaille pour le gagnant', bottom: 'Encouragements obligatoires' } },
   ],
   cartons: [
     { id: 'musee', values: { top: 'Musée du caca', items: 'Crotte de Père Noël : chocolat noir du Pôle Nord\nCrotte de renne : petite mais précieuse\nCrotte de bonhomme de neige : toute blanche et toute froide\nCrotte de licorne : aux couleurs de l’arc-en-ciel\nCrotte de Grincheux : verte, évidemment\nCrotte de lutin : minuscule et pleine de paillettes\nCrotte de dragon : attention, ça brûle !\nCrotte de pingouin : rapportée de la banquise', bottom: 'Ne pas toucher' } },
@@ -511,6 +516,7 @@ export const FORM_PRESETS = {
     { id: 'spa', values: { top: 'Spa du lutin', items: 'Masque au concombre\nBain de coton\nMassage des oreilles\nSieste longue durée\nManucure de doudou', bottom: 'Valable pour un soin' } },
     { id: 'bisous', values: { top: 'Ticket bisou', items: 'Un bisou\nUn bisou d’esquimau\nUn bisou papillon\nUn gros câlin\nUn câlin d’ours\nUn bisou magique', bottom: 'Stand des bisous' } },
     { id: 'fastfood', values: { top: 'Lutin Burger', items: 'Commande n°1 : un burger de flocons\nCommande n°2 : des frites de carottes de renne\nCommande n°3 : un milk-shake au lait de renne\nCommande n°4 : des nuggets de pain d’épices\nCommande n°5 : une glace au sucre d’orge\nCommande n°6 : le menu Lutin et son jouet surprise', bottom: 'Sur place ou à emporter' } },
+    { id: 'course', values: { top: 'Grande course du Pôle Nord', items: 'Dossard n°1 : le traîneau rouge\nDossard n°2 : le kart des rennes\nDossard n°3 : la luge des doudous\nDossard n°4 : le bolide à pédales\nDossard n°5 : le traîneau du Père Noël\nDossard n°6 : le kart du lutin', bottom: 'Pilote officiel' } },
   ],
   menu: [
     { id: 'noel', values: { title: 'MENU DE NOËL', subtitle: 'Réveillon du 24 décembre', starter: 'Entrée : toasts du Pôle Nord', main: 'Plat : dinde aux marrons', dessert: 'Dessert : bûche de Noël', drinks: 'Boissons : chocolat chaud des lutins', chef: 'Cuisiné avec amour par les lutins' } },
@@ -520,6 +526,8 @@ export const FORM_PRESETS = {
     { id: 'noel', values: { text: 'JOYEUX NOËL' } },
     { id: 'lutin', values: { text: 'BIENVENUE LUTIN' } },
     { id: 'bravo', values: { text: 'BRAVO' } },
+    { id: 'depart', values: { text: 'DÉPART' } },
+    { id: 'arrivee', values: { text: 'ARRIVÉE' } },
   ],
   etiquette: [
     { id: 'cadeau', values: { top: 'Pour', bottom: 'De la part des lutins' } },
@@ -565,6 +573,10 @@ export const REBUS_WORDS = [
   ['burger', 'hamburger'],
   ['frite', 'french-fries'],
   ['pizza', 'pizza'],
+  ['traîneau', 'sleigh'],
+  ['luge', 'sled'],
+  ['coupe', 'trophy'],
+  ['médaille', 'medal'],
   ['cœur', 'heart'],
   ['lune', 'moon-star'],
   ['soleil', 'sun'],

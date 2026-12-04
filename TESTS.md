@@ -94,6 +94,10 @@ Vérifié sans appareil : rendu des thèmes et des options (planches `dev/galler
 - Thème Fast-food sur un mot : le cadre rayé, les burgers et les frites se voient bien ; le jaune moutarde reste lisible une fois imprimé.
 - Idées > « Le fast-food des lutins » : l’affiche, le menu et les tickets s’ouvrent remplis ; Menu > « Réveillon de Noël » remet le menu de Noël.
 
+## Séance 13 : la grande course (5 min)
+- Thème La grande course sur un mot : le cadre à damier est net à l’impression (cases bien noires, pas de bavure) ; en mode contour, les cases se colorient.
+- Idées > « La grande course des lutins » : l’affiche, la banderole ARRIVÉE, les dossards et le billet de tribune s’ouvrent remplis.
+
 ## Séance 11 : souvenirs (10 min, deux téléphones)
 - Idées > Album > « Enregistrer mes souvenirs » : un fichier .json se télécharge ; sur l’autre téléphone, « Retrouver mes souvenirs » le recharge (plan, idées, photos) après confirmation.
 - Idées > Plan > « Envoyer le plan à l’autre parent » : le lien s’ouvre sur l’autre téléphone, demande confirmation, et le plan reçu s’affiche.

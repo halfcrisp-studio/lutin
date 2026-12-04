@@ -44,8 +44,9 @@ export const DECOR_SETS = [
   { id: 'jardin', icons: ['flower-2', 'butterfly', 'ladybug', 'sprout', 'leaf', 'sun', 'bird', 'droplets'] },
   { id: 'gourmandises', icons: ['ice-cream-cone', 'donut', 'cupcake', 'lollipop', 'candy', 'cherry', 'cake-slice', 'cookie'] },
   { id: 'fastfood', icons: ['hamburger', 'french-fries', 'cup-soda', 'pizza', 'hot-dog', 'ice-cream-cone', 'sandwich'] },
+  { id: 'course', icons: ['trophy', 'sleigh', 'race-car', 'flag-checkered', 'go-kart', 'medal', 'sled', 'timer'] },
 ];
-export const FRAME_STYLES = ['candy', 'simple', 'double', 'dots', 'festive'];
+export const FRAME_STYLES = ['candy', 'simple', 'double', 'dots', 'festive', 'damier'];
 export const PLACEMENTS = ['corners', 'edges', 'scatter'];
 
 const ICON_STROKE = 1.6; // line width inside the 24-unit icon box
@@ -75,6 +76,20 @@ export function buildFrame({ page, short, style, colors, fills, set, seed, outli
     frame.stripeLines = colors.slice(0, 2);
     frame.edge = colors[0];
     frame.outline = !!outline;
+    const pad = frame.band + short * 0.035;
+    frame.inner = { x: rect.x + pad, y: rect.y + pad, w: rect.w - 2 * pad, h: rect.h - 2 * pad };
+    return frame;
+  }
+  if (style === 'damier') {
+    // Checkered flag: two rows of squares around the sheet, the dark ones in the first
+    // color. The counts are rounded so whole squares fill each side.
+    const cell = short * 0.016;
+    const nx = Math.max(6, Math.round(rect.w / cell));
+    const ny = Math.max(6, Math.round(rect.h / cell));
+    frame.cells = [nx, ny];
+    frame.ink = colors[0];
+    frame.outline = !!outline;
+    frame.band = 2 * Math.max(rect.w / nx, rect.h / ny);
     const pad = frame.band + short * 0.035;
     frame.inner = { x: rect.x + pad, y: rect.y + pad, w: rect.w - 2 * pad, h: rect.h - 2 * pad };
     return frame;
@@ -334,9 +349,39 @@ function drawCandy(ctx, f) {
   ctx.restore();
 }
 
+/** Checkered flag band: dark squares filled (or every square outlined, to color in). */
+function drawChecker(ctx, f) {
+  const { rect, lw } = f;
+  const [nx, ny] = f.cells;
+  const cw = rect.w / nx;
+  const ch = rect.h / ny;
+  ctx.save();
+  ctx.lineWidth = lw * 0.5;
+  ctx.strokeStyle = f.ink;
+  ctx.fillStyle = f.ink;
+  ctx.beginPath();
+  for (let i = 0; i < nx; i++) {
+    for (let j = 0; j < ny; j++) {
+      if (i >= 2 && i < nx - 2 && j >= 2 && j < ny - 2) continue; // the band only
+      if (f.outline || (i + j) % 2 === 0) ctx.rect(rect.x + i * cw, rect.y + j * ch, cw, ch);
+    }
+  }
+  if (f.outline) ctx.stroke();
+  else ctx.fill();
+  ctx.beginPath();
+  ctx.rect(rect.x, rect.y, rect.w, rect.h);
+  ctx.rect(rect.x + 2 * cw, rect.y + 2 * ch, rect.w - 4 * cw, rect.h - 4 * ch);
+  ctx.stroke();
+  ctx.restore();
+}
+
 export function drawFrame(ctx, f) {
   if (f.style === 'candy') {
     drawCandy(ctx, f);
+    return;
+  }
+  if (f.style === 'damier') {
+    drawChecker(ctx, f);
     return;
   }
   ctx.save();
