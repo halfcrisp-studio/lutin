@@ -783,7 +783,7 @@ export default {
   'tools.form.motsmeles.solution.no': 'Without',
   'tools.form.motsmeles.solution.yes': 'With (2nd sheet)',
   'tools.form.motsmeles.title': 'Title',
-  'tools.form.motsmeles.words': 'The words to hide (one per line, 16 at most)',
+  'tools.form.motsmeles.words': 'The words to hide (one per line, 30 at most: the grid grows with them)',
   'tools.form.motsmeles.hint': 'Line at the bottom',
   'tools.form.motsmeles.hint.easy': 'Find the hidden words: they read left to right or top to bottom.',
   'tools.form.motsmeles.hint.medium': 'Find the hidden words: left to right, top to bottom or diagonally.',

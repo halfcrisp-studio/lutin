@@ -32,9 +32,9 @@ const DIRECTIONS = {
   medium: [[1, 0], [0, 1], [1, 1]],
   hard: [[1, 0], [0, 1], [1, 1], [1, -1], [-1, 0], [0, -1], [-1, -1], [-1, 1]],
 };
-export const WORD_MAX = 16; // words in one grid
+export const WORD_MAX = 30; // words in one grid
 const SIZE_MIN = 8;
-const SIZE_MAX = 15;
+const SIZE_MAX = 20; // a 20 x 20 grid still has big enough letters on an A5 sheet
 const FILL = 'AAAABCDEEEEEEFGHIIIJLLMNNNOOOPQRRRSSSTTTUUUVZ'; // filler letters, roughly as frequent as in words
 
 /**

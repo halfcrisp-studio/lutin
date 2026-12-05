@@ -782,7 +782,7 @@ export default {
   'tools.form.motsmeles.solution.no': 'Sans',
   'tools.form.motsmeles.solution.yes': 'Avec (2e feuille)',
   'tools.form.motsmeles.title': 'Titre',
-  'tools.form.motsmeles.words': 'Les mots à cacher (un par ligne, 16 au plus)',
+  'tools.form.motsmeles.words': 'Les mots à cacher (un par ligne, 30 au plus : la grille grandit avec eux)',
   'tools.form.motsmeles.hint': 'Petite phrase en bas',
   'tools.form.motsmeles.hint.easy': 'Retrouve les mots cachés : ils se lisent de gauche à droite ou de haut en bas.',
   'tools.form.motsmeles.hint.medium': 'Retrouve les mots cachés : de gauche à droite, de haut en bas ou en diagonale.',
