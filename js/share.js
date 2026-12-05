@@ -20,7 +20,7 @@ export function snapshot(s, { texts = true } = {}) {
   if (texts) {
     out.signers = s.signers;
     out.showSignature = s.showSignature;
-    if (s.mode === 'note') out.text = s.text;
+    if (s.mode === 'note') Object.assign(out, { text: s.text, noteTitle: s.noteTitle || '' });
     if (s.mode === 'invite') out.invitation = s.invitation;
     if (FORMS[slot]) out.form = s.forms[slot] || {};
   }
@@ -51,6 +51,7 @@ export function patchFromSnapshot(p, s = state) {
     patch.showSignature = p.showSignature !== false;
   }
   if (typeof p.text === 'string') patch.text = p.text.slice(0, 4000);
+  if (typeof p.noteTitle === 'string') patch.noteTitle = p.noteTitle.slice(0, 80);
   if (p.invitation && typeof p.invitation === 'object') patch.invitation = { ...s.invitation, ...Object.fromEntries(INVITE_FIELDS.filter((k) => typeof p.invitation[k] === 'string').map((k) => [k, p.invitation[k].slice(0, 300)])) };
   if (p.form && typeof p.form === 'object') {
     const fields = Object.fromEntries(editableFields(FORMS[formId]).filter((k) => typeof p.form[k] === 'string').map((k) => [k, p.form[k].slice(0, 2000)]));

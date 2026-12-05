@@ -112,6 +112,12 @@ function whoBlock() {
 }
 
 function noteContent() {
+  // An optional title above the message ("Mission du jour"…).
+  const titleInput = h('input', { type: 'text', class: 'text-input', autocomplete: 'off', maxlength: 80, placeholder: t('note.title.placeholder'), oninput: (e) => update({ noteTitle: e.target.value }) });
+  titleInput.value = state.noteTitle || '';
+  onSync(() => {
+    if (document.activeElement !== titleInput) titleInput.value = state.noteTitle || '';
+  });
   const ta = h('textarea', {
     class: 'textarea',
     rows: 6,
@@ -141,6 +147,7 @@ function noteContent() {
     { class: 'box' },
     block(
       'section.message',
+      h('label', { class: 'field' }, h('span', { class: 'field-label' }, t('note.title')), titleInput),
       ta,
       h(
         'div',

@@ -45,8 +45,10 @@ export const DECOR_SETS = [
   { id: 'gourmandises', icons: ['ice-cream-cone', 'donut', 'cupcake', 'lollipop', 'candy', 'cherry', 'cake-slice', 'cookie'] },
   { id: 'fastfood', icons: ['hamburger', 'french-fries', 'cup-soda', 'pizza', 'hot-dog', 'ice-cream-cone', 'sandwich'] },
   { id: 'course', icons: ['trophy', 'sleigh', 'race-car', 'flag-checkered', 'go-kart', 'medal', 'sled', 'timer'] },
+  { id: 'cuisine', icons: ['chef-hat', 'whisk', 'cooking-pot', 'rolling-pin', 'oven-mitt', 'utensils', 'egg-fried', 'croissant', 'soup'] },
+  { id: 'cachecache', icons: ['binoculars', 'eye', 'door-open', 'footprints', 'package-open', 'flashlight', 'eye-closed', 'circle-help', 'sofa'] },
 ];
-export const FRAME_STYLES = ['candy', 'simple', 'double', 'dots', 'festive', 'damier'];
+export const FRAME_STYLES = ['candy', 'simple', 'double', 'dots', 'festive', 'damier', 'vichy', 'traces'];
 export const PLACEMENTS = ['corners', 'edges', 'scatter'];
 
 const ICON_STROKE = 1.6; // line width inside the 24-unit icon box
@@ -91,6 +93,43 @@ export function buildFrame({ page, short, style, colors, fills, set, seed, outli
     frame.outline = !!outline;
     frame.band = 2 * Math.max(rect.w / nx, rect.h / ny);
     const pad = frame.band + short * 0.035;
+    frame.inner = { x: rect.x + pad, y: rect.y + pad, w: rect.w - 2 * pad, h: rect.h - 2 * pad };
+    return frame;
+  }
+  if (style === 'vichy') {
+    // Gingham tablecloth: three rows of squares around the sheet. A square is dark where a
+    // colored row crosses a colored column, light where only one of them is colored; odd
+    // counts, so both ends of a side match.
+    const cell = short * 0.017;
+    const odd = (n) => (n % 2 ? n : n + 1);
+    const nx = odd(Math.max(9, Math.round(rect.w / cell)));
+    const ny = odd(Math.max(9, Math.round(rect.h / cell)));
+    frame.cells = [nx, ny];
+    frame.rows = 3;
+    frame.ink = colors[0];
+    frame.outline = !!outline;
+    frame.band = 3 * Math.max(rect.w / nx, rect.h / ny);
+    const pad = frame.band + short * 0.035;
+    frame.inner = { x: rect.x + pad, y: rect.y + pad, w: rect.w - 2 * pad, h: rect.h - 2 * pad };
+    return frame;
+  }
+  if (style === 'traces') {
+    // A trail of footprints all around the sheet, as if someone had tiptoed round it.
+    const size = short * 0.05;
+    const m = size * 0.6;
+    const walk = (x0, y0, x1, y1, rot) => {
+      const n = Math.max(2, Math.round(Math.hypot(x1 - x0, y1 - y0) / (size * 1.7)));
+      for (let i = 0; i < n; i++) {
+        const f = (i + 0.5) / n;
+        frame.icons.push({ type: 'icon', icon: 'footprints', x: x0 + (x1 - x0) * f, y: y0 + (y1 - y0) * f, size, rot, color: colors[0] });
+      }
+    };
+    const { x, y, w, h } = rect;
+    walk(x + m, y + m, x + w - m, y + m, 90 * DEG);
+    walk(x + w - m, y + m, x + w - m, y + h - m, 180 * DEG);
+    walk(x + w - m, y + h - m, x + m, y + h - m, 270 * DEG);
+    walk(x + m, y + h - m, x + m, y + m, 0);
+    const pad = size * 1.2 + short * 0.02;
     frame.inner = { x: rect.x + pad, y: rect.y + pad, w: rect.w - 2 * pad, h: rect.h - 2 * pad };
     return frame;
   }
@@ -375,6 +414,44 @@ function drawChecker(ctx, f) {
   ctx.restore();
 }
 
+/** Gingham band: light and dark squares (or every square outlined, to color in). */
+function drawGingham(ctx, f) {
+  const { rect, lw, rows } = f;
+  const [nx, ny] = f.cells;
+  const cw = rect.w / nx;
+  const ch = rect.h / ny;
+  const light = new Path2D();
+  const dark = new Path2D();
+  const all = new Path2D();
+  for (let i = 0; i < nx; i++) {
+    for (let j = 0; j < ny; j++) {
+      if (i >= rows && i < nx - rows && j >= rows && j < ny - rows) continue; // the band only
+      const x = rect.x + i * cw;
+      const y = rect.y + j * ch;
+      all.rect(x, y, cw, ch);
+      const colored = (i % 2 === 0) + (j % 2 === 0);
+      if (colored === 2) dark.rect(x, y, cw, ch);
+      else if (colored === 1) light.rect(x, y, cw, ch);
+    }
+  }
+  ctx.save();
+  ctx.lineWidth = lw * 0.5;
+  ctx.strokeStyle = f.ink;
+  ctx.fillStyle = f.ink;
+  if (f.outline) ctx.stroke(all);
+  else {
+    ctx.globalAlpha = 0.35;
+    ctx.fill(light);
+    ctx.globalAlpha = 1;
+    ctx.fill(dark);
+  }
+  ctx.beginPath();
+  ctx.rect(rect.x, rect.y, rect.w, rect.h);
+  ctx.rect(rect.x + rows * cw, rect.y + rows * ch, rect.w - 2 * rows * cw, rect.h - 2 * rows * ch);
+  ctx.stroke();
+  ctx.restore();
+}
+
 export function drawFrame(ctx, f) {
   if (f.style === 'candy') {
     drawCandy(ctx, f);
@@ -382,6 +459,14 @@ export function drawFrame(ctx, f) {
   }
   if (f.style === 'damier') {
     drawChecker(ctx, f);
+    return;
+  }
+  if (f.style === 'vichy') {
+    drawGingham(ctx, f);
+    return;
+  }
+  if (f.style === 'traces') {
+    for (const it of f.icons) drawIcon(ctx, it);
     return;
   }
   ctx.save();

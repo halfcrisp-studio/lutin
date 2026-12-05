@@ -64,6 +64,7 @@ export const DEFAULTS = {
   signers: [t('default.elf1')],
   showSignature: true,
   text: null, // null = example message
+  noteTitle: '', // a title above the message (empty: none)
 };
 
 const oneOf = (v, list, d) => (list.includes(v) ? v : d);
@@ -209,6 +210,7 @@ function sanitize(s) {
     signers,
     showSignature: s.showSignature !== false,
     text: typeof s.text === 'string' ? s.text : null,
+    noteTitle: text(s.noteTitle, 80),
   };
 }
 

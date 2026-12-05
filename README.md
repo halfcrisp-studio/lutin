@@ -1,6 +1,6 @@
 # Lutin
 
-Générateur de petits mots de lutins à imprimer (le site ne parle que des lutins depuis le 02/12) : le parent écrit le message ou pioche une idée, choisit les lutins qui signent, le thème et le format, puis imprime sur papier blanc (A4, A5, A6, étiquettes) ou enregistre une image. Il fait aussi des invitations, 22 modèles à remplir (billet d'arrivée, certificat d'adoption, avis de recherche, panneaux, bons, diplôme, ordonnance, lettre et réponse du Père Noël, menu, marque-places, chasse au trésor, mot codé, coloriage, banderole de lettres, étiquettes, carte…), un plan des 24 soirs avec sa liste de courses, un album photo des nuits (affiche et cartes souvenirs) et des rappels d'agenda. Il existe aussi en anglais (feuille US Letter).
+Générateur de petits mots de lutins à imprimer (le site ne parle que des lutins depuis le 02/12) : le parent écrit le message ou pioche une idée, choisit les lutins qui signent, le thème et le format, puis imprime sur papier blanc (A4, A5, A6, étiquettes) ou enregistre une image. Il fait aussi des invitations, 38 modèles à remplir (bandeau de sécurité, liste à remplir, tableau des scores, carte de restaurant, billet d'arrivée, certificat d'adoption, avis de recherche, panneaux, bons, diplôme, ordonnance, lettre et réponse du Père Noël, menu, marque-places, chasse au trésor, mot codé, coloriage, banderole de lettres, étiquettes, carte…), un plan des 24 soirs avec sa liste de courses, un album photo des nuits (affiche et cartes souvenirs) et des rappels d'agenda. Il existe aussi en anglais (feuille US Letter).
 
 - Tout se passe dans le navigateur : aucun serveur, aucun compte, aucun cookie, aucun prénom d'enfant demandé.
 - Site statique sans étape de build (HTML, CSS, JavaScript natif en modules). GitHub Pages le sert tel quel.
@@ -10,7 +10,7 @@ Générateur de petits mots de lutins à imprimer (le site ne parle que des luti
 
 - **En haut, toujours visible**, deux entrées : *Créer* (on choisit d'abord le document dans « Changer de document » : le mot des lutins, l'invitation, l'ordonnance, le ticket, les jeux… ; le mot peut partir d'un texte tout prêt, les lettres des grands moments) et *Idées* (idée du soir, SOS « j'ai oublié », plan des 24 soirs et courses, album photo, mes idées, rappels agenda).
 - **Sous l'aperçu**, les mêmes cinq onglets pour tout : *Contenu* · *Thème* · *Style* · *Décor* · *Format*. Des pastilles montrent le thème et le format en cours, avec *Agrandir*, *Partager* et *Historique*.
-- **Chaque document garde son propre look** (thème, police, couleurs, cadre, format) ; les 36 thèmes (dont médecins, police, pirates, fast-food, la grande course) et tous les formats marchent partout.
+- **Chaque document garde son propre look** (thème, police, couleurs, cadre, format) ; les 38 thèmes (dont médecins, police, pirates, fast-food, la grande course, cuisine, cache-cache) et tous les formats marchent partout.
 - **Les ensembles** (10 bons du lutin, marque-places, indices d'une chasse au trésor, les 7 prochains soirs, les 4 lettres du mois) se parcourent carte par carte sous l'aperçu et s'impriment en une fois, plusieurs cartes par feuille.
 
 ## Lancer en local
@@ -44,7 +44,7 @@ Puis ouvrir http://127.0.0.1:8793/ (ajouter `?lang=en` pour voir la version angl
 | `js/tools-ui.js`, `js/box-ui.js` | Boîte à outils (lettres, catalogue de modèles, rappels) et pièces communes |
 | `js/toolbox.js`, `js/plan.js` | Logique des boîtes : recherche, filtres, saison, rappels agenda ; plan, remplissage intelligent, liste de courses |
 | `js/toolbox-fr.js`, `js/toolbox-en.js`, `js/content.js` | Contenu des boîtes dans chaque langue (idées, excuses, lettres, exemples des modèles) ; `content.js` choisit selon la langue |
-| `js/forms.js` | Les 30 modèles à champs (champs, choix, lignes pour écrire, photo, dessin à colorier, grille de photos, jeux, ensembles, groupes) |
+| `js/forms.js` | Les 38 modèles à champs (champs, choix, lignes pour écrire, photo, dessin à colorier, grille de photos, jeux, ensembles, groupes) |
 | `js/puzzles.js`, `js/glyphs.js` | Jeux faits par l'appli (mots mêlés, labyrinthe) et lettres du code des pirates |
 | `js/cipher.js` | Les codes du mot codé : alphabet décalé ou à l'envers (avec leur clé), mots à l'envers, lettres mélangées |
 | `js/invitation.js` | Invitation des lutins (petit-déjeuner du Pôle Nord, cinéma…) : champs → blocs de texte (rien n'est mémorisé) |

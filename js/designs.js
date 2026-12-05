@@ -103,8 +103,8 @@ function sheet(page, refW, refH) {
       items.push({ t: 'arrowSign', x: X(x), y: Y(y), w: w * k, h: h * k, right, color, lw: lw * k });
     },
     /** A striped "caution" band. */
-    stripes(x, y, w, h, color) {
-      items.push({ t: 'stripes', x: X(x), y: Y(y), w: w * k, h: h * k, color });
+    stripes(x, y, w, h, color, step = 0) {
+      items.push({ t: 'stripes', x: X(x), y: Y(y), w: w * k, h: h * k, color, step: step * k });
     },
     /** A gift tag: a card whose left end is cut to a point. */
     tag(x, y, w, h, point, color, lw) {
@@ -905,6 +905,101 @@ function pennant(state, page, ink, v) {
 }
 
 /** A memory card as an instant photo: the night's photo with a wide white bottom, a strip of tape, the date and the caption by hand. */
+// Caution tape colours: the band and what is printed on it.
+const TAPE = {
+  jaune: { bg: '#FFD21F', ink: '#141414' },
+  rouge: { bg: '#D32F2F', ink: WHITE },
+  orange: { bg: '#F57C00', ink: '#141414' },
+  vert: { bg: '#8BC34A', ink: '#141414' },
+  bleu: { bg: '#1565C0', ink: WHITE },
+};
+
+/** Caution tape: strips across a landscape sheet, to cut out and tape end to end; the two texts alternate. */
+function tape(state, page, ink, v) {
+  const s = sheet(page, 1414, 1000);
+  const scheme = TAPE[v('colors')] || { bg: ink.lines[0], ink: WHITE }; // 'theme'
+  const light = v('paper') === 'clair';
+  // White paper (less ink): stripes keep the colour, words and lines take the dark one.
+  const stripe = light ? scheme.bg : scheme.ink;
+  const word = light ? (scheme.ink === WHITE ? scheme.bg : DARK) : scheme.ink;
+  const drawing = v('drawing') || 'triangle-alert';
+  const pattern = v('pattern');
+  const texts = [v('text'), v('text2')].map((x) => String(x || '').trim().toLocaleUpperCase(locale)).filter(Boolean);
+  const n = Math.min(5, Math.max(3, Number(v('strips')) || 4));
+  const M = 34; // about 7 mm: home printers leave the edge blank
+  const gap = 26;
+  const H = (1000 - 2 * M - (n - 1) * gap) / n;
+  const W = 1414 - 2 * M;
+  for (let i = 0; i < n; i++) {
+    const y = M + i * (H + gap);
+    if (!light) s.rect(M, y, W, H, { fill: scheme.bg });
+    let x0 = M;
+    let x1 = M + W;
+    let top = y;
+    let bottom = y + H;
+    if (pattern === 'bords') {
+      const b = H * 0.17;
+      s.stripes(M, y, W, b, stripe, b * 0.9);
+      s.stripes(M, y + H - b, W, b, stripe, b * 0.9);
+      s.line(M, y + b, M + W, y + b, 3, word);
+      s.line(M, y + H - b, M + W, y + H - b, 3, word);
+      top = y + b;
+      bottom = y + H - b;
+    } else if (pattern === 'blocs') {
+      const b = H * 0.95;
+      s.stripes(M, y, b, H, stripe, H * 0.16);
+      s.stripes(M + W - b, y, b, H, stripe, H * 0.16);
+      s.line(M + b, y, M + b, y + H, 3, word);
+      s.line(M + W - b, y, M + W - b, y + H, 3, word);
+      x0 = M + b;
+      x1 = M + W - b;
+    } else {
+      s.line(M, y + H * 0.08, M + W, y + H * 0.08, 3, word);
+      s.line(M, y + H * 0.92, M + W, y + H * 0.92, 3, word);
+    }
+    if (light) s.rect(M, y, W, H, { stroke: word, w: 4 });
+
+    const mid = (top + bottom) / 2;
+    const cx = (x0 + x1) / 2;
+    const avail = x1 - x0 - 40;
+    let size = 0.5 * (bottom - top);
+    const text = texts.length ? texts[i % texts.length] : '';
+    if (!text) {
+      let d = size * 1.05;
+      const sp = size * 0.45;
+      if (d > avail) d = avail;
+      const m = Math.max(1, Math.floor((avail + sp) / (d + sp)));
+      const startX = cx - (m * d + (m - 1) * sp) / 2 + d / 2;
+      for (let j = 0; j < m; j++) s.icon(drawing, startX + j * (d + sp), mid, d, word, { stroke: 2.2 });
+      continue;
+    }
+    let tw = s.width(text, size, 'bungee');
+    // Pattern: drawing, text, drawing, text, drawing… as many texts as fit.
+    const total = (k, tws, d, sp) => (k + 1) * d + k * tws + 2 * k * sp;
+    let d = size * 1.05;
+    let sp = size * 0.45;
+    let k = 1;
+    while (total(k + 1, tw, d, sp) <= avail) k++;
+    if (total(1, tw, d, sp) > avail) {
+      const f = avail / total(1, tw, d, sp);
+      size *= f;
+      tw *= f;
+      d *= f;
+      sp *= f;
+    }
+    let x = cx - total(k, tw, d, sp) / 2;
+    for (let j = 0; j <= k; j++) {
+      s.icon(drawing, x + d / 2, mid, d, word, { stroke: 2.2 });
+      x += d + sp;
+      if (j < k) {
+        s.text(text, x + tw / 2, mid, size, 'bungee', { color: word, align: 'center', baseline: 'middle' });
+        x += tw + sp;
+      }
+    }
+  }
+  return { items: s.items, overflow: false };
+}
+
 function polaroid(state, page, ink, v) {
   const s = sheet(page, 1000, 1414);
   const accent = ink.lines[0];
@@ -1198,7 +1293,154 @@ function zine(state, page, ink, v) {
   return { items: s.items, overflow: false };
 }
 
-const DESIGNS = { prescription, ticket, boarding, certificate, diploma, wanted, coupon, santaLetter, wishList, santaReply, menuCard, placeCard, giftTag, doorSign, clueCard, eventPoster, smallCard, planner, shopping, pennant, polaroid, challengeCard, newspaper, miniatures, missionReport, zine };
+/** A notepad to fill in by hand: a title, then lines each starting with a box, a star, a heart, a number or a dot. */
+function notepad(state, page, ink, v) {
+  const s = sheet(page, 1000, 1414);
+  const accent = ink.lines[0];
+  const elf = getDecorSet(state.decorSet).icons[0] || 'star';
+  s.rect(60, 80, 880, 1294, { r: 40, stroke: accent, w: 5 });
+  for (let i = 0; i < 12; i++) {
+    const x = 120 + i * 70;
+    s.line(x, 52, x, 100, 5, GRAY);
+    s.circle(x, 100, 9, { fill: WHITE, stroke: GRAY, w: 3 });
+  }
+  s.icon(elf, 850, 215, 130, accent, { stroke: 2 });
+  const titleLines = s.wrap(v('title'), 90, state.fontId, 600).slice(0, 2);
+  const tsize = titleLines.length > 1 ? 70 : 90;
+  titleLines.forEach((line, i) => s.text(line, 450, 230 + i * 85, tsize, state.fontId, { color: accent, align: 'center', maxW: 600 }));
+  let y0 = 230 + (titleLines.length - 1) * 85;
+  if (v('sub')) {
+    y0 += 70;
+    s.text(v('sub'), 450, y0, 38, 'patrick', { color: GRAY, align: 'center', maxW: 720 });
+  }
+  const typed = v('items').split('\n').map((l) => l.trim()).filter(Boolean);
+  const count = Math.min(20, Math.max(parseInt(v('lines'), 10) || 10, typed.length));
+  const top = y0 + 110;
+  const step = (1320 - top) / count;
+  const bullet = v('bullet');
+  for (let i = 0; i < count; i++) {
+    const y = top + (i + 1) * step - 12;
+    s.line(210, y, 890, y, 2, GRAY, { alpha: 0.6 });
+    const cy = y - 24;
+    if (bullet === 'etoile') s.icon('star', 150, cy, 42, accent, { stroke: 2 });
+    else if (bullet === 'coeur') s.icon('heart', 150, cy, 42, accent, { stroke: 2 });
+    else if (bullet === 'numero') s.text(`${i + 1}.`, 170, y - 6, 36, 'andika', { color: accent, align: 'right' });
+    else if (bullet === 'puce') s.circle(150, cy, 8, { fill: accent });
+    else s.rect(130, cy - 20, 40, 40, { r: 8, stroke: accent, w: 3 });
+    if (typed[i]) s.text(typed[i], 220, y - 8, Math.min(40, step * 0.6), 'patrick', { color: PEN, maxW: 660 });
+  }
+  return { items: s.items, overflow: false };
+}
+
+/** A scoreboard: a column per player, a row per round, the total and the winner. */
+function scoreboard(state, page, ink, v) {
+  const s = sheet(page, 1414, 1000);
+  const accent = ink.lines[0];
+  const accent2 = ink.lines[1] || accent;
+  const elf = getDecorSet(state.decorSet).icons[0] || 'star';
+  s.rect(30, 30, 1354, 940, { r: 30, stroke: accent, w: 5 });
+  s.rect(30, 30, 1354, 130, { r: 30, fill: accent });
+  s.rect(30, 100, 1354, 60, { fill: accent });
+  s.text(v('title').toLocaleUpperCase(locale), 707, 118, 64, 'bungee', { color: WHITE, align: 'center', maxW: 900 });
+  s.icon('trophy', 125, 95, 80, WHITE, { stroke: 2 });
+  s.icon(elf, 1289, 95, 80, WHITE, { stroke: 2 });
+  let ty = 190;
+  if (v('game')) {
+    s.text(v('game'), 707, 222, 44, 'dancing', { weight: 700, color: accent2, align: 'center', maxW: 1000 });
+    ty = 250;
+  }
+  const names = v('players').split('\n').map((l) => l.trim()).filter(Boolean);
+  const cols = Math.min(8, Math.max(names.length, parseInt(v('count'), 10) || 4));
+  const rounds = Math.max(1, parseInt(v('rounds'), 10) || 8);
+  const winner = v('winner');
+  const bottom = winner ? 855 : 930;
+  const x0 = 70;
+  const x1 = 1344;
+  const labelW = 230;
+  const cw = (x1 - x0 - labelW) / cols;
+  const headH = 80;
+  const rh = Math.min(70, (bottom - ty - headH) / (rounds + 1));
+  const tableH = headH + rh * (rounds + 1);
+  s.rect(x0, ty, x1 - x0, headH, { fill: accent, alpha: 0.12 });
+  s.rect(x0, ty + headH + rh * rounds, x1 - x0, rh, { fill: accent, alpha: 0.12 });
+  for (let r = 1; r <= rounds; r++) {
+    const y = ty + headH + rh * (r - 1);
+    s.text(`${v('round')} ${r}`, x0 + 20, y + rh / 2 + 12, Math.min(40, rh * 0.62), 'andika', { color: DARK, maxW: labelW - 30 });
+    if (r > 1) s.line(x0, y, x1, y, 1.5, GRAY, { alpha: 0.4 });
+  }
+  s.icon('star', x0 + labelW / 2, ty + headH / 2, 40, accent2, { stroke: 2 });
+  s.text(t('design.scores.total'), x0 + 20, ty + headH + rh * rounds + rh / 2 + 14, Math.min(40, rh * 0.62), 'bungee', { color: accent, maxW: labelW - 30 });
+  for (let c = 0; c < cols; c++) {
+    const x = x0 + labelW + c * cw;
+    if (names[c]) s.text(names[c], x + cw / 2, ty + headH / 2 + 14, 44, 'patrick', { color: PEN, align: 'center', maxW: cw - 20 });
+    s.line(x, ty, x, ty + tableH, c === 0 ? 4 : 1.5, c === 0 ? accent : GRAY, { alpha: c === 0 ? 1 : 0.5 });
+  }
+  s.line(x0, ty + headH, x1, ty + headH, 4, accent);
+  s.line(x0, ty + headH + rh * rounds, x1, ty + headH + rh * rounds, 4, accent);
+  s.rect(x0, ty, x1 - x0, tableH, { stroke: accent, w: 5 });
+  if (winner) {
+    s.icon('crown', 130, 910, 70, accent2, { stroke: 2 });
+    const size = s.text(winner, 190, 925, 48, 'dancing', { weight: 700, color: accent2, maxW: 520 });
+    const wx = 190 + s.width(winner, size, 'dancing', 700) + 20;
+    s.line(wx, 930, 1300, 930, 2.5, GRAY, { dash: [2, 10] });
+  }
+  return { items: s.items, overflow: false };
+}
+
+/** A restaurant menu written entirely: name, title, sections ("Desserts :") and dishes ("Dish : price"). */
+function restaurantMenu(state, page, ink, v) {
+  const s = sheet(page, 1000, 1414);
+  const accent = ink.lines[0];
+  const accent2 = ink.lines[1] || accent;
+  const elf = getDecorSet(state.decorSet).icons[0] || 'star';
+  s.rect(40, 40, 920, 1334, { r: 20, stroke: accent, w: 5 });
+  s.rect(60, 60, 880, 1294, { r: 12, stroke: accent, w: 1.5, alpha: 0.6 });
+  const nameLines = s.wrap(v('name'), 100, state.fontId, 760).slice(0, 2);
+  const nsize = nameLines.length > 1 ? 80 : 104;
+  nameLines.forEach((line, i) => s.text(line, 500, 190 + i * 95, nsize, state.fontId, { color: accent, align: 'center', maxW: 760 }));
+  let y = 190 + (nameLines.length - 1) * 95 + 55;
+  s.line(250, y, 450, y, 2, accent2, { alpha: 0.8 });
+  s.line(550, y, 750, y, 2, accent2, { alpha: 0.8 });
+  s.icon(elf, 500, y, 50, accent, { stroke: 2 });
+  y += 80;
+  s.text(v('title').toLocaleUpperCase(locale), 500, y, 44, 'cinzel', { weight: 700, color: DARK, align: 'center', spacing: 6, maxW: 760 });
+  if (v('sub')) {
+    y += 55;
+    s.text(v('sub'), 500, y, 38, 'dancing', { weight: 700, color: GRAY, align: 'center', maxW: 760 });
+  }
+  y += 40;
+  const lines = v('items').split('\n').map((l) => l.trim()).filter(Boolean);
+  const heads = lines.filter((l) => l.endsWith(':')).length;
+  const sc = Math.min(1, (1245 - y) / Math.max(1, lines.length * 70 + heads * 40));
+  const lh = 70 * sc;
+  const size = 40 * sc;
+  const L = 120;
+  const R = 880;
+  for (const line of lines) {
+    if (line.endsWith(':')) {
+      y += lh + 40 * sc;
+      const head = line.slice(0, -1).trim().toLocaleUpperCase(locale);
+      const used = s.text(head, 500, y, 34 * sc, 'cinzel', { weight: 700, color: accent, align: 'center', spacing: 4, maxW: 500 });
+      const hw = s.width(head, used, 'cinzel', 700, 4) / 2;
+      s.line(L, y - 10 * sc, 500 - hw - 25, y - 10 * sc, 2, accent, { alpha: 0.6 });
+      s.line(500 + hw + 25, y - 10 * sc, R, y - 10 * sc, 2, accent, { alpha: 0.6 });
+      continue;
+    }
+    y += lh;
+    const [name, price] = split(line);
+    const priceW = price ? s.width(price, size, 'dancing', 700) : 0;
+    const nsz = s.text(name, L, y, size, 'playfair', { color: DARK, maxW: R - L - priceW - 70 });
+    if (price) {
+      s.text(price, R, y, size, 'dancing', { weight: 700, color: accent2, align: 'right' });
+      const nx = L + s.width(name, nsz, 'playfair') + 15;
+      s.line(nx, y - 4, R - priceW - 15, y - 4, 2, GRAY, { dash: [1, 12], alpha: 0.7 });
+    }
+  }
+  s.text(v('bottom'), 500, 1315, 34, 'dancing', { weight: 700, color: accent2, align: 'center', maxW: 780 });
+  return { items: s.items, overflow: false };
+}
+
+const DESIGNS = { prescription, ticket, boarding, certificate, diploma, wanted, coupon, santaLetter, wishList, santaReply, menuCard, placeCard, giftTag, doorSign, clueCard, eventPoster, smallCard, planner, shopping, pennant, polaroid, challengeCard, newspaper, miniatures, missionReport, zine, tape, notepad, scoreboard, restaurantMenu };
 
 /** The drawing items of a template with its own design (state.formId), in sheet pixels. */
 export function buildDesign(state, page, ink, kind) {
@@ -1459,7 +1701,7 @@ export function drawDesign(ctx, items) {
       ctx.rect(it.x, it.y, it.w, it.h);
       ctx.clip();
       ctx.fillStyle = it.color;
-      const step = it.h * 0.9;
+      const step = it.step || it.h * 0.9;
       for (let sx = it.x - it.h; sx < it.x + it.w + it.h; sx += step * 2) {
         ctx.beginPath();
         ctx.moveTo(sx, it.y + it.h);

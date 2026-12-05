@@ -26,11 +26,11 @@ ICONS = [
     "ticket-check", "graduation-cap", "mail-open", "gift", "mailbox", "utensils",
     "armchair", "compass",
     # more templates: secret message, banner of letters, album poster, memory cards
-    "lock-keyhole", "flag-triangle-right", "images", "book-image",
+    "lock-keyhole", "construction", "flag-triangle-right", "images", "book-image",
     # elf scenes: scene poster, little cards
     "presentation", "tickets", "film", "newspaper", "door-open",
     # games: word search, maze, coloring calendar, rebus, bingo, would you rather, jokes
-    "text-search", "route", "calendar-heart", "puzzle", "grid-3x3", "scale", "laugh",
+    "text-search", "route", "trophy", "utensils-crossed", "calendar-heart", "puzzle", "grid-3x3", "scale", "laugh",
     # tabs, chips and buttons: theme, format, help, actions, preview tools
     "palette", "ruler", "circle-help", "dices", "check", "sparkles", "printer",
     "image-down", "rotate-ccw", "chevron-left", "chevron-right", "maximize-2",

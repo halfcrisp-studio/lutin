@@ -103,8 +103,11 @@ export function layoutText(o) {
 }
 
 /** The message and its signature as blocks (signature smaller, on the right). */
-export function messageBlocks({ paragraphs = [], signature = [], sigScale = 0.78, align = 'center', photo = null }) {
-  const blocks = photo ? [{ photo }, { paragraphs, scale: 1, align, gapBefore: 0.35 }] : [{ paragraphs, scale: 1, align }];
+export function messageBlocks({ title = '', paragraphs = [], signature = [], sigScale = 0.78, align = 'center', photo = null }) {
+  // An optional title, bigger and centered, above the photo and the message.
+  const blocks = title ? [{ paragraphs: [title], scale: 1.45, align: 'center' }] : [];
+  if (photo) blocks.push({ photo, gapBefore: blocks.length ? 0.3 : 0 });
+  blocks.push({ paragraphs, scale: 1, align, gapBefore: blocks.length ? 0.35 : 0 });
   if (signature.length) blocks.push({ units: signature, scale: sigScale, align: 'right', gapBefore: 0.45, signature: true });
   return blocks;
 }

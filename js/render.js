@@ -123,7 +123,8 @@ export function buildScene(state) {
   } else {
     const text = prepare((state.text || '').normalize('NFC'));
     const paragraphs = trimEmpty(text.replace(/\r\n?/g, '\n').split('\n').map((p) => p.trim()));
-    blocks = messageBlocks({ paragraphs, signature: signature(), align: state.align, photo: state.notePhoto ? NOTE_PHOTO : null });
+    const title = prepare(String(state.noteTitle || '').trim().normalize('NFC'));
+    blocks = messageBlocks({ title, paragraphs, signature: signature(), align: state.align, photo: state.notePhoto ? NOTE_PHOTO : null });
     // The magic note: a QR code at the bottom that opens the message on a phone.
     const qr = state.noteQr ? magicModules(state) : null;
     if (qr) blocks.push({ photo: { share: 0.17, ratio: 1, puzzle: { kind: 'qr', modules: qr } }, gapBefore: 0.35 }, { paragraphs: [prepare(t('magic.scan'))], scale: 0.4, align: 'center', gapBefore: 0.1 });

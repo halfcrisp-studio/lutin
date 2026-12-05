@@ -57,6 +57,8 @@ export const PALETTES = [
   { id: 'jardin', group: 'universe', colors: ['#2E7D32', '#C2185B', '#6A1B9A', '#E65100'] },
   { id: 'fastfood', group: 'universe', colors: ['#C62828', '#B26A00', '#2E7D32', '#5D4037'] },
   { id: 'course', group: 'universe', colors: [INK_BLACK, '#C62828', '#1565C0', '#B26A00'] },
+  { id: 'cuisine', group: 'universe', colors: ['#C62828', '#2E7D32', '#1565C0', '#6D4C41'] },
+  { id: 'cachecache', group: 'universe', colors: ['#5E35B1', '#00897B', '#E65100', '#37474F'] },
 ];
 
 export function getPalette(id) {

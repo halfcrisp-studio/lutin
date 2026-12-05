@@ -38,7 +38,9 @@ import { mulberry32 } from './color.js';
 //  list instead of typed (a list, or a function of the state) · "~art" a big line
 //  drawing to colour in (art: { field, share }) · "~grid" the photos of the 24 nights
 //  (grid: { share }) · mirror: the whole card drawn as in a mirror.
-export const FORM_GROUPS = ['lutin', 'scene', 'noel', 'fete', 'jeux', 'plans', 'pratique'];
+export const TAPE_COLORS = ['jaune', 'rouge', 'orange', 'vert', 'bleu', 'theme'];
+export const TAPE_DRAWINGS = ['triangle-alert', 'fingerprint', 'siren', 'biohazard', 'radiation', 'skull', 'construction', 'ban', 'hand', 'zap', 'thermometer'];
+export const FORM_GROUPS =['lutin', 'scene', 'noel', 'fete', 'jeux', 'plans', 'pratique'];
 
 const MAX_CARDS = 48;
 const clean = (text) => keepNumbersTogether(String(text).trim());
@@ -545,6 +547,20 @@ export const FORMS = {
     centered: ['text'],
     set: { hint: 'letters', cards: (v) => letters(v.text).map((c) => [para(c, 3.4)]) },
   },
+  // Caution tape (crime scene, danger, toxic…): strips across the sheet, to cut out and tape end to end.
+  bandeau: {
+    group: 'scene',
+    design: 'tape',
+    fields: ['text', 'text2', 'colors', 'pattern', 'drawing', 'strips', 'paper'],
+    choices: { colors: TAPE_COLORS, pattern: ['simple', 'bords', 'blocs'], drawing: (state) => [...new Set([...TAPE_DRAWINGS, ...getDecorSet(state.decorSet).icons])], strips: ['3', '4', '5'], paper: ['plein', 'clair'] },
+    multiline: [],
+    elves: false,
+    kids: false,
+    start: { format: 'a4', orientation: 'landscape', fillSheet: false },
+    fieldsHint: () => t('tools.form.bandeau.hint'),
+    style: {},
+    centered: [],
+  },
   album: {
     group: 'plans',
     fields: ['title', 'subtitle', '~grid'],
@@ -661,6 +677,18 @@ export const FORMS = {
     centered: ['title', 'to'],
     right: ['from'],
   },
+  // A list to fill in by hand (it may stay blank): a title, lines with a box, a star, a heart, a number or a dot.
+  liste: { group: 'plans', design: 'notepad', fields: ['title', 'sub', 'items', 'lines', 'bullet'],
+    choices: { lines: ['6', '8', '10', '12', '15'], bullet: ['case', 'etoile', 'coeur', 'numero', 'puce'] },
+    multiline: ['items'], elves: false, kids: false, start: { format: 'a5', orientation: 'portrait', fillSheet: false }, style: {}, centered: [] },
+  // A scoreboard: a column per player (names typed or left blank), a row per round, the total and the winner.
+  scores: { group: 'jeux', design: 'scoreboard', fields: ['title', 'game', 'players', 'count', 'rounds', 'round', 'winner'],
+    choices: { count: ['2', '3', '4', '5', '6'], rounds: ['5', '8', '10', '12'] },
+    multiline: ['players'], elves: false, kids: false, start: { format: 'a4', orientation: 'landscape', fillSheet: false }, style: {}, centered: [] },
+  // A restaurant menu written entirely: the name, the title, sections ("Desserts :") and dishes ("Dish : price").
+  carte: { group: 'scene', design: 'restaurantMenu', fields: ['name', 'title', 'sub', 'items', 'bottom'], multiline: ['items'],
+    elves: false, kids: false, start: { format: 'a5', orientation: 'portrait', fillSheet: false },
+    fieldsHint: () => t('tools.form.carte.hint'), style: {}, centered: [] },
 };
 export const FORM_IDS = Object.keys(FORMS);
 

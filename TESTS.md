@@ -98,6 +98,12 @@ Vérifié sans appareil : rendu des thèmes et des options (planches `dev/galler
 - Thème La grande course sur un mot : le cadre à damier est net à l’impression (cases bien noires, pas de bavure) ; en mode contour, les cases se colorient.
 - Idées > « La grande course des lutins » : l’affiche, la banderole ARRIVÉE, les dossards et le billet de tribune s’ouvrent remplis.
 
+## Séance 14 : cuisine, cache-cache, bandeaux, listes (10 min)
+- Thèmes Cuisine et Cache-cache sur un mot : la nappe vichy et les traces de pas sont nettes à l’impression ; en mode contour, les carreaux se colorient.
+- Bandeau de sécurité : imprimer une feuille en couleur et une en fond blanc ; les bandes se découpent et se collent bout à bout, les textes alternent ; le jaune reste lisible.
+- Liste à remplir vierge, tableau des scores et carte de restaurant : on écrit facilement à la main sur les lignes et dans les cases (A5 et A4).
+- Un mot avec un titre : le titre s’affiche au-dessus, et reste quand on partage le mot par lien.
+
 ## Séance 11 : souvenirs (10 min, deux téléphones)
 - Idées > Album > « Enregistrer mes souvenirs » : un fichier .json se télécharge ; sur l’autre téléphone, « Retrouver mes souvenirs » le recharge (plan, idées, photos) après confirmation.
 - Idées > Plan > « Envoyer le plan à l’autre parent » : le lien s’ouvre sur l’autre téléphone, demande confirmation, et le plan reçu s’affiche.

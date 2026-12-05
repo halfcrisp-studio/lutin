@@ -34,6 +34,7 @@ export const MODEL_ICONS = {
   code: 'lock-keyhole',
   coloriage: 'palette',
   banderole: 'flag-triangle-right',
+  bandeau: 'construction',
   album: 'images',
   souvenirs: 'book-image',
   affiche: 'presentation',
@@ -51,6 +52,9 @@ export const MODEL_ICONS = {
   bingo: 'grid-3x3',
   tupreferes: 'scale',
   blagues: 'laugh',
+  liste: 'list-checks',
+  scores: 'trophy',
+  carte: 'utensils-crossed',
 };
 const tab = (name) => () => state.mode === 'tools' && state.toolsTab === name;
 const plural = (n, key) => t(`${key}.${n === 1 ? 'one' : 'many'}`, { n });
