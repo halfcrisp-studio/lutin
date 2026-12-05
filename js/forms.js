@@ -46,6 +46,11 @@ export const FORM_GROUPS =['lutin', 'scene', 'noel', 'fete', 'jeux', 'plans', 'p
 const MAX_CARDS = 48;
 const clean = (text) => keepNumbersTogether(String(text).trim());
 const lines = (text) => String(text).split(/\r?\n/).map((l) => l.trim()).filter(Boolean).slice(0, MAX_CARDS);
+/** The name of each label, in order: every name as many times as asked (a blank one without names). */
+export const labelNames = (v) => {
+  const names = lines(v.names);
+  return (names.length ? names : ['']).flatMap((name) => Array(Number(v.copies) || 1).fill(name)).slice(0, MAX_CARDS);
+};
 // A short last word ("appartient à") stays with the word before it, never alone on a line.
 const glueLastWord = (p) => p.replace(/[ \t]+(\S{1,2})$/u, ' $1');
 const para = (text, scale, extra = {}) => ({ paragraphs: String(text).split(/\r?\n/).map((l) => glueLastWord(l.trim())), scale, align: 'center', ...extra });
@@ -666,16 +671,20 @@ export const FORMS = {
     style: {},
     centered: [],
   },
+  // One label per name and per copy asked (a whole sheet of the same name, or a few for each
+  // gift of the family); without a name, blank labels to fill in by hand.
   etiquette: {
     group: 'noel',
     design: 'giftTag',
-    fields: ['top', 'name', 'bottom'],
-    multiline: [],
+    fields: ['top', 'names', 'copies', 'bottom'],
+    choices: { copies: ['1', '2', '3', '4', '5', '10'] },
+    multiline: ['names'],
     elves: false,
     kids: false,
-    start: { format: 'etiquette', orientation: 'landscape', fillSheet: true },
+    start: { format: 'etiquette', orientation: 'landscape', fillSheet: false },
     style: {},
     centered: [],
+    set: { hint: 'labels', cards: (v) => labelNames(v).map(() => []) },
   },
   retablissement: {
     group: 'pratique',

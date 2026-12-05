@@ -7,7 +7,7 @@ import { effectiveWeight, fontString, getFont, isLoaded, loadFont } from './font
 import { drawIcon, getDecorSet } from './decor.js';
 import { mulberry32 } from './color.js';
 import { locale, t } from './i18n.js';
-import { formValue } from './forms.js';
+import { formValue, labelNames } from './forms.js';
 import { keepNumbersTogether } from './invitation.js';
 import { getPhoto } from './photos.js';
 import { formatNames } from './signature.js';
@@ -786,7 +786,10 @@ function giftTag(state, page, ink, v) {
   s.circle(115, 287, 26, { stroke: accent, w: 4 });
   s.wave(10, 287, 80, 10, 1.5, accent2, 4);
   s.text(v('top'), 610, 175, 34, 'andika', { color: accent2, align: 'center', maxW: 600, spacing: 2 });
-  s.text(v('name'), 610, 320, 110, state.fontId, { color: accent, align: 'center', baseline: 'middle', maxW: 640 });
+  const names = labelNames({ names: v('names'), copies: v('copies') });
+  const name = names[Math.min(Math.max(0, state.card || 0), names.length - 1)];
+  s.text(name, 610, 320, 110, state.fontId, { color: accent, align: 'center', baseline: 'middle', maxW: 640 });
+  if (!name) s.line(370, 360, 850, 360, 1.6, '#9aa3ad'); // a blank label: a line to write the name by hand
   s.text(v('bottom'), 610, 450, 30, 'dancing', { weight: 700, color: PEN, align: 'center', maxW: 600 });
   s.icon(elf, 880, 110, 50, accent2, { stroke: 2 });
   s.icon('sparkles', 330, 470, 36, accent2, { stroke: 2 });

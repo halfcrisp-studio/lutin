@@ -32,7 +32,7 @@ import { pastSeasons, switchSeason } from '../js/season-archive.js';
 import { idbKeys } from '../js/storage.js';
 import { backupName } from '../js/backup.js';
 import { albumImage, albumKey, albumNights, removeAlbumPhoto, setAlbumPhoto } from '../js/album.js';
-import { sceneState } from '../js/document.js';
+import { fillsSheet, sceneState } from '../js/document.js';
 import { getDecorSet } from '../js/decor.js';
 import { OCCASIONS, OCCASION_THEME, exampleInvitation } from '../js/invitation.js';
 import { DEFAULTS, MODES, PANELS, sanitizeLook, usesElves, usesRecipients } from '../js/state.js';
@@ -116,7 +116,7 @@ check('slot of each template', FORM_IDS.every((id) => slotOf({ mode: 'tools', to
 for (const slot of SLOTS) check(`start look of ${slot} has every look setting`, LOOK_KEYS.every((k) => k in startLook(slot, { occasion: 'pyjama', universe: 'grognon' })));
 check('invitation starts with the theme of what the elves invite to, one A5 card', (() => { const l = startLook('invite', { occasion: 'illuminations' }); return l.universe === 'neige' && l.format === localFormat('a5') && !l.fillSheet; })());
 check('a template suggests only a theme that exists', FORM_IDS.every((id) => !FORMS[id].suggest || UNIVERSES.some((u) => u.id === FORMS[id].suggest)) && startLook('billet').universe === 'perenoel');
-check('label adopts the look in use, as a landscape sheet of ten', (() => { const l = startLook('etiquette', { ...startLook('note'), ...universePatch('grognon') }); return l.universe === 'grognon' && l.format === localFormat('etiquette') && l.orientation === 'landscape' && l.fillSheet; })());
+check('label adopts the look in use, as a landscape sheet of ten', (() => { const l = startLook('etiquette', { ...startLook('note'), ...universePatch('grognon') }); return l.universe === 'grognon' && l.format === localFormat('etiquette') && l.orientation === 'landscape'; })());
 check('a look copy does not share its color list', (() => { const a = startLook('note'); const b = pickLook(a); b.customColors.push('#000000'); return a.customColors.length === 3; })());
 check('patch split: look settings apart', (() => { const [look, rest] = splitLook({ mode: 'invite', fontId: 'chewy', format: 'a5' }); return look.fontId === 'chewy' && look.format === 'a5' && rest.mode === 'invite' && !('mode' in look); })());
 
@@ -267,6 +267,9 @@ check('code: a choice is always one of the options', formValue(withForms('code',
     tk.design && texts(tk).includes(ticketSeat(FORM_EXAMPLES.ticket.seat, 2)) && texts(tk).some((x) => x.includes(ticketNumber(FORM_EXAMPLES.ticket.number, 2))) && formBlocks(withForms('ordonnance', {}), {}).length === 0);
   // Batch A: each draws its own document; the coupon of card 3 shows the third offer and number; the passenger and the elf come from the first elf.
   const texts2 = (slot, extra = {}) => buildScene(slotState(slot, 'lutins', extra)).design.filter((it) => it.t === 'text').map((it) => it.text);
+  check('labels: a sheet of ten of the same name, or each name as many times as asked, blank ones without a name; the sheet is not filled again', formCount(setState('etiquette')) === 10 &&
+    formCount(setState('etiquette', { etiquette: { names: 'Léo\nMia\nNoé', copies: '2' } })) === 6 && formCount(setState('etiquette', { etiquette: { names: '', copies: '3' } })) === 3 &&
+    texts2('etiquette', { card: 3, forms: { etiquette: { names: 'Léo\nMia\nNoé', copies: '2' } } }).includes('Mia') && !fillsSheet({ ...setState('etiquette'), mode: 'tools', toolsTab: 'models', fillSheet: true }));
   const offers = String(FORM_EXAMPLES.bons.items).split('\n');
   check('designs: boarding pass, certificate, diploma, wanted poster and coupons are real documents', ['billet', 'adoption', 'diplome', 'recherche', 'bons'].every((id) => FORMS[id].design && buildScene(slotState(id, 'lutins')).design?.length > 10) &&
     texts2('billet').includes('Lutin Farceur') && texts2('recherche').some((x) => x.includes('LUTIN FARCEUR')) && texts2('bons', { card: 2 }).join(' ').includes(offers[2]) && texts2('bons', { card: 2 }).some((x) => x.includes('003')));

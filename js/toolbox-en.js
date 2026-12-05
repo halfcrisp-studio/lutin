@@ -417,7 +417,8 @@ export const FORM_EXAMPLES = {
   },
   etiquette: {
     top: 'To',
-    name: 'Sam',
+    names: 'Sam',
+    copies: '10',
     bottom: 'From the elves',
   },
   code: {
@@ -620,8 +621,8 @@ export const FORM_PRESETS = {
   ],
   etiquette: [
     { id: 'cadeau', values: { top: 'To', bottom: 'From the elves' } },
-    { id: 'renne', values: { top: 'Caution!', name: 'Reindeer Poop', bottom: 'Collected at the North Pole' } },
-    { id: 'ouvrir', values: { top: 'Open on', name: 'December 24', bottom: 'Signed: the elves' } },
+    { id: 'renne', values: { top: 'Caution!', names: 'Reindeer Poop', bottom: 'Collected at the North Pole' } },
+    { id: 'ouvrir', values: { top: 'Open on', names: 'December 24', bottom: 'Signed: the elves' } },
   ],
   liste: [
     { id: 'vierge', values: { title: 'MY LIST', sub: '', items: '' } },

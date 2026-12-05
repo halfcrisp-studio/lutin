@@ -415,7 +415,8 @@ export const FORM_EXAMPLES = {
   },
   etiquette: {
     top: 'Pour',
-    name: 'Camille',
+    names: 'Camille',
+    copies: '10',
     bottom: 'De la part des lutins',
   },
   code: {
@@ -618,8 +619,8 @@ export const FORM_PRESETS = {
   ],
   etiquette: [
     { id: 'cadeau', values: { top: 'Pour', bottom: 'De la part des lutins' } },
-    { id: 'renne', values: { top: 'Attention !', name: 'Crottes de renne', bottom: 'Ramassées au Pôle Nord' } },
-    { id: 'ouvrir', values: { top: 'À ouvrir le', name: '24 décembre', bottom: 'Signé : les lutins' } },
+    { id: 'renne', values: { top: 'Attention !', names: 'Crottes de renne', bottom: 'Ramassées au Pôle Nord' } },
+    { id: 'ouvrir', values: { top: 'À ouvrir le', names: '24 décembre', bottom: 'Signé : les lutins' } },
   ],
   liste: [
     { id: 'vierge', values: { title: 'MA LISTE', sub: '', items: '' } },

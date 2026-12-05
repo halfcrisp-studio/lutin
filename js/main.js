@@ -4,7 +4,7 @@ import { DEFAULT_FONT_ID, getFont, isLoaded, loadFont, restoreCustomFonts } from
 import { DESIGN_FONTS, designFontsReady } from './designs.js';
 import { buildScene, drawScene } from './render.js';
 import { printStates, saveStates } from './output.js';
-import { sceneState, sceneStates } from './document.js';
+import { fillsSheet, sceneState, sceneStates } from './document.js';
 import { handleMagicLink, magicReady, onMagicReady } from './magic.js';
 import { handlePlanLink } from './planlink.js';
 import { initUI, refreshFonts, syncAll } from './ui.js';
@@ -139,7 +139,7 @@ function onPrint() {
     return;
   }
   setLabel(btnPrint, 'printer', t('action.print'));
-  printStates(sceneStates(state), state.format, state.fillSheet);
+  printStates(sceneStates(state), state.format, fillsSheet(state));
   recordHistory();
 }
 

@@ -5,7 +5,7 @@ import { h, icon, onSync } from './dom.js';
 import { MODES, PANELS, setMode, state, update } from './state.js';
 import { SHEET_CELLS } from './formats.js';
 import { IDEAS_TABS } from './toolbox.js';
-import { cardCount } from './document.js';
+import { cardCount, fillsSheet } from './document.js';
 import { IDEAS_ICONS, MODE_ICONS, TOOLS_ICONS } from './nav-icons.js';
 import { openHistory, openShare, openZoom } from './dialogs.js';
 import { installBlock } from './pwa.js';
@@ -99,7 +99,7 @@ function statusBar() {
     theme.text.textContent = name;
     theme.b.title = `${t(theme.labelKey)} (${name})`;
     const [cols, rows] = SHEET_CELLS[state.format] || [1, 1];
-    const copies = state.fillSheet && cols * rows > 1 ? t('status.copies', { count: cols * rows }) : '';
+    const copies = fillsSheet(state) && cols * rows > 1 ? t('status.copies', { count: cols * rows }) : '';
     const size = t('status.format', {
       format: t(`layout.format.short.${state.format}`),
       orientation: t(`layout.orientation.${state.orientation}`).toLocaleLowerCase(locale),
