@@ -253,6 +253,9 @@ export const LETTERS = [
     msg: '{s:Je pars|Nous partons} en mission au Pôle Nord pendant {d:tes|vos} vacances : le Père Noël a besoin de {s:moi|nous} pour emballer les cadeaux !\n{s:Je reviens|Nous revenons} dès que {d:tu rentres|vous rentrez}.' },
   { id: 'depart', title: 'Le départ (24 décembre)',
     msg: 'C’est le grand soir ! {s:Je rentre|Nous rentrons} au Pôle Nord avec le Père Noël.\nMerci pour ce mois magique : {s:je garde|nous gardons} un souvenir merveilleux de {d:toi|vous}.\nÀ l’année prochaine !' },
+  // The answer to the child's letter (template « Ma lettre au lutin »): any day, so not printed with the letters of the month.
+  { id: 'reponse', title: 'Réponse à ta lettre', reply: true,
+    msg: 'Merci pour {d:ta jolie lettre|vos jolies lettres} : {s:j’ai adoré|nous avons adoré} {d:ton dessin|vos dessins} !\nPour {d:ta question|vos questions}, c’est un secret de lutin… mais {s:je peux|nous pouvons} {d:te|vous} dire une chose : le Père Noël est très fier de {d:toi|vous}.\n{d:Continue|Continuez} comme ça, et {d:écris|écrivez}-{s:moi|nous} encore !' },
 ];
 
 // Templates with fields ("Modèles" tab, see forms.js): the example of each field.
@@ -521,6 +524,19 @@ export const FORM_EXAMPLES = {
     top: 'Musée du caca',
     items: 'Crotte de Père Noël : chocolat noir du Pôle Nord\nCrotte de renne : petite mais précieuse\nCrotte de bonhomme de neige : toute blanche et toute froide\nCrotte de licorne : aux couleurs de l’arc-en-ciel\nCrotte de Grincheux : verte, évidemment\nCrotte de lutin : minuscule et pleine de paillettes\nCrotte de dragon : attention, ça brûle !\nCrotte de pingouin : rapportée de la banquise',
     bottom: 'Ne pas toucher',
+  },
+  lettrelutin: {
+    title: '{d:Ma|Notre} lettre {s:au lutin|aux lutins}',
+    hello: '{s:Cher lutin|Chers lutins},',
+    prompts: '{d:Ma question|Nos questions} pour {s:toi|vous} :\n{d:Ce que j’ai fait de gentil|Ce que nous avons fait de gentil} :\n{d:Ce que j’aimerais|Ce que nous aimerions} que {s:tu fasses|vous fassiez} :',
+    drawing: '{d:Mon|Notre} dessin pour {s:toi|vous}',
+    bye: 'Gros bisous,',
+    tip: 'Dépose {d:ta|votre} lettre près {s:du lutin|des lutins} ce soir : la réponse arrivera peut-être pendant la nuit !',
+  },
+  minilettre: {
+    message: '{d:Coucou|Coucou les enfants} !\n{s:J’ai écrit|Nous avons écrit} cette lettre toute petite, à {s:ma|notre} taille.\nCette nuit, {s:je prépare|nous préparons} une surprise… {d:Ouvre|Ouvrez} bien les yeux demain matin !',
+    to: '{d:L’enfant de la maison|Les enfants de la maison}',
+    from: 'Les lutins du Pôle Nord',
   },
 };
 

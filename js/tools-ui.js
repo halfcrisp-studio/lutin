@@ -55,6 +55,8 @@ export const MODEL_ICONS = {
   liste: 'list-checks',
   scores: 'trophy',
   carte: 'utensils-crossed',
+  lettrelutin: 'pencil-line',
+  minilettre: 'mail',
 };
 const tab = (name) => () => state.mode === 'tools' && state.toolsTab === name;
 const plural = (n, key) => t(`${key}.${n === 1 ? 'one' : 'many'}`, { n });
@@ -63,7 +65,8 @@ const plural = (n, key) => t(`${key}.${n === 1 ? 'one' : 'many'}`, { n });
 export function readyTexts() {
   const message = h('p', { class: 'hint', role: 'status' });
   const printAll = () => {
-    message.textContent = printBatch(batchStates(state, LETTERS), localFormat('a6')) ? '' : t('batch.wait');
+    // The letters of the month (the reply to a child's letter is for any day).
+    message.textContent = printBatch(batchStates(state, LETTERS.filter((l) => !l.reply)), localFormat('a6')) ? '' : t('batch.wait');
   };
   const chips = h('div', { class: 'chips' }, ...LETTERS.map((l) => h('button', { type: 'button', class: 'chip', onclick: () => update({ letterId: l.id, text: toolMessage(state, l) }) }, l.title)));
   return block(

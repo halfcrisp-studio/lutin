@@ -1,6 +1,6 @@
 # Lutin
 
-Générateur de petits mots de lutins à imprimer (le site ne parle que des lutins depuis le 02/12) : le parent écrit le message ou pioche une idée, choisit les lutins qui signent, le thème et le format, puis imprime sur papier blanc (A4, A5, A6, étiquettes) ou enregistre une image. Il fait aussi des invitations, 38 modèles à remplir (bandeau de sécurité, liste à remplir, tableau des scores, carte de restaurant, billet d'arrivée, certificat d'adoption, avis de recherche, panneaux, bons, diplôme, ordonnance, lettre et réponse du Père Noël, menu, marque-places, chasse au trésor, mot codé, coloriage, banderole de lettres, étiquettes, carte…), un plan des soirs (de l'arrivée du lutin au 24 décembre) avec sa liste de courses, un album photo des nuits (affiche et cartes souvenirs) et des rappels d'agenda. Il existe aussi en anglais (feuille US Letter).
+Générateur de petits mots de lutins à imprimer (le site ne parle que des lutins depuis le 02/12) : le parent écrit le message ou pioche une idée, choisit les lutins qui signent, le thème et le format, puis imprime sur papier blanc (A4, A5, A6, étiquettes) ou enregistre une image. Il fait aussi des invitations, 40 modèles à remplir (lettre de l'enfant au lutin, mini-lettre du lutin avec son enveloppe, bandeau de sécurité, liste à remplir, tableau des scores, carte de restaurant, billet d'arrivée, certificat d'adoption, avis de recherche, panneaux, bons, diplôme, ordonnance, lettre et réponse du Père Noël, menu, marque-places, chasse au trésor, mot codé, coloriage, banderole de lettres, étiquettes, carte…), un plan des soirs (de l'arrivée du lutin au 24 décembre) avec sa liste de courses, un album photo des nuits (affiche et cartes souvenirs) et des rappels d'agenda. Il existe aussi en anglais (feuille US Letter).
 
 - Tout se passe dans le navigateur : aucun serveur, aucun compte, aucun cookie, aucun prénom d'enfant demandé.
 - Site statique sans étape de build (HTML, CSS, JavaScript natif en modules). GitHub Pages le sert tel quel.
@@ -45,7 +45,7 @@ Puis ouvrir http://127.0.0.1:8793/ (ajouter `?lang=en` pour voir la version angl
 | `js/toolbox.js`, `js/plan.js` | Logique des boîtes : recherche, filtres, rappels agenda ; plan, remplissage intelligent, liste de courses |
 | `js/season.js`, `js/season-archive.js` | La saison : date d'arrivée du lutin, soirs rangés par leur jour, année du décembre ; nouvelle saison (l'ancienne est rangée sur l'appareil) et saisons passées à rouvrir |
 | `js/toolbox-fr.js`, `js/toolbox-en.js`, `js/content.js` | Contenu des boîtes dans chaque langue (idées, excuses, lettres, exemples des modèles) ; `content.js` choisit selon la langue |
-| `js/forms.js` | Les 38 modèles à champs (champs, choix, lignes pour écrire, photo, dessin à colorier, grille de photos, jeux, ensembles, groupes) |
+| `js/forms.js` | Les 40 modèles à champs (champs, choix, lignes pour écrire, photo, dessin à colorier, grille de photos, jeux, ensembles, groupes) |
 | `js/puzzles.js`, `js/glyphs.js` | Jeux faits par l'appli (mots mêlés, labyrinthe) et lettres du code des pirates |
 | `js/cipher.js` | Les codes du mot codé : alphabet décalé ou à l'envers (avec leur clé), mots à l'envers, lettres mélangées |
 | `js/invitation.js` | Invitation des lutins (petit-déjeuner du Pôle Nord, cinéma…) : champs → blocs de texte (rien n'est mémorisé) |

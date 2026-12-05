@@ -695,6 +695,15 @@ export const FORMS = {
   carte: { group: 'scene', design: 'restaurantMenu', fields: ['name', 'title', 'sub', 'items', 'bottom'], multiline: ['items'],
     elves: false, kids: false, start: { format: 'a5', orientation: 'portrait', fillSheet: false },
     fieldsHint: () => t('tools.form.carte.hint'), style: {}, centered: [] },
+  // The child's letter to the elf, written by hand: "Dear elf", prompts with writing lines, a drawing, "Signed:".
+  lettrelutin: { group: 'lutin', design: 'elfLetter', fields: ['title', 'hello', 'prompts', 'drawing', 'bye', 'tip'], multiline: ['prompts'],
+    elves: false, kids: true, start: { format: 'a4', orientation: 'portrait', fillSheet: false },
+    dynamic: { hello: (state) => (state.signers?.length > 1 ? t('design.elfletter.hello.many', { names: formatNames(state.signers, t('signature.and')) }) : state.signers?.length ? t('design.elfletter.hello', { name: state.signers[0] }) : '') },
+    fieldsHint: () => t('tools.form.lettrelutin.hint'), style: {}, centered: [] },
+  // An elf-sized letter to fold in four and its envelope to cut out, fold and glue, on one sheet.
+  minilettre: { group: 'lutin', design: 'miniLetter', fields: ['message', 'to', 'from'], multiline: ['message'],
+    elves: true, kids: true, start: { format: 'a4', orientation: 'portrait', fillSheet: false },
+    dynamic: { from: (state) => formatNames(state.signers || [], t('signature.and')) }, style: {}, centered: [] },
 };
 export const FORM_IDS = Object.keys(FORMS);
 
