@@ -307,8 +307,10 @@ export const FORMS = {
   listenoel: {
     group: 'noel',
     design: 'wishList',
-    fields: ['title', 'subtitle', 'sage', 'want', 'give'],
-    multiline: [],
+    // The words printed on the list can be changed; the name, the age and the wishes may be typed or left for the child's hand.
+    fields: ['title', 'subtitle', 'nameLabel', 'name', 'ageLabel', 'age', 'wasLabel', 'sage', 'want', 'wantLines', 'wantItems', 'give', 'giveLines', 'giveItems', 'drawing'],
+    choices: { wantLines: ['4', '6', '8', '10', '12'], giveLines: ['0', '2', '3', '4', '5'] },
+    multiline: ['wantItems', 'giveItems'],
     elves: false,
     kids: false,
     suggest: 'perenoel',

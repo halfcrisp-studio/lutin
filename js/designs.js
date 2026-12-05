@@ -628,33 +628,48 @@ function wishList(state, page, ink, v) {
   s.icon(elf, 890, 120, 80, accent2, { stroke: 2 });
   s.text(v('title'), 500, 150, 80, 'dancing', { weight: 700, color: accent, align: 'center', maxW: 640 });
   s.text(v('subtitle'), 500, 205, 30, 'patrick', { color: GRAY, align: 'center', maxW: 760 });
-  const label = (text, x, y, lineTo) => {
-    const w = s.width(text, 24, 'andika');
+  // A printed word and its line; what was typed goes on the line, as if written with a pen.
+  const label = (text, value, x, y, lineTo) => {
+    const w = text ? s.width(text, 24, 'andika') + 10 : 0;
     s.text(text, x, y, 24, 'andika', { color: DARK });
-    s.line(x + w + 10, y + 4, lineTo, y + 4, 1.4, '#9aa3ad');
+    s.line(x + w, y + 4, lineTo, y + 4, 1.4, '#9aa3ad');
+    if (value) s.text(value, x + w + 12, y - 2, 34, 'patrick', { color: PEN, maxW: lineTo - x - w - 20 });
   };
-  label(t('design.list.name'), 90, 290, 620);
-  label(t('design.list.age'), 650, 290, 910);
-  s.text(t('design.list.was'), 90, 360, 24, 'andika', { color: DARK });
-  let x = 90 + s.width(t('design.list.was'), 24, 'andika') + 24;
+  label(v('nameLabel'), v('name'), 90, 290, 620);
+  label(v('ageLabel'), v('age'), 650, 290, 910);
+  const was = v('wasLabel');
+  s.text(was, 90, 360, 24, 'andika', { color: DARK });
+  let x = 90 + (was ? s.width(was, 24, 'andika') + 24 : 0);
   for (const option of v('sage').split('/').map((o) => o.trim()).filter(Boolean).slice(0, 3)) {
     s.rect(x, 336, 28, 28, { r: 5, stroke: accent, w: 2.5 });
     s.text(option, x + 40, 360, 26, 'patrick', { color: PEN });
     x += 40 + s.width(option, 26, 'patrick') + 34;
   }
-  const section = (title, y, rows) => {
+  // Lists to tick, as many lines as chosen (closer together when there are many), the wishes
+  // already typed on the first lines; the lines that reach the drawing frame stop before it.
+  const wantRows = Number(v('wantLines')) || 8;
+  const giveRows = Number(v('giveLines')) || 0;
+  const rowH = Math.min(62, (1370 - 450 - 58 - (giveRows ? 98 : 0)) / (wantRows + giveRows));
+  const box = Math.min(30, rowH * 0.55);
+  const section = (title, typed, y, rows) => {
     s.text(title, 90, y, 34, 'patrick', { color: accent, maxW: 820 });
+    const written = typed.split('\n').map((l) => l.trim()).filter(Boolean);
     for (let i = 0; i < rows; i++) {
-      const ry = y + 58 + i * 62;
-      s.rect(90, ry - 26, 30, 30, { r: 6, stroke: accent, w: 2.5 });
-      s.line(140, ry + 4, 910, ry + 4, 1.4, '#9aa3ad');
+      const ry = y + 58 + i * rowH;
+      const right = ry + 4 > 1180 ? 600 : 910;
+      s.rect(90, ry + 4 - box, box, box, { r: box * 0.2, stroke: accent, w: 2.5 });
+      s.line(140, ry + 4, right, ry + 4, 1.4, '#9aa3ad');
+      if (written[i]) s.text(written[i], 150, ry - 2, Math.min(30, rowH * 0.62), 'patrick', { color: PEN, maxW: right - 155 });
     }
-    return y + 58 + rows * 62;
+    return y + 58 + rows * rowH;
   };
-  const end = section(v('want'), 450, 8);
-  section(v('give'), end + 40, 3);
+  const end = section(v('want'), v('wantItems'), 450, wantRows);
+  if (giveRows) section(v('give'), v('giveItems'), end + 40, giveRows);
   s.rect(620, 1190, 290, 170, { r: 14, stroke: accent2, w: 2.5, dash: [10, 8] });
-  s.text(t('design.list.drawing'), 765, 1282, 20, 'andika', { color: GRAY, align: 'center', maxW: 260 });
+  // One line while it fits (a little smaller if needed), otherwise up to three lines.
+  const drawingText = v('drawing');
+  const drawing = s.width(drawingText, 20, 'andika') <= 310 ? [drawingText] : s.wrap(drawingText, 20, 'andika', 250).slice(0, 3);
+  drawing.forEach((line, i) => s.text(line, 765, 1282 + (i - (drawing.length - 1) / 2) * 26, 20, 'andika', { color: GRAY, align: 'center', maxW: 260 }));
   return { items: s.items, overflow: false };
 }
 
