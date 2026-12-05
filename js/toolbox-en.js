@@ -353,10 +353,13 @@ export const FORM_EXAMPLES = {
   listenoel: {
     title: 'My Christmas list',
     subtitle: "I've been good… almost all the time!",
+    nameShow: 'yes',
     nameLabel: 'My name is',
     name: '',
+    ageShow: 'yes',
     ageLabel: 'My age',
     age: '',
+    wasShow: 'yes',
     wasLabel: 'This year, I was:',
     want: 'I would like:',
     wantLines: '8',
@@ -365,6 +368,7 @@ export const FORM_EXAMPLES = {
     giveLines: '3',
     giveItems: '',
     sage: 'good / very good / almost good',
+    drawingShow: 'yes',
     drawing: 'My drawing for Santa',
   },
   reponsepn: {

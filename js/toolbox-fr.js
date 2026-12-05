@@ -351,10 +351,13 @@ export const FORM_EXAMPLES = {
   listenoel: {
     title: 'Ma liste de Noël',
     subtitle: 'J’ai été sage… presque tout le temps !',
+    nameShow: 'yes',
     nameLabel: 'Je m’appelle',
     name: '',
+    ageShow: 'yes',
     ageLabel: 'Mon âge',
     age: '',
+    wasShow: 'yes',
     wasLabel: 'Cette année, j’ai été :',
     want: 'Je voudrais :',
     wantLines: '8',
@@ -363,6 +366,7 @@ export const FORM_EXAMPLES = {
     giveLines: '3',
     giveItems: '',
     sage: 'sage / très sage / presque sage',
+    drawingShow: 'yes',
     drawing: 'Mon dessin pour le Père Noël',
   },
   reponsepn: {

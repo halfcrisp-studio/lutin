@@ -3,7 +3,7 @@
 import { t } from './i18n.js';
 import { block, decorIcon, field, h, icon, onSync, segmented, showIf } from './dom.js';
 import { resetForm, setFormField, setFormFields, state, update } from './state.js';
-import { FORMS, FORM_GROUPS, FORM_IDS, choiceList, editableFields, formCount, formValue, getForm, isSet } from './forms.js';
+import { FORMS, FORM_GROUPS, FORM_IDS, choiceList, editableFields, fieldShown, formCount, formValue, getForm, isSet } from './forms.js';
 import { FORM_PRESETS } from './content.js';
 import { LETTERS, fold, remindersIcs, toolMessage } from './toolbox.js';
 import { batchStates } from './document.js';
@@ -254,7 +254,10 @@ function modelsPanel() {
         'div',
         { class: 'tool-panel' },
         presetsOf(id),
-        ...editableFields(getForm(id)).map((key) => (getForm(id).choices?.[key] ? choiceInput(id, key) : fieldInput(id, key))),
+        ...editableFields(getForm(id)).map((key) => {
+          const input = getForm(id).choices?.[key] ? choiceInput(id, key) : fieldInput(id, key);
+          return getForm(id).onlyIf?.[key] ? showIf(input, () => fieldShown(state, id, key)) : input;
+        }),
         getForm(id).fieldsHint ? h('p', { class: 'hint' }, getForm(id).fieldsHint()) : null,
         reroll(id),
       ),

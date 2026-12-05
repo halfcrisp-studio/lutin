@@ -635,36 +635,49 @@ function wishList(state, page, ink, v) {
     s.line(x + w, y + 4, lineTo, y + 4, 1.4, '#9aa3ad');
     if (value) s.text(value, x + w + 12, y - 2, 34, 'patrick', { color: PEN, maxW: lineTo - x - w - 20 });
   };
-  label(v('nameLabel'), v('name'), 90, 290, 620);
-  label(v('ageLabel'), v('age'), 650, 290, 910);
-  const was = v('wasLabel');
-  s.text(was, 90, 360, 24, 'andika', { color: DARK });
-  let x = 90 + (was ? s.width(was, 24, 'andika') + 24 : 0);
-  for (const option of v('sage').split('/').map((o) => o.trim()).filter(Boolean).slice(0, 3)) {
-    s.rect(x, 336, 28, 28, { r: 5, stroke: accent, w: 2.5 });
-    s.text(option, x + 40, 360, 26, 'patrick', { color: PEN });
-    x += 40 + s.width(option, 26, 'patrick') + 34;
+  // The name, the age and the "I was" boxes may each be left out: the rows left move up.
+  const withName = v('nameShow') !== 'no';
+  const withAge = v('ageShow') !== 'no';
+  let y = 290;
+  if (withName || withAge) {
+    if (withName) label(v('nameLabel'), v('name'), 90, y, withAge ? 620 : 910);
+    if (withAge) label(v('ageLabel'), v('age'), withName ? 650 : 90, y, withName ? 910 : 420);
+    y += 70;
   }
+  if (v('wasShow') !== 'no') {
+    const was = v('wasLabel');
+    s.text(was, 90, y, 24, 'andika', { color: DARK });
+    let x = 90 + (was ? s.width(was, 24, 'andika') + 24 : 0);
+    for (const option of v('sage').split('/').map((o) => o.trim()).filter(Boolean).slice(0, 3)) {
+      s.rect(x, y - 24, 28, 28, { r: 5, stroke: accent, w: 2.5 });
+      s.text(option, x + 40, y, 26, 'patrick', { color: PEN });
+      x += 40 + s.width(option, 26, 'patrick') + 34;
+    }
+    y += 70;
+  }
+  const top = y + 20;
+  const withDrawing = v('drawingShow') !== 'no';
   // Lists to tick, as many lines as chosen (closer together when there are many), the wishes
-  // already typed on the first lines; the lines that reach the drawing frame stop before it.
+  // already typed on the first lines; the lines that reach the drawing frame (if any) stop before it.
   const wantRows = Number(v('wantLines')) || 8;
   const giveRows = Number(v('giveLines')) || 0;
-  const rowH = Math.min(62, (1370 - 450 - 58 - (giveRows ? 98 : 0)) / (wantRows + giveRows));
+  const rowH = Math.min(62, (1370 - top - 58 - (giveRows ? 98 : 0)) / (wantRows + giveRows));
   const box = Math.min(30, rowH * 0.55);
   const section = (title, typed, y, rows) => {
     s.text(title, 90, y, 34, 'patrick', { color: accent, maxW: 820 });
     const written = typed.split('\n').map((l) => l.trim()).filter(Boolean);
     for (let i = 0; i < rows; i++) {
       const ry = y + 58 + i * rowH;
-      const right = ry + 4 > 1180 ? 600 : 910;
+      const right = withDrawing && ry + 4 > 1180 ? 600 : 910;
       s.rect(90, ry + 4 - box, box, box, { r: box * 0.2, stroke: accent, w: 2.5 });
       s.line(140, ry + 4, right, ry + 4, 1.4, '#9aa3ad');
       if (written[i]) s.text(written[i], 150, ry - 2, Math.min(30, rowH * 0.62), 'patrick', { color: PEN, maxW: right - 155 });
     }
     return y + 58 + rows * rowH;
   };
-  const end = section(v('want'), v('wantItems'), 450, wantRows);
+  const end = section(v('want'), v('wantItems'), top, wantRows);
   if (giveRows) section(v('give'), v('giveItems'), end + 40, giveRows);
+  if (!withDrawing) return { items: s.items, overflow: false };
   s.rect(620, 1190, 290, 170, { r: 14, stroke: accent2, w: 2.5, dash: [10, 8] });
   // One line while it fits (a little smaller if needed), otherwise up to three lines.
   const drawingText = v('drawing');

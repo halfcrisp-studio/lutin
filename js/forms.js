@@ -63,6 +63,8 @@ const splitJoke = (line) => {
   return m ? [m[1], m[2]] : [line, ''];
 };
 const SOLUTION = ['no', 'yes'];
+// A part of a page that can be left out.
+const SHOW = ['yes', 'no'];
 // The games made by the app use a seed ("Nouvelle grille" picks another one); 1 until then.
 const seedOf = (state, id) => Number(state.forms?.[id]?.seed) || 1;
 // A grid or a maze is computed once for the same inputs (the preview redraws often).
@@ -308,8 +310,10 @@ export const FORMS = {
     group: 'noel',
     design: 'wishList',
     // The words printed on the list can be changed; the name, the age and the wishes may be typed or left for the child's hand.
-    fields: ['title', 'subtitle', 'nameLabel', 'name', 'ageLabel', 'age', 'wasLabel', 'sage', 'want', 'wantLines', 'wantItems', 'give', 'giveLines', 'giveItems', 'drawing'],
-    choices: { wantLines: ['4', '6', '8', '10', '12'], giveLines: ['0', '2', '3', '4', '5'] },
+    // The name, the age, the "I was" boxes and the drawing frame can also be left out entirely.
+    fields: ['title', 'subtitle', 'nameShow', 'nameLabel', 'name', 'ageShow', 'ageLabel', 'age', 'wasShow', 'wasLabel', 'sage', 'want', 'wantLines', 'wantItems', 'give', 'giveLines', 'giveItems', 'drawingShow', 'drawing'],
+    choices: { nameShow: SHOW, ageShow: SHOW, wasShow: SHOW, drawingShow: SHOW, wantLines: ['4', '6', '8', '10', '12'], giveLines: ['0', '2', '3', '4', '5'] },
+    onlyIf: { nameLabel: 'nameShow', name: 'nameShow', ageLabel: 'ageShow', age: 'ageShow', wasLabel: 'wasShow', sage: 'wasShow', give: 'giveLines', giveItems: 'giveLines', drawing: 'drawingShow' },
     multiline: ['wantItems', 'giveItems'],
     elves: false,
     kids: false,
@@ -713,6 +717,12 @@ export const getForm = (id) => FORMS[id] || FORMS.ordonnance;
 
 /** The fields the parent can change (the photo and the writing lines are not fields). */
 export const editableFields = (form) => form.fields.filter((key) => !key.startsWith('~'));
+
+/** Whether a field is offered: not when the part of the page it belongs to was left out (form.onlyIf names the choice that decides, "no" or "0" leaves it out). */
+export const fieldShown = (state, id, key) => {
+  const by = FORMS[id].onlyIf?.[key];
+  return !by || !['no', '0'].includes(formValue(state, id, by));
+};
 
 /** The options of a field picked from a list (a fixed list, or one that depends on the state), or null. */
 export function choiceList(id, key, state) {
