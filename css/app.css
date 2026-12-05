@@ -472,8 +472,10 @@ button, input, textarea { font: inherit; color: inherit; }
 @keyframes magic-fall { to { transform: translateY(120vh) rotate(360deg); } }
 .magic-card { position: relative; max-width: 620px; width: 100%; padding: 28px 24px; border-radius: 24px; background: rgba(255, 255, 255, 0.08); border: 1px solid rgba(255, 255, 255, 0.25); color: #ffffff; text-align: center; box-shadow: 0 20px 60px rgba(0, 0, 0, 0.35); }
 .magic-title { margin: 0 0 12px; font-size: 15px; letter-spacing: 2px; text-transform: uppercase; color: #ffd76a; }
+.magic-heading { margin: 0 0 10px; font-family: 'Lutin UI', system-ui, sans-serif; font-size: clamp(24px, 6vw, 38px); font-weight: 700; color: #ffd76a; }
 .magic-text { min-height: 6em; margin: 0; font-family: 'Lutin UI', system-ui, sans-serif; font-size: clamp(22px, 5vw, 34px); line-height: 1.35; white-space: pre-wrap; text-shadow: 0 0 18px rgba(255, 215, 106, 0.5); }
 .magic-signature { margin: 18px 0 0; font-size: 20px; color: #ffd76a; opacity: 0; transition: opacity 1.2s; }
 .magic-signature.on { opacity: 1; }
 .magic-actions { display: flex; gap: 10px; justify-content: center; margin-top: 22px; flex-wrap: wrap; }
+.magic-actions .btn:not(.btn-strong) { color: #13213f; } /* the card's white text would vanish on a white button */
 @media (prefers-reduced-motion: reduce) { .magic-flake { animation: none; display: none; } }

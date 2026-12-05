@@ -107,8 +107,38 @@ function readyToExport() {
   return false;
 }
 
+/**
+ * A tap that came too early (a font, a photo or the magic code still coming): the button says
+ * it is getting ready, then that it is ready. Phones print and share only straight from a tap,
+ * so the parent taps again.
+ */
+const EXPORT_WAIT_MS = 10000;
+function waitForExport(button, iconName, labelKey) {
+  if (button.dataset.waiting) return;
+  button.dataset.waiting = '1';
+  button.disabled = true;
+  setLabel(button, iconName, t('action.preparing'));
+  const started = Date.now();
+  const check = () => {
+    const ready = readyToExport();
+    if (!ready && Date.now() - started < EXPORT_WAIT_MS) {
+      setTimeout(check, 150);
+      return;
+    }
+    delete button.dataset.waiting;
+    button.disabled = false;
+    setLabel(button, iconName, t(ready ? 'action.ready' : labelKey));
+    if (ready) setTimeout(() => !button.dataset.waiting && setLabel(button, iconName, t(labelKey)), 5000);
+  };
+  setTimeout(check, 150);
+}
+
 function onPrint() {
-  if (!readyToExport()) return;
+  if (!readyToExport()) {
+    waitForExport(btnPrint, 'printer', 'action.print');
+    return;
+  }
+  setLabel(btnPrint, 'printer', t('action.print'));
   printStates(sceneStates(state), state.format, state.fillSheet);
   recordHistory();
 }
@@ -118,7 +148,11 @@ const kindOf = () => (state.mode === 'invite' ? 'invitation' : state.mode === 't
 
 let busy = false;
 async function onImage() {
-  if (busy || !readyToExport()) return;
+  if (busy) return;
+  if (!readyToExport()) {
+    waitForExport(btnImage, 'image-down', 'action.image');
+    return;
+  }
   busy = true;
   btnImage.disabled = true;
   setLabel(btnImage, 'image-down', t('action.preparing'));

@@ -1,6 +1,6 @@
 // Keeping the memories in a file, and getting them back on another phone: the saved settings,
-// the plan, the ideas, the history and the photos (album and elf). The file stays with the
-// parent: nothing is sent anywhere.
+// the plan, the ideas, the history, the photos (album and elf) and the imported fonts. The file
+// stays with the parent: nothing is sent anywhere.
 import { idbGetAll, idbPut, loadJSON, saveJSON } from './storage.js';
 import { stopSaving } from './state.js';
 
@@ -22,7 +22,15 @@ export async function backupBlob() {
   } catch {
     // No photos kept on this device (or the browser refuses): the settings are still saved.
   }
-  const data = { app: 'lutin', v: 1, at: new Date().toISOString(), state: loadJSON('state', {}), photos };
+  const fonts = [];
+  try {
+    for (const row of await idbGetAll('fonts')) {
+      if (row && typeof row.id === 'string' && row.buffer) fonts.push({ id: row.id, label: String(row.label || ''), data: await blobToDataUrl(new Blob([row.buffer], { type: 'application/octet-stream' })) });
+    }
+  } catch {
+    // No imported font (or the browser refuses): the rest is still saved.
+  }
+  const data = { app: 'lutin', v: 1, at: new Date().toISOString(), state: loadJSON('state', {}), photos, fonts };
   return new Blob([JSON.stringify(data)], { type: 'application/json' });
 }
 
@@ -41,6 +49,12 @@ export async function restoreBackup(file) {
     const blob = await (await fetch(p.data)).blob();
     await idbPut('photos', { id: p.id, blob });
     photos++;
+  }
+  // The fonts the parent had imported (older files have none).
+  for (const f of Array.isArray(data.fonts) ? data.fonts : []) {
+    if (!f || typeof f.id !== 'string' || !/^custom-[a-z0-9]{1,16}$/.test(f.id) || typeof f.data !== 'string' || !f.data.startsWith('data:')) continue;
+    const buffer = await (await fetch(f.data)).arrayBuffer();
+    await idbPut('fonts', { id: f.id, label: String(f.label || '').slice(0, 80), buffer });
   }
   // The page reloads right after: what is in memory must not overwrite what was just restored.
   stopSaving();

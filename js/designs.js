@@ -230,8 +230,9 @@ function prescription(state, page, ink, v) {
       plan.push({ i, nameLines, doseLines, y: yy });
       yy += nameLines.length * nameSize * 1.05 + doseLines.length * doseSize * 1.1 + 26 * f;
     });
+    // "Renouvelable" stands a little apart from the last remedy, like a line of its own.
     const renewal = v('renewal');
-    const end = yy + (renewal ? 50 * f : 0);
+    const end = yy + (renewal ? 72 * f : 0);
     if (end <= bottom || f === 0.65) {
       overflow = end > bottom;
       for (const p of plan) {
@@ -248,8 +249,8 @@ function prescription(state, page, ink, v) {
       }
       if (renewal) {
         const lw = s.width(t('design.rx.renewal'), 23, 'andika');
-        s.text(t('design.rx.renewal'), L, yy + 30 * f, 23, 'andika', { color: GRAY });
-        s.text(renewal, L + lw + 14, yy + 30 * f, 34 * f, 'patrick', { color: PEN, maxW: R - L - lw - 14 });
+        s.text(t('design.rx.renewal'), L, yy + 58 * f, 23, 'andika', { color: GRAY });
+        s.text(renewal, L + lw + 14, yy + 58 * f, 34 * f, 'patrick', { color: PEN, maxW: R - L - lw - 14 });
       }
       break;
     }

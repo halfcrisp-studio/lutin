@@ -557,6 +557,7 @@ export default {
   'action.print': 'Print',
   'action.image': 'Save the image',
   'action.preparing': 'Preparing…',
+  'action.ready': 'Ready! Tap again',
   'action.printHint': 'If nothing opens (an app’s browser), use “Save the image”.',
 
   'invite.privacy': 'This information is never kept: it disappears when you close the page.',
@@ -1039,6 +1040,7 @@ export default {
   // The magic note (QR code and reveal)
   'note.qr': 'Magic QR code',
   'note.qr.hint': 'A QR code at the bottom of the note: scanned with a phone, the message appears as if by magic. The text is inside the code, nothing is sent.',
+  'note.qr.long': 'The QR code only keeps the first {max} characters of the message: shorten it so it shows in full.',
   'magic.scan': 'Scan me!',
   'magic.title': 'A message from the elves…',
   'magic.again': 'Again!',

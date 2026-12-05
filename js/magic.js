@@ -12,8 +12,18 @@ import { formatNames } from './signature.js';
 const PUBLIC_URL = 'https://halfcrisp-studio.github.io/lutin/';
 export const magicBase = () => (location.protocol === 'https:' ? `${location.origin}${location.pathname}` : PUBLIC_URL);
 
-const MAX_TEXT = 600;
-const payloadOf = (state) => ({ v: 1, text: String(state.text || '').slice(0, MAX_TEXT), signers: state.showSignature ? (state.signers || []).slice(0, 6) : [] });
+// Longer messages make a code too dense to scan on a small note: the rest is left out (the note
+// panel says so). The title of the note comes along, above the message.
+export const MAGIC_MAX_TEXT = 600;
+const MAX_TITLE = 80;
+const payloadOf = (state) => {
+  const payload = { v: 1, text: String(state.text || '').slice(0, MAGIC_MAX_TEXT), signers: state.showSignature ? (state.signers || []).slice(0, 6) : [] };
+  const title = String(state.noteTitle || '').trim().slice(0, MAX_TITLE);
+  if (title) payload.title = title;
+  return payload;
+};
+/** Is the message too long for the magic code (only its beginning would appear)? */
+export const magicTooLong = (text) => String(text || '').length > MAGIC_MAX_TEXT;
 
 let cache = { key: '', modules: null };
 let pending = '';
@@ -49,13 +59,15 @@ export async function handleMagicLink() {
   window.history.replaceState(null, '', window.location.pathname + window.location.search);
   if (!payload || payload.v !== 1 || typeof payload.text !== 'string') return false;
   const signers = Array.isArray(payload.signers) ? payload.signers.filter((n) => typeof n === 'string').map((n) => n.slice(0, 40)).slice(0, 6) : [];
-  reveal(payload.text.slice(0, MAX_TEXT), signers);
+  const title = typeof payload.title === 'string' ? payload.title.slice(0, MAX_TITLE) : '';
+  reveal(payload.text.slice(0, MAGIC_MAX_TEXT), signers, title);
   return true;
 }
 
 /** The message appears letter by letter on a night sky with snow; the signature comes last. */
-function reveal(text, signers) {
+function reveal(text, signers, title = '') {
   const calm = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const heading = title ? h('p', { class: 'magic-heading' }, title) : null;
   const message = h('p', { class: 'magic-text' });
   const signature = h('p', { class: 'magic-signature' }, signers.length ? `${t('signature.prefix')} ${formatNames(signers, t('signature.and'))}` : '');
   const snow = h('div', { class: 'magic-snow', 'aria-hidden': 'true' });
@@ -99,6 +111,7 @@ function reveal(text, signers) {
       'div',
       { class: 'magic-card' },
       h('p', { class: 'magic-title' }, t('magic.title')),
+      heading,
       message,
       signature,
       h('div', { class: 'magic-actions' }, h('button', { type: 'button', class: 'btn', onclick: play }, t('magic.again')), h('button', { type: 'button', class: 'btn btn-strong', onclick: close }, t('magic.close'))),

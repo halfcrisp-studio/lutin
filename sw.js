@@ -4,7 +4,7 @@
 // The list below and the version are written by tools/build_sw.py: run it after changing
 // a file of the app (dev/tests.html checks that nothing is missing).
 // <generated>
-const VERSION = 'lutin-ce9edc8ce7';
+const VERSION = 'lutin-7f61c9919a';
 const FILES = [
   './',
   'confidentialite.html',
@@ -104,6 +104,9 @@ const FILES = [
 // </generated>
 
 const NETWORK_WAIT_MS = 4000; // on a very slow connection, the kept copy is used
+// Fonts and icons never change within a version (a new file means a new version, so a new
+// copy): the kept copy answers first, without waiting for the network.
+const KEPT_FIRST = /\/(fonts|icons)\//;
 
 self.addEventListener('install', (event) => {
   event.waitUntil(caches.open(VERSION).then((cache) => cache.addAll(FILES)).then(() => self.skipWaiting()));
@@ -124,6 +127,10 @@ self.addEventListener('fetch', (event) => {
   event.respondWith(
     (async () => {
       const cache = await caches.open(VERSION);
+      if (KEPT_FIRST.test(new URL(request.url).pathname)) {
+        const kept = await cache.match(request);
+        if (kept) return kept;
+      }
       try {
         const response = await Promise.race([fetch(request), new Promise((_, reject) => setTimeout(() => reject(new Error('slow')), NETWORK_WAIT_MS))]);
         if (response.ok) cache.put(request, response.clone());

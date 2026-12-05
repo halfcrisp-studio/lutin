@@ -556,6 +556,7 @@ export default {
   'action.print': 'Imprimer',
   'action.image': 'Enregistrer l’image',
   'action.preparing': 'Préparation…',
+  'action.ready': 'Prêt ! Touche encore',
   'action.printHint': 'Si rien ne s’ouvre (navigateur d’une appli), utilise « Enregistrer l’image ».',
 
   'invite.privacy': 'Ces informations ne sont jamais gardées : elles s’effacent quand tu fermes la page.',
@@ -1038,6 +1039,7 @@ export default {
   // The magic note (QR code and reveal)
   'note.qr': 'QR code magique',
   'note.qr.hint': 'Un QR code en bas du mot : scanné avec un téléphone, le message apparaît comme par magie. Le texte est dans le code, rien n’est envoyé.',
+  'note.qr.long': 'Le QR code ne garde que les {max} premiers caractères du message : raccourcis-le pour qu’il apparaisse en entier.',
   'magic.scan': 'Scanne-moi !',
   'magic.title': 'Un message des lutins…',
   'magic.again': 'Encore !',

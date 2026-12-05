@@ -24,6 +24,7 @@ import {
 } from './fonts.js';
 import { DECOR_SETS, FRAME_STYLES, PLACEMENTS, drawDecorItem, getDecorSet } from './decor.js';
 import { ensureContrast } from './color.js';
+import { MAGIC_MAX_TEXT, magicTooLong } from './magic.js';
 
 import { block, field, h, onSync, segmented, showIf, slider, syncAll, tabs, toggle } from './dom.js';
 import { ideasContent } from './ideas-ui.js';
@@ -129,6 +130,11 @@ function noteContent() {
   onSync(() => {
     if (document.activeElement !== ta) ta.value = messageText();
   });
+  // The magic code keeps only the beginning of a long message: say so while it is on.
+  const qrTooLong = h('p', { class: 'hint error', role: 'status' }, t('note.qr.long', { max: MAGIC_MAX_TEXT }));
+  onSync(() => {
+    qrTooLong.hidden = !(state.noteQr && magicTooLong(messageText()));
+  });
   const clear = h(
     'button',
     {
@@ -157,6 +163,7 @@ function noteContent() {
       ),
       toggle('note.qr', () => state.noteQr, (v) => update({ noteQr: v })),
       h('p', { class: 'hint' }, t('note.qr.hint')),
+      qrTooLong,
     ),
     readyTexts(),
   );
