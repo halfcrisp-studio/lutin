@@ -317,7 +317,7 @@ export const FORMS = {
     // The words printed on the list can be changed; the name, the age and the wishes may be typed or left for the child's hand.
     // The name, the age, the "I was" boxes and the drawing frame can also be left out entirely.
     fields: ['title', 'subtitle', 'nameShow', 'nameLabel', 'name', 'ageShow', 'ageLabel', 'age', 'wasShow', 'wasLabel', 'sage', 'want', 'wantLines', 'wantItems', 'give', 'giveLines', 'giveItems', 'drawingShow', 'drawing'],
-    choices: { nameShow: SHOW, ageShow: SHOW, wasShow: SHOW, drawingShow: SHOW, wantLines: ['4', '6', '8', '10', '12'], giveLines: ['0', '2', '3', '4', '5'] },
+    choices: { nameShow: SHOW, ageShow: SHOW, wasShow: SHOW, drawingShow: SHOW, wantLines: ['4', '6', '8', '10', '12', '14', '16'], giveLines: ['0', '2', '3', '4', '5'] },
     onlyIf: { nameLabel: 'nameShow', name: 'nameShow', ageLabel: 'ageShow', age: 'ageShow', wasLabel: 'wasShow', sage: 'wasShow', give: 'giveLines', giveItems: 'giveLines', drawing: 'drawingShow' },
     multiline: ['wantItems', 'giveItems'],
     elves: false,

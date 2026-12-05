@@ -25,7 +25,7 @@ Questions ouvertes : voir [A_TRANCHER.md](A_TRANCHER.md).
 
 ## Liste de Noël à remplir (05/12, demandes du joueur)
 - Champs ajoutés : le prénom et l'âge (facultatifs : laissés vides, ce sont des lignes à écrire à la main ; tapés, ils s'écrivent au stylo bleu sur la ligne ; comme tous les champs des modèles, jamais gardés), les mots imprimés « Je m'appelle », « Mon âge », « Cette année, j'ai été », « Mon dessin pour le Père Noël » modifiables, les souhaits et les cadeaux à offrir déjà écrits (un par ligne, sur les premières lignes, les autres restent vides).
-- Nombre de lignes au choix : souhaits 4, 6, 8, 10 ou 12 (8 par défaut), cadeaux à offrir aucune, 2, 3, 4 ou 5 (3 par défaut) ; les lignes se resserrent quand il y en a beaucoup et s'arrêtent avant le cadre à dessin.
+- Nombre de lignes au choix : souhaits 4, 6, 8, 10, 12, 14 ou 16 (8 par défaut ; 14 et 16 ajoutés le 06/12), cadeaux à offrir aucune, 2, 3, 4 ou 5 (3 par défaut) ; les lignes se resserrent quand il y en a beaucoup et s'arrêtent avant le cadre à dessin.
 - Parties à retirer (Avec / Sans, toutes « Avec » par défaut) : la ligne du prénom, la ligne de l'âge, les cases « Cette année, j'ai été » et le cadre à dessin. Une partie retirée n'est plus dessinée et ses champs disparaissent du formulaire (de même le titre et les cadeaux déjà écrits quand les cadeaux à offrir n'ont aucune ligne). Seul, le prénom prend toute la largeur ; seul, l'âge garde une ligne courte. Sans les lignes du haut, les listes remontent ; sans le cadre, toutes les lignes vont jusqu'au bord droit.
 
 ## Avis de recherche façon western (05/12, demande du joueur : « faire de l'avis de recherche un truc plus WANTED western »)

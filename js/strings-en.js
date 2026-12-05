@@ -254,6 +254,8 @@ export default {
   'tools.form.listenoel.wantLines.8': '8',
   'tools.form.listenoel.wantLines.10': '10',
   'tools.form.listenoel.wantLines.12': '12',
+  'tools.form.listenoel.wantLines.14': '14',
+  'tools.form.listenoel.wantLines.16': '16',
   'tools.form.listenoel.wantItems': 'Wishes already written (one per line, optional)',
   'tools.form.listenoel.give': 'Gifts to give title',
   'tools.form.listenoel.giveLines': 'Lines for gifts to give',

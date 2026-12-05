@@ -253,6 +253,8 @@ export default {
   'tools.form.listenoel.wantLines.8': '8',
   'tools.form.listenoel.wantLines.10': '10',
   'tools.form.listenoel.wantLines.12': '12',
+  'tools.form.listenoel.wantLines.14': '14',
+  'tools.form.listenoel.wantLines.16': '16',
   'tools.form.listenoel.wantItems': 'Souhaits déjà écrits (un par ligne, facultatif)',
   'tools.form.listenoel.give': 'Titre des cadeaux à offrir',
   'tools.form.listenoel.giveLines': 'Lignes de cadeaux à offrir',
