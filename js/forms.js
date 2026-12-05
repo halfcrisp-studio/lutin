@@ -279,10 +279,12 @@ export const FORMS = {
     style: { title: [1.5, 0], sub: [0.7, 0.1], details: [0.62, 0.6], bottom: [0.55, 0.6] },
     centered: ['title', 'sub', 'details', 'bottom'],
   },
+  // Each kind of little card looks like the real thing (see smallCard in designs.js).
   cartons: {
     group: 'scene',
     design: 'smallCard',
-    fields: ['top', 'items', 'bottom'],
+    fields: ['kind', 'top', 'items', 'bottom'],
+    choices: { kind: ['musee', 'ticket', 'billet', 'commande', 'dossard', 'bocal', 'bulle', 'scelle', 'simple'] },
     multiline: ['items'],
     elves: false,
     kids: false,
@@ -672,19 +674,26 @@ export const FORMS = {
     centered: [],
   },
   // One label per name and per copy asked (a whole sheet of the same name, or a few for each
-  // gift of the family); without a name, blank labels to fill in by hand.
+  // gift of the family); without a name, blank labels to fill in by hand. Two looks: the theme's
+  // (its letters, its frame, its drawings: the text written like a note) or a gift tag drawn on its own.
   etiquette: {
     group: 'noel',
-    design: 'giftTag',
-    fields: ['top', 'names', 'copies', 'bottom'],
-    choices: { copies: ['1', '2', '3', '4', '5', '10'] },
+    design: (v) => (v('model') === 'cadeau' ? 'giftTag' : null),
+    fields: ['model', 'top', 'names', 'copies', 'bottom'],
+    choices: { model: ['theme', 'cadeau'], copies: ['1', '2', '3', '4', '5', '10'] },
     multiline: ['names'],
     elves: false,
     kids: false,
     start: { format: 'etiquette', orientation: 'landscape', fillSheet: false },
     style: {},
     centered: [],
-    set: { hint: 'labels', cards: (v) => labelNames(v).map(() => []) },
+    set: {
+      hint: 'labels',
+      cards: (v) =>
+        labelNames(v).map((name) =>
+          [para(v.top, 0.6), name ? para(name, 1.5, { gapBefore: 0.1 }) : { rules: 1, scale: 1.2, gapBefore: 0.3 }, para(v.bottom, 0.55, { gapBefore: 0.25 })].filter((b) => b.rules || filled(b)),
+        ),
+    },
   },
   retablissement: {
     group: 'pratique',
@@ -781,11 +790,17 @@ export function formMirror(state) {
   return !!FORMS[id].mirror?.(state);
 }
 
+/** The design that draws the template (designs.js), or null when it is made of text blocks; a template may offer both (the label). */
+export function formDesign(state, id = formId(state)) {
+  const design = FORMS[id]?.design;
+  return typeof design === 'function' ? design((key) => formValue(state, id, key)) : design || null;
+}
+
 /** Text blocks of the current template (and of the card `state.card` for a set). */
 export function formBlocks(state, { prepare = (s) => s, signature = [], align = 'center' } = {}) {
   const id = formId(state);
   const form = FORMS[id];
-  if (form.design) return []; // drawn by its own design (designs.js), not as text blocks
+  if (formDesign(state, id)) return []; // drawn by its own design (designs.js), not as text blocks
   if (form.set) {
     const cards = setCards(state, form, id, prepare, signature);
     const index = Math.min(Math.max(0, state.card || 0), Math.max(0, cards.length - 1));

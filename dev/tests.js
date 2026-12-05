@@ -269,13 +269,14 @@ check('code: a choice is always one of the options', formValue(withForms('code',
   const texts2 = (slot, extra = {}) => buildScene(slotState(slot, 'lutins', extra)).design.filter((it) => it.t === 'text').map((it) => it.text);
   check('labels: a sheet of ten of the same name, or each name as many times as asked, blank ones without a name; the sheet is not filled again', formCount(setState('etiquette')) === 10 &&
     formCount(setState('etiquette', { etiquette: { names: 'Léo\nMia\nNoé', copies: '2' } })) === 6 && formCount(setState('etiquette', { etiquette: { names: '', copies: '3' } })) === 3 &&
-    texts2('etiquette', { card: 3, forms: { etiquette: { names: 'Léo\nMia\nNoé', copies: '2' } } }).includes('Mia') && !fillsSheet({ ...setState('etiquette'), mode: 'tools', toolsTab: 'models', fillSheet: true }));
+    texts2('etiquette', { card: 3, forms: { etiquette: { model: 'cadeau', names: 'Léo\nMia\nNoé', copies: '2' } } }).includes('Mia') &&
+    !buildScene(slotState('etiquette', 'lutins')).design && formBlocks(withForms('etiquette', { etiquette: { names: 'Léo\nMia\nNoé', copies: '2' } }, { card: 3 })).some((b) => b.paragraphs?.includes('Mia')) && formBlocks(withForms('etiquette', { etiquette: { names: '' } })).some((b) => b.rules) && !fillsSheet({ ...setState('etiquette'), mode: 'tools', toolsTab: 'models', fillSheet: true }));
   const offers = String(FORM_EXAMPLES.bons.items).split('\n');
   check('designs: boarding pass, certificate, diploma, wanted poster and coupons are real documents', ['billet', 'adoption', 'diplome', 'recherche', 'bons'].every((id) => FORMS[id].design && buildScene(slotState(id, 'lutins')).design?.length > 10) &&
     texts2('billet').includes('Lutin Farceur') && texts2('recherche').some((x) => x.includes('LUTIN FARCEUR')) && texts2('bons', { card: 2 }).join(' ').includes(offers[2]) && texts2('bons', { card: 2 }).some((x) => x.includes('003')));
   // Batch B: the Christmas papers draw their own document; a place card shows its name twice (upright and upside down).
   const place = buildScene(slotState('marqueplace', 'lutins', { card: 1 })).design.filter((it) => it.t === 'text' && it.text === String(FORM_EXAMPLES.marqueplace.names).split('\n')[1]);
-  check('designs: letter and list to Santa, his reply, the menu, place cards and gift tags are real documents', ['lettrepn', 'listenoel', 'reponsepn', 'menu', 'marqueplace', 'etiquette'].every((id) => FORMS[id].design && buildScene(slotState(id, 'lutins')).design?.length > 6) &&
+  check('designs: letter and list to Santa, his reply, the menu and place cards are real documents', ['lettrepn', 'listenoel', 'reponsepn', 'menu', 'marqueplace'].every((id) => FORMS[id].design && buildScene(slotState(id, 'lutins')).design?.length > 6) &&
     place.length === 2 && place.some((it) => Math.abs(it.rot - Math.PI) < 0.01) && place.some((it) => !it.rot));
   const bare = buildScene(slotState('listenoel', 'lutins', { forms: { listenoel: { nameShow: 'no', ageShow: 'no', wasShow: 'no', drawingShow: 'no' } } })).design;
   const ex = FORM_EXAMPLES.listenoel;
@@ -293,6 +294,7 @@ check('code: the clue follows the code, unless typed', formValue(setState('code'
   const en2 = card('Santa poop: dark chocolate');
   const plain = card('Place pour un doudou');
   const size = (list, text) => (list.find(([x]) => x === text) || [])[1];
+  check('scene cards: every kind draws its own card, with the name', FORMS.cartons.choices.kind.every((kind) => buildScene(slotState('cartons', 'lutins', { forms: { cartons: { kind, items: 'Crotte de renne : petite' } } })).design.some((it) => it.t === 'text' && it.text.toLowerCase().includes('renne'))));
   check('scene cards: one per line, the detail after the colon is small', formCount(withForms('cartons', { cartons: { items: 'a\nb : c\nd' } })) === 3 &&
     size(fr2, 'petite mais précieuse') < size(fr2, 'Crotte de renne') && size(en2, 'dark chocolate') < size(en2, 'Santa poop') && plain.some(([x]) => x === 'Place pour un doudou') && !plain.some(([x]) => x === ''));
 }

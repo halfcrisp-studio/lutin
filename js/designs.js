@@ -5,7 +5,7 @@
 // accent colours and the little elf drawing; the fonts and the layout belong to the design.
 import { effectiveWeight, fontString, getFont, isLoaded, loadFont } from './fonts.js';
 import { drawIcon, getDecorSet } from './decor.js';
-import { mulberry32 } from './color.js';
+import { hexToRgb, mulberry32, rgbToHex } from './color.js';
 import { locale, t } from './i18n.js';
 import { formValue, labelNames } from './forms.js';
 import { keepNumbersTogether } from './invitation.js';
@@ -30,6 +30,8 @@ const PEN = '#1f3a8a'; // a ballpoint pen: what the doctor writes by hand
 const DARK = '#24262b';
 const GRAY = '#666b75';
 const WHITE = '#ffffff';
+/** A colour lightened toward white (`share` of the colour kept, 0 to 1): light backgrounds that spare the ink. */
+const tint = (hex, share) => rgbToHex(hexToRgb(hex).map((c) => 255 - (255 - c) * share));
 
 const mctx = document.createElement('canvas').getContext('2d');
 function measure(text, fontId, size, weight = null, spacing = 0) {
@@ -895,17 +897,39 @@ function eventPoster(state, page, ink, v) {
   return { items: s.items, overflow: false };
 }
 
-/** A little card (museum label, ticket, North Pole bill): a header line, the name in big, the detail in italics, a number and a footer. */
+/** Little cards of a scene: each kind looks like the real thing (a museum label, an admission ticket, a banknote, an order
+ * slip, a race bib, a jar label, a speech bubble, an evidence tag), or a plain card. "Name : detail" puts the detail small. */
 function smallCard(state, page, ink, v) {
   const s = sheet(page, 1000, 575);
-  const accent = ink.lines[0];
-  const accent2 = ink.lines[1] || accent;
-  const elf = getDecorSet(state.decorSet).icons[0] || 'star';
   const items = v('items').split('\n').map((l) => l.trim()).filter(Boolean);
   const n = Math.max(0, state.card || 0);
   const [name, detail] = split(items[Math.min(n, items.length - 1)] || '');
+  const card = { s, accent: ink.lines[0], accent2: ink.lines[1] || ink.lines[0], elf: getDecorSet(state.decorSet).icons[0] || 'star', font: state.fontId, n, number: String(n + 1).padStart(3, '0'), name, detail, top: v('top'), bottom: v('bottom') };
+  (SMALL_CARDS[v('kind')] || plainCard)(card);
+  return { items: s.items, overflow: false };
+}
+
+/** The biggest size (from `size` down to `min`) at which the text holds in `max` lines of maxW units, and those lines. */
+function fitLines(s, text, font, maxW, size, min, max = 2, weight = null) {
+  let sz = size;
+  let lines = s.wrap(text, sz, font, maxW, weight);
+  while (lines.length > max && sz > min) {
+    sz -= 4;
+    lines = s.wrap(text, sz, font, maxW, weight);
+  }
+  return { size: sz, lines: lines.slice(0, max) };
+}
+
+/** Lines one under the other, centred on (x, cy). */
+function centredLines(s, { size, lines }, x, cy, font, o = {}) {
+  const step = size * 1.1;
+  lines.forEach((line, i) => s.text(line, x, cy + (i - (lines.length - 1) / 2) * step + size * 0.35, size, font, { align: 'center', ...o }));
+}
+
+/** A plain card: a header line, the name in big, the detail, a number and a footer. */
+function plainCard({ s, accent, accent2, elf, n, name, detail, top, bottom }) {
   s.rect(14, 14, 972, 547, { r: 16, stroke: accent, w: 3 });
-  s.text(v('top').toLocaleUpperCase(locale), 60, 92, 26, 'andika', { color: accent, spacing: 4, maxW: 760 });
+  s.text(top.toLocaleUpperCase(locale), 60, 92, 26, 'andika', { color: accent, spacing: 4, maxW: 760 });
   s.line(60, 112, 940, 112, 2, accent, { alpha: 0.6 });
   s.icon(elf, 905, 70, 50, accent2, { stroke: 2 });
   const nameLines = s.wrap(name, 66, 'playfair', 860, 700).slice(0, 2);
@@ -913,9 +937,186 @@ function smallCard(state, page, ink, v) {
   if (detail) s.wrap(detail, 34, 'playfair', 860).slice(0, 2).forEach((line, i) => s.text(line, 60, 220 + nameLines.length * 74 + i * 42, 34, 'playfair', { color: GRAY, maxW: 880 }));
   s.line(60, 470, 940, 470, 1.5, accent, { alpha: 0.4 });
   s.text(`${t('design.ticket.number')} ${String(n + 1).padStart(3, '0')}`, 60, 520, 22, 'elite', { color: GRAY });
-  s.text(v('bottom'), 940, 520, 26, 'andika', { color: accent, align: 'right', maxW: 640 });
-  return { items: s.items, overflow: false };
+  s.text(bottom, 940, 520, 26, 'andika', { color: accent, align: 'right', maxW: 640 });
 }
+
+/** A museum label: cream card with a fine double frame, the museum and its emblem, the work in bold serif, the inventory number, "do not touch". */
+function museumCard({ s, accent, elf, number, name, detail, top, bottom }) {
+  s.rect(14, 14, 972, 547, { r: 4, fill: '#fbf8f1', stroke: DARK, w: 2 });
+  s.rect(30, 30, 940, 515, { stroke: accent, w: 1.5 });
+  s.circle(96, 96, 40, { stroke: accent, w: 3 });
+  s.icon(elf, 96, 96, 46, accent, { stroke: 2 });
+  s.text(top.toLocaleUpperCase(locale), 156, 108, 30, 'cinzel', { weight: 700, color: accent, spacing: 3, maxW: 780 });
+  s.line(56, 158, 944, 158, 1.5, DARK, { alpha: 0.45 });
+  // The work and its detail, together in the middle of the card.
+  const title = fitLines(s, name, 'playfair', 880, 64, 40, 2, 700);
+  const notes = s.wrap(detail, 32, 'playfair', 880).slice(0, 2);
+  const height = title.size * 0.72 + (title.lines.length - 1) * title.size * 1.12 + (notes.length ? 50 + (notes.length - 1) * 40 : 0);
+  let y = 299 - height / 2 + title.size * 0.72;
+  title.lines.forEach((line, i) => {
+    if (i) y += title.size * 1.12;
+    s.text(line, 56, y, title.size, 'playfair', { weight: 700, color: DARK, maxW: 888 });
+  });
+  notes.forEach((line, i) => s.text(line, 56, y + 50 + i * 40, 32, 'playfair', { color: GRAY, maxW: 888 }));
+  s.line(56, 440, 944, 440, 1, DARK, { alpha: 0.3 });
+  s.text(`${t('design.card.inventory')} PN-${number}`, 56, 500, 22, 'elite', { color: GRAY });
+  if (bottom) {
+    const label = bottom.toLocaleUpperCase(locale);
+    const w = Math.min(560, s.width(label, 22, 'andika', 700, 1) + 84);
+    s.rect(944 - w, 466, w, 50, { r: 25, fill: accent });
+    s.icon('hand', 944 - w + 32, 491, 28, WHITE, { stroke: 2.2 });
+    s.text(label, 920, 499, 22, 'andika', { weight: 700, color: WHITE, align: 'right', spacing: 1, maxW: w - 76 });
+  }
+}
+
+/** An admission ticket, like the movie ticket: the band, the name in big, a stub with "admit one", the number and a barcode. */
+function admissionCard({ s, accent, accent2, elf, font, n, number, name, detail, top, bottom }) {
+  const tear = 760;
+  s.ticket(10, 10, 980, 555, 34, tear, 26, accent, 5);
+  s.line(tear, 44, tear, 531, 3, accent, { dash: [10, 9], alpha: 0.7 });
+  s.rect(32, 32, 706, 92, { r: 18, fill: accent });
+  s.text(top.toLocaleUpperCase(locale), 58, 94, 40, 'bungee', { color: WHITE, maxW: 580 });
+  s.icon(elf, 694, 78, 54, WHITE, { stroke: 2.2 });
+  centredLines(s, fitLines(s, name, font, 680, 80, 44), 385, detail ? 245 : 270, font, { color: DARK, maxW: 690 });
+  s.wrap(detail, 28, 'andika', 660).slice(0, 2).forEach((line, i) => s.text(line, 385, 362 + i * 34, 28, 'andika', { color: GRAY, align: 'center', maxW: 680 }));
+  s.line(40, 425, 740, 425, 2, accent, { alpha: 0.5 });
+  s.text(bottom, 50, 484, 28, 'elite', { color: DARK, maxW: 470 });
+  s.text(`${t('design.ticket.number')} ${number}`, 735, 484, 26, 'elite', { color: DARK, align: 'right' });
+  s.text(t('design.ticket.stub'), 802, 287, 28, 'bungee', { color: accent, align: 'center', rot: -Math.PI / 2, baseline: 'middle', maxW: 470 });
+  s.text(number, 902, 140, 48, 'bungee', { color: DARK, align: 'center', maxW: 140 });
+  s.icon(elf, 902, 262, 78, accent2, { stroke: 2 });
+  s.bars(836, 372, 132, 86, n + 1, DARK);
+  s.text(number, 902, 498, 18, 'elite', { color: DARK, align: 'center' });
+  s.icon('sparkles', 952, 40, 26, accent2, { stroke: 2 });
+}
+
+/** A banknote: fine waves on a light tint, the value in the four corners, a medallion with the elf drawing and the bank around it, a serial number. */
+function banknoteCard({ s, accent, accent2, elf, font, n, number, name, detail, top, bottom }) {
+  s.rect(14, 14, 972, 547, { r: 12, fill: tint(accent, 0.07), stroke: accent, w: 5 });
+  s.rect(34, 34, 932, 507, { r: 8, stroke: accent, w: 1.5 });
+  const fine = tint(accent, 0.22);
+  for (let i = 0; i < 10; i++) s.wave(44, 66 + i * 49, 912, 11, 1.2, fine, 6 + (i % 3));
+  // The value the line starts with ("1 hug"), or a star, in the corners.
+  const value = (name.match(/^\d+/) || [''])[0];
+  for (const [x, y] of [[92, 92], [908, 92], [92, 483], [908, 483]]) {
+    s.circle(x, y, 44, { fill: WHITE, stroke: accent, w: 3 });
+    if (value) s.text(value, x, y + 16, 44, 'bungee', { color: accent, align: 'center', maxW: 70 });
+    else s.icon('star', x, y, 44, accent, { stroke: 2.2 });
+  }
+  s.circle(262, 290, 128, { fill: WHITE, stroke: accent, w: 4 });
+  s.circle(262, 290, 94, { stroke: accent2, w: 1.5 });
+  s.icon(elf, 262, 290, 112, accent, { stroke: 1.8 });
+  if (bottom) {
+    let ring = `${bottom.toLocaleUpperCase(locale)} ✦ `;
+    if ([...ring].length < 24) ring += ring;
+    s.ring(ring, 262, 290, 111, Math.min(18, (2 * Math.PI * 111) / [...ring].length / 0.8), 'andika', accent);
+  }
+  s.text(top.toLocaleUpperCase(locale), 640, 120, 30, 'cinzel', { weight: 700, color: accent, align: 'center', spacing: 3, maxW: 420 });
+  centredLines(s, fitLines(s, name, font, 440, 84, 40), 640, detail ? 265 : 290, font, { color: DARK, maxW: 450 });
+  s.wrap(detail, 26, 'andika', 430).slice(0, 2).forEach((line, i) => s.text(line, 640, 380 + i * 32, 26, 'andika', { color: GRAY, align: 'center', maxW: 440 }));
+  s.text(`${t('design.ticket.number')} PN ${number} ${'ABCDEFGHJK'[n % 10]}`, 640, 488, 22, 'elite', { color: accent2, align: 'center' });
+}
+
+/** An order slip from a diner: receipt paper torn in zigzags, the shop in big, the order in type, the dish written by hand, a barcode. */
+function orderCard({ s, accent, elf, n, number, name, detail, top, bottom }) {
+  const teeth = 46;
+  const edge = [];
+  for (let i = 0; i <= teeth; i++) edge.push([30 + (940 * i) / teeth, i % 2 ? 32 : 18]);
+  for (let i = teeth; i >= 0; i--) edge.push([30 + (940 * i) / teeth, i % 2 ? 543 : 557]);
+  s.shape(edge, { fill: WHITE, stroke: DARK, w: 2 });
+  s.icon(elf, 110, 102, 60, accent, { stroke: 2 });
+  s.icon(elf, 890, 102, 60, accent, { stroke: 2 });
+  s.text(top.toLocaleUpperCase(locale), 500, 120, 50, 'bungee', { color: accent, align: 'center', maxW: 640 });
+  s.line(60, 160, 940, 160, 2, DARK, { dash: [10, 8], alpha: 0.7 });
+  // "Order #1 : a burger": the order in type, the dish by hand; a line without detail is the dish.
+  const [head, dish] = detail ? [name, detail] : [`${t('design.ticket.number')} ${number}`, name];
+  s.text(head.toLocaleUpperCase(locale), 500, 222, 36, 'elite', { color: DARK, align: 'center', maxW: 860 });
+  centredLines(s, fitLines(s, dish, 'patrick', 840, 62, 36), 500, 312, 'patrick', { color: PEN, maxW: 860 });
+  s.line(60, 398, 940, 398, 2, DARK, { dash: [10, 8], alpha: 0.7 });
+  s.text(bottom, 70, 470, 28, 'elite', { color: DARK, maxW: 580 });
+  s.bars(712, 420, 206, 62, n + 1, DARK);
+  s.text(number, 815, 512, 18, 'elite', { color: DARK, align: 'center' });
+}
+
+/** A race bib: the race on a coloured band over a checkered strip, the number huge, the four safety-pin holes, the footer band. */
+function raceBibCard({ s, accent, accent2, font, n, name, detail, top, bottom }) {
+  s.rect(14, 14, 972, 547, { r: 22, fill: WHITE });
+  s.rect(14, 14, 972, 104, { r: 22, fill: accent });
+  s.rect(14, 70, 972, 48, { fill: accent });
+  s.text(top.toLocaleUpperCase(locale), 500, 86, 40, 'bungee', { color: WHITE, align: 'center', maxW: 800 });
+  for (let i = 0; i < 81; i++) for (let r = 0; r < 2; r++) if ((i + r) % 2 === 0) s.rect(14 + i * 12, 118 + r * 12, 12, 12, { fill: DARK });
+  for (const [x, y] of [[62, 184], [938, 184], [62, 450], [938, 450]]) s.circle(x, y, 13, { fill: WHITE, stroke: GRAY, w: 3 });
+  // The number of the line ("Bib #3: …"), else the card's; the rest under it.
+  const num = (name.match(/\d+/) || [String(n + 1)])[0];
+  s.text(num, 500, 400, 240, 'bungee', { color: DARK, align: 'center', maxW: 760 });
+  s.text(/\d/.test(name) ? detail : [name, detail].filter(Boolean).join(' · '), 500, 460, 40, font, { color: accent, align: 'center', maxW: 780 });
+  s.rect(14, 486, 972, 75, { r: 22, fill: accent2 });
+  s.rect(14, 486, 972, 30, { fill: accent2 });
+  s.text(bottom.toLocaleUpperCase(locale), 500, 536, 28, 'bungee', { color: WHITE, align: 'center', maxW: 800 });
+  s.rect(14, 14, 972, 547, { r: 22, stroke: DARK, w: 3 });
+}
+
+/** A jar label: a scalloped oval, the shop in small capitals, the magic name in script, the real ingredient on a ribbon. */
+function jarCard({ s, accent, accent2, elf, name, detail, top, bottom }) {
+  const oval = (rx, ry, bump = 0) =>
+    Array.from({ length: 216 }, (_, i) => {
+      const a = (i / 216) * Math.PI * 2;
+      const b = bump * Math.abs(Math.sin(a * 18));
+      return [500 + (rx + b) * Math.cos(a), 287 + (ry + b) * Math.sin(a)];
+    });
+  s.shape(oval(456, 250, 14), { fill: tint(accent, 0.12), stroke: accent, w: 4 });
+  s.shape(oval(420, 216), { fill: WHITE, stroke: accent2, w: 2 });
+  s.icon(elf, 500, 106, 46, accent, { stroke: 2 });
+  s.text(top.toLocaleUpperCase(locale), 500, 162, 24, 'cinzel', { weight: 700, color: accent, align: 'center', spacing: 3, maxW: 520 });
+  centredLines(s, fitLines(s, name, 'dancing', 600, 78, 44, 2, 700), 500, 256, 'dancing', { weight: 700, color: accent, maxW: 620 });
+  if (detail) {
+    const w = Math.min(560, s.width(detail, 28, 'andika') + 70);
+    s.rect(500 - w / 2, 330, w, 50, { r: 25, fill: accent });
+    s.text(detail, 500, 364, 28, 'andika', { color: WHITE, align: 'center', maxW: w - 40 });
+  }
+  s.text(bottom.toLocaleUpperCase(locale), 500, 434, 20, 'cinzel', { color: GRAY, align: 'center', spacing: 2, maxW: 480 });
+  s.icon('sparkles', 140, 287, 40, accent2, { stroke: 2 });
+  s.icon('sparkles', 860, 287, 40, accent2, { stroke: 2 });
+}
+
+/** A speech bubble: the elf of the theme says the line in big, the detail beside it. */
+function bubbleCard({ s, accent, accent2, elf, font, name, detail, top, bottom }) {
+  const fill = tint(accent, 0.1);
+  s.rect(14, 14, 972, 547, { r: 18, stroke: accent, w: 3 });
+  s.text(top.toLocaleUpperCase(locale), 160, 70, 22, 'andika', { weight: 700, color: accent, spacing: 3, maxW: 760 });
+  s.shape([[250, 360], [175, 470], [345, 360]], { fill, stroke: accent, w: 5 });
+  s.rect(150, 92, 800, 278, { r: 70, fill, stroke: accent, w: 5 });
+  s.shape([[254, 355], [336, 355], [317, 375], [245, 375]], { fill }); // the tail joins the bubble without a line
+  s.icon(elf, 110, 480, 92, accent2, { stroke: 2 });
+  centredLines(s, fitLines(s, name, font, 700, 96, 48), 550, 231, font, { color: DARK, maxW: 720 });
+  s.wrap(detail, 30, 'andika', 560).slice(0, 2).forEach((line, i) => s.text(line, 380, 436 + i * 38, 30, 'andika', { color: DARK, maxW: 570 }));
+  s.text(bottom, 940, 532, 24, 'andika', { color: accent, align: 'right', maxW: 520 });
+}
+
+/** An evidence tag: kraft paper with clipped corners, a hole and its string, the police on a black band, the evidence typed and described by hand, a crooked stamp. */
+function evidenceCard({ s, number, name, detail, top, bottom }) {
+  s.shape([[120, 36], [968, 36], [968, 539], [120, 539], [30, 449], [30, 125]], { fill: '#ead9b6', stroke: DARK, w: 3 });
+  s.circle(100, 287, 30, { fill: WHITE, stroke: DARK, w: 3 });
+  s.circle(100, 287, 46, { stroke: DARK, w: 1.5, alpha: 0.5 });
+  s.wave(0, 287, 70, 8, 2, DARK, 3);
+  s.rect(170, 56, 778, 74, { r: 6, fill: DARK });
+  s.text(top.toLocaleUpperCase(locale), 559, 107, 36, 'bungee', { color: WHITE, align: 'center', maxW: 740 });
+  const [head, text] = detail ? [name, detail] : [`${t('design.ticket.number')} ${number}`, name];
+  s.text(head.toLocaleUpperCase(locale), 180, 192, 34, 'elite', { color: DARK, maxW: 760 });
+  for (const y of [276, 346]) s.line(180, y, 940, y, 1.5, DARK, { alpha: 0.45 });
+  s.wrap(text, 40, 'patrick', 740).slice(0, 2).forEach((line, i) => s.text(line, 186, 268 + i * 70, 40, 'patrick', { color: PEN, maxW: 750 }));
+  s.icon('fingerprint', 868, 446, 110, DARK, { stroke: 1.6, alpha: 0.35 });
+  if (bottom) {
+    const label = bottom.toLocaleUpperCase(locale);
+    const w = Math.min(560, s.width(label, 34, 'bungee') + 50);
+    const [cx, cy, h, a] = [190 + w / 2, 458, 66, -0.06];
+    const corner = (dx, dy) => [cx + dx * Math.cos(a) - dy * Math.sin(a), cy + dx * Math.sin(a) + dy * Math.cos(a)];
+    s.shape([corner(-w / 2, -h / 2), corner(w / 2, -h / 2), corner(w / 2, h / 2), corner(-w / 2, h / 2)], { stroke: RUST, w: 4, alpha: 0.85 });
+    s.text(label, cx, cy, 34, 'bungee', { color: RUST, align: 'center', baseline: 'middle', rot: a, alpha: 0.85, maxW: w - 30 });
+  }
+}
+
+const SMALL_CARDS = { musee: museumCard, ticket: admissionCard, billet: banknoteCard, commande: orderCard, dossard: raceBibCard, bocal: jarCard, bulle: bubbleCard, scelle: evidenceCard, simple: plainCard };
 
 /** The plan of the nights as a planner: a box per night with its day, the idea and a tick when it is done. */
 function planner(state, page, ink, v) {

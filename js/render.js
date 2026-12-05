@@ -3,7 +3,7 @@
 // so the preview, the print sheet and the PNG are the same picture.
 import { REF_SIZE, layoutText, messageBlocks } from './layout.js';
 import { invitationBlocks } from './invitation.js';
-import { formBlocks, formMirror, getForm } from './forms.js';
+import { formBlocks, formDesign, formMirror } from './forms.js';
 import { buildDesign, drawDesign } from './designs.js';
 import { magicModules } from './magic.js';
 import { effectiveWeight, familyOf, fontString, getFont, isLoaded, supportsOutline } from './fonts.js';
@@ -65,7 +65,7 @@ export function buildScene(state) {
   const weight = effectiveWeight(font, state.weight);
   const ink = resolveInk(state);
   // A template with its own design (a prescription, a ticket…) is drawn by it, not as centered text.
-  const design = state.mode === 'form' ? getForm(state.formId).design : null;
+  const design = state.mode === 'form' ? formDesign(state) : null;
   if (design) {
     const d = buildDesign(state, page, ink, design);
     return { page, font, weight, outline: false, pastel: ink.pastel, runs: [], inlineIcons: [], rules: [], photos: [], frame: null, decor: [], overflow: d.overflow, size: 0, mirror: false, design: d.items };
