@@ -7,8 +7,10 @@ import { renderTemplate } from '../js/templates.js';
 import { EXCUSES, FORM_EXAMPLES, IDEAS, LETTERS } from '../js/content.js';
 import * as TOOLBOX_FR from '../js/toolbox-fr.js';
 import * as TOOLBOX_EN from '../js/toolbox-en.js';
-import { IDEAS_TABS, MATERIALS, TOOLS_TABS, filteredIdeas, fold, remindersIcs, searchIdeas, seasonInfo } from '../js/toolbox.js';
-import { NIGHTS, fillPlan, nightDate, otherIdeaFor, planText, seasonYear, shoppingList, shoppingText, tonight } from '../js/plan.js';
+import { IDEAS_TABS, MATERIALS, TOOLS_TABS, filteredIdeas, fold, remindersIcs, searchIdeas } from '../js/toolbox.js';
+import { fillPlan, otherIdeaFor, planText, shoppingList, shoppingText } from '../js/plan.js';
+import { dayDate, dayKeyOf, hasSeasonData, newSeasonDue, nightCount, nightNumber, seasonDays, seasonInfo, swapPhotoKey, tonightDay } from '../js/season.js';
+import { fillText } from '../js/i18n.js';
 import { LOOK_KEYS, SLOTS, pickLook, slotOf, splitLook, startLook } from '../js/looks.js';
 import { UNIVERSES, UNIVERSE_GROUPS, universePatch } from '../js/universes.js';
 import { ALL_FORMATS, FORMATS, SHEET_CELLS, SHEET_FORMAT, SHEET_MM, localFormat, noteSizePx } from '../js/formats.js';
@@ -25,6 +27,9 @@ import { ticketNumber, ticketSeat } from '../js/designs.js';
 import { dataCodewords, formatBits, gfMul, qrMatrix, rsEncode, versionBits } from '../js/qr.js';
 import { magicBase, magicModules, magicReady, onMagicReady } from '../js/magic.js';
 import { planPatch } from '../js/planlink.js';
+import { sanitizePlan, state as appState, update as appUpdate } from '../js/state.js';
+import { pastSeasons, switchSeason } from '../js/season-archive.js';
+import { idbKeys } from '../js/storage.js';
 import { backupName } from '../js/backup.js';
 import { albumImage, albumKey, albumNights, removeAlbumPhoto, setAlbumPhoto } from '../js/album.js';
 import { sceneState } from '../js/document.js';
@@ -93,13 +98,15 @@ check('template plural', renderTemplate("{s:j'ai|nous avons} un cadeau pour {d:t
 const formItems = Object.entries(FORM_EXAMPLES).flatMap(([id, f]) => Object.entries(f).map(([k, msg]) => ({ id: `${id}.${k}`, msg })));
 for (const item of [...IDEAS, ...EXCUSES, ...LETTERS, ...formItems]) {
   for (const signers of [1, 2]) for (const recipients of [1, 2]) {
-    const text = renderTemplate(item.msg, { signers, recipients });
+    const text = fillText(renderTemplate(item.msg, { signers, recipients }), { nights: 24 });
     if (/[{}|]/.test(text)) failures.push(`template ${item.id} s${signers} d${recipients}: ${text}`);
   }
 }
 const ics = remindersIcs({ hour: 21, now: new Date(2026, 10, 27), title: 'T', description: 'D' });
 check('reminders from 1 December, 24 days', ics.count === 24 && ics.text.includes('DTSTART:20261201T210000') && ics.text.includes('COUNT=24'));
 check('reminders from today in December', remindersIcs({ hour: 20, now: new Date(2026, 11, 10), title: 'T', description: 'D' }).count === 15);
+const early = remindersIcs({ hour: 21, now: new Date(2026, 10, 20), arrival: -3, title: 'T', description: 'D' });
+check('reminders from an arrival on 27 November (28 evenings), or from today once it has come', early.count === 28 && early.text.includes('DTSTART:20261127T210000') && remindersIcs({ hour: 21, now: new Date(2026, 10, 29), arrival: -3, title: 'T', description: 'D' }).count === 26);
 
 // ---- One look per document (looks.js) ----
 check('slots: note, invitation and every template', SLOTS.join() === ['note', 'invite', ...FORM_IDS].join());
@@ -125,19 +132,20 @@ const mine = { id: 'my-1', title: 'Igloo de coussins au salon', how: 'Une tente'
 check('own ideas join the lists', filteredIdeas(ideaState({ myIdeas: [mine] })).length === IDEAS.length + 1 && searchIdeas(ideaState({ myIdeas: [mine], ideaQuery: 'coussins au salon' })).length === 1);
 
 const seeded = (seed) => { let x = seed; return () => ((x = (x * 1664525 + 1013904223) % 4294967296) / 4294967296); };
-const filled = fillPlan(ideaState(), { rng: seeded(7), now: new Date(2026, 10, 30) });
-check('plan: every night filled, each idea once', Object.keys(filled).length === NIGHTS && new Set(Object.values(filled)).size === NIGHTS);
-check('plan: week nights get quick tidy ideas when smart', Object.entries(filled).every(([n, id]) => { const d = nightDate(Number(n), new Date(2026, 10, 30)).getDay(); const idea = IDEAS.find((i) => i.id === id); return d === 0 || d === 6 || (idea.time <= 10 && idea.mess <= 1); }));
+const filled = fillPlan(ideaState({ season: 2026 }), { rng: seeded(7), now: new Date(2026, 10, 30) });
+check('plan: every night filled, each idea once', Object.keys(filled).length === 24 && new Set(Object.values(filled)).size === 24);
+check('plan: week nights get quick tidy ideas when smart', Object.entries(filled).every(([n, id]) => { const d = dayDate({ season: 2026 }, Number(n)).getDay(); const idea = IDEAS.find((i) => i.id === id); return d === 0 || d === 6 || (idea.time <= 10 && idea.mess <= 1); }));
 const partial = fillPlan(ideaState({ plan: { 15: 'frigo' }, doneIdeas: ['cereales'] }), { rng: seeded(3), now: new Date(2026, 11, 12) });
 check('plan: starts tonight, keeps what is there, skips done ideas', !partial[11] && partial[12] && partial[15] === 'frigo' && !Object.values(partial).includes('cereales') && Object.keys(partial).length === 13, JSON.stringify(Object.keys(partial)));
 check('plan: another idea is never one already planned', (() => { const st = ideaState({ plan: filled }); const id = otherIdeaFor(st, 5, seeded(1)); return id === null || (!Object.values(filled).includes(id)); })());
-check('plan: season year rolls over after Christmas', seasonYear(new Date(2026, 11, 26)) === 2027 && seasonYear(new Date(2026, 11, 20)) === 2026 && seasonYear(new Date(2026, 5, 1)) === 2026);
+check('plan: the dates are those of the season\'s December, also after Christmas', dayDate({ season: 2026 }, 5).getDay() === 6 && dayDate({ season: 2026 }, 0).getDate() === 30 && dayDate({ season: 2026 }, 0).getMonth() === 10);
 const planned = ideaState({ plan: { 3: 'bain-guimauves', 4: 'bataille-peluches', 5: 'ange-farine', 6: 'bonhomme-pq' }, doneIdeas: ['bain-guimauves'] });
 const shop = shoppingList(planned, { from: 1 });
 check('shopping: items of the nights to come, done nights left out', shop.some((x) => x.item === need('bain-guimauves') && x.count === 1) && shop.some((x) => x.item === need('ange-farine')) && !shop.some((x) => x.item === need('bain-guimauves') && x.count === 2));
 check('shopping: nights already past are left out', !shoppingList(planned, { from: 6 }).some((x) => x.item === need('ange-farine')) && shoppingList(planned, { from: 6 }).length === 1);
 check('shopping: the same item adds up', shoppingList(ideaState({ plan: { 1: 'bataille-peluches', 2: 'chocolat-chaud' } })).find((x) => x.item === need('bataille-peluches')).count === 2);
 check('shopping text and plan text', shoppingText(ideaState({ plan: { 1: 'bataille-peluches', 2: 'chocolat-chaud' } })) === `- ${need('bataille-peluches')} (×2)` && planText(ideaState({ plan: { 2: 'frigo' } })).split('\n').length === 24 && planText(ideaState({ plan: { 2: 'frigo' } })).split('\n')[1] === `2. ${idea('frigo').title}`);
+
 
 // ---- Writing lines, room for a photo, sets ----
 const box = { x: 0, y: 0, w: 3000, h: 3000 };
@@ -154,7 +162,7 @@ check('sets: one card per line, a final card for the hunt', formCount(setState('
 check('sets: each clue card has its own text and the right number, the last one is the treasure', (() => { const texts = (card) => buildScene(slotState('chasse', 'lutins', { card })).design.filter((it) => it.t === 'text').map((it) => it.text); const clues = FORM_EXAMPLES.chasse.clues.split('\n'); return texts(0).includes(`${FORM_EXAMPLES.chasse.step}1`) && texts(2).includes(`${FORM_EXAMPLES.chasse.step}3`) && texts(clues.length).join(' ').includes(FORM_EXAMPLES.chasse.final.split(' ')[0]); })());
 check('sets: the treasure hunt carries no signature', !formBlocks(setState('chasse'), { signature: ['Signé A'] }).some((b) => b.signature));
 check('templates: lines and photo are not fields', FORM_IDS.every((id) => editableFields(FORMS[id]).every((k) => !k.startsWith('~'))));
-check('designs: the planner shows the idea of each night, the notepad what to buy, the banner one letter per pennant', (() => { const texts = (slot, extra) => buildScene(slotState(slot, 'lutins', extra)).design.filter((it) => it.t === 'text').map((it) => it.text).join(' '); const plan = { [tonight()]: 'peche-evier' }; return texts('plan', { plan: { 1: 'frigo' } }).includes(idea('frigo').title.split(' ')[0]) && texts('courses', { plan }).includes(need('peche-evier')) && texts('banderole', { forms: { banderole: { text: 'AB C' } }, card: 2 }).includes('C') && formCount(setState('banderole', { banderole: { text: 'AB C' } })) === 3; })());
+check('designs: the planner shows the idea of each night, the notepad what to buy, the banner one letter per pennant', (() => { const texts = (slot, extra) => buildScene(slotState(slot, 'lutins', extra)).design.filter((it) => it.t === 'text').map((it) => it.text).join(' '); const plan = { [tonightDay({})]: 'peche-evier' }; return texts('plan', { plan: { 1: 'frigo' } }).includes(idea('frigo').title.split(' ')[0]) && texts('courses', { plan }).includes(need('peche-evier')) && texts('banderole', { forms: { banderole: { text: 'AB C' } }, card: 2 }).includes('C') && formCount(setState('banderole', { banderole: { text: 'AB C' } })) === 3; })());
 
 // ---- Secret messages, colouring page, letter banner, album of the nights ----
 check('code: shift and atbash by the alphabet, with their keys that decode', (() => {
@@ -297,7 +305,7 @@ check('poster of the nights: a grid of 24, 4 x 6 upright and 6 x 4 across, wider
   const across = grid('landscape');
   return up.grid.items.length === 24 && up.grid.cols === 4 && up.grid.rows === 6 && across.grid.cols === 6 && across.grid.rows === 4 && Math.abs(up.ratio - (4 * up.grid.cell) / 6) < 1e-9 && up.grid.items[11].night === 12 && up.grid.items[11].key === albumKey(12);
 })());
-check('poster of the nights: the title names the elves, an example without any', formValue({ ...withForms('album', {}), signers: ['Lutin Farceur', 'Biscotte'] }, 'album', 'title').includes('Biscotte') && formValue({ ...withForms('album', {}), signers: [] }, 'album', 'title') === FORM_EXAMPLES.album.title);
+check('poster of the nights: the title names the elves, an example without any', formValue({ ...withForms('album', {}), signers: ['Lutin Farceur', 'Biscotte'] }, 'album', 'title').includes('Biscotte') && formValue({ ...withForms('album', {}), signers: [] }, 'album', 'title') === fillText(FORM_EXAMPLES.album.title, { nights: 24 }));
 check('album: new templates sit in a group with a name, every set has its hint, every choice its labels (both languages)', FORM_GROUPS.every((g) => fr[`tools.group.${g}`] && en[`tools.group.${g}`] && FORM_IDS.some((id) => FORMS[id].group === g)) &&
   FORM_IDS.every((id) => { const set = FORMS[id].set; return !set?.hint || (fr[`tools.set.hint.${set.hint}`] && en[`tools.set.hint.${set.hint}`]); }) &&
   FORM_IDS.every((id) => Object.entries(FORMS[id].choices || {}).every(([key, list]) => typeof list === 'function' || list.every((v) => fr[`tools.form.${id}.${key}.${v}`] && en[`tools.form.${id}.${key}.${v}`]))));
@@ -379,8 +387,8 @@ check('mirror writing flips the whole card, and only that code does', (() => {
   check('mission report: the mischief done is listed and counted, the agent is the first elf', report.includes(idea('frigo').title) && report.includes(idea('lave').title) && report.includes('2') && report.includes('Lutin Farceur'));
   const book = texts('livret', {});
   check('folded book: eight numbered pages', ['1', '2', '3', '4', '5', '6', '7', '8'].every((n) => book.includes(n)));
-  const patch = planPatch({ v: 1, plan: { 1: 'frigo', 40: 'x', 3: 7 }, done: ['frigo', 5], shop: ['Bonbons'], mine: [{ id: 'my-1', title: 'Igloo', time: 10, mess: 0, mat: 'rien', needs: [] }, { id: 'bad' }] }, { plan: {}, doneIdeas: ['lave'], shopDone: [], myIdeas: [] });
-  check('plan link: only nights 1 to 24 with an idea, done ideas added, own ideas checked', JSON.stringify(patch.plan) === '{"1":"frigo"}' && patch.doneIdeas.join() === 'lave,frigo' && patch.shopDone.join() === 'Bonbons' && patch.myIdeas.length === 1 && planPatch({ v: 2 }) === null);
+  const patch = planPatch({ v: 1, arrival: -3, plan: { 1: 'frigo', 40: 'x', 3: 7 }, done: ['frigo', 5], shop: ['Bonbons'], mine: [{ id: 'my-1', title: 'Igloo', time: 10, mess: 0, mat: 'rien', needs: [] }, { id: 'bad' }] }, { plan: {}, doneIdeas: ['lave'], shopDone: [], myIdeas: [] });
+  check('plan link: only the nights a season can have, done ideas added, own ideas checked, the arrival day of the sender', JSON.stringify(patch.plan) === '{"1":"frigo"}' && patch.doneIdeas.join() === 'lave,frigo' && patch.shopDone.join() === 'Bonbons' && patch.myIdeas.length === 1 && patch.arrival === -3 && !('arrival' in planPatch({ v: 1, plan: {}, arrival: 99 }, { plan: {}, doneIdeas: [], shopDone: [], myIdeas: [] })) && planPatch({ v: 2 }) === null);
   check('backup: a dated file name', backupName(new Date(2026, 11, 2, 12)) === 'lutin-souvenirs-2026-12-02.json');
 }
 
@@ -399,13 +407,59 @@ check('formats: the sheet is A4 or US Letter, the four formats are the language\
 check('formats: a format of the other language becomes its twin (saves, shared links)', (() => { const look = { ...DEFAULTS, format: 'a4' }; const other = { ...DEFAULTS, format: 'letter' }; return sanitizeLook(look).format === localFormat('a4') && sanitizeLook(other).format === localFormat('letter') && FORMATS.includes(sanitizeLook(look).format); })());
 
 // ---- Elf season ----
-const day = (m, d) => seasonInfo(new Date(2026, m, d));
+const day = (m, d) => seasonInfo({}, new Date(2026, m, d));
 check('season: none before December', day(10, 30) === null);
 check('season: arrival on 1 December', day(11, 1)?.phase === 'arrival' && day(11, 1).left === 23);
 check('season: during', day(11, 12)?.phase === 'during' && day(11, 12).left === 12);
 check('season: last night', day(11, 23)?.left === 1);
 check('season: departure on 24 December', day(11, 24)?.phase === 'departure' && day(11, 24).left === 0);
 check('season: none after Christmas', day(11, 25) === null);
+
+
+// ---- The arrival day: nights kept by their day, numbered from the arrival ----
+{
+  const nov27 = ideaState({ arrival: -3, season: 2026, plan: { '-3': 'frigo', 1: 'lave', '-12': 'x' } });
+  check('arrival: on 27 November the elf stays 28 nights, the first one is night 1, 1 December is night 5', nightCount(nov27) === 28 && seasonDays(nov27)[0] === -3 && nightNumber(nov27, -3) === 1 && nightNumber(nov27, 1) === 5 && nightCount({}) === 24);
+  check('arrival: days of the end of November', dayKeyOf(new Date(2026, 10, 27)) === -3 && dayKeyOf(new Date(2026, 10, 30)) === 0 && dayKeyOf(new Date(2026, 10, 10)) === null && dayKeyOf(new Date(2026, 11, 25)) === null);
+  const plan = planText(nov27).split('\n');
+  check('arrival: the printable plan starts on the night of the arrival', plan.length === 28 && plan[0] === `1. ${idea('frigo').title}` && plan[4] === `5. ${idea('lave').title}`);
+  check('arrival: a later arrival hides the nights before it without losing them', planText(ideaState({ arrival: 5, plan: { 1: 'frigo', 6: 'lave' } })).split('\n')[1] === `2. ${idea('lave').title}` && sanitizePlan({ '-3': 'frigo', '-12': 'x', 25: 'y', 1: 'lave' })['-3'] === 'frigo' && !('-12' in sanitizePlan({ '-12': 'x' })) && !('25' in sanitizePlan({ 25: 'y' })));
+  const filledEarly = fillPlan(ideaState({ arrival: -3, season: 2026 }), { rng: seeded(5), now: new Date(2026, 10, 20) });
+  check('arrival: filling the plan before the season fills every night from the arrival', Object.keys(filledEarly).length === 28 && filledEarly[-3] && filledEarly[24]);
+  check('arrival: the shopping list names the nights by their number', shoppingList(ideaState({ arrival: -3, plan: { 1: 'bataille-peluches' } })).find((x) => x.item === need('bataille-peluches')).nights.join() === '5');
+  check('arrival: the season line counts from the arrival', seasonInfo({ arrival: -3 }, new Date(2026, 10, 27))?.phase === 'arrival' && seasonInfo({ arrival: -3 }, new Date(2026, 11, 1))?.n === 5 && seasonInfo({ arrival: -3 }, new Date(2026, 11, 1))?.total === 28 && seasonInfo({ arrival: 5 }, new Date(2026, 11, 3)) === null && tonightDay({ arrival: 5 }, new Date(2026, 11, 3)) === 5);
+  check('arrival: the poster has a cell per night, one more column past 24', (() => {
+    const grid = formBlocks({ ...withForms('album', {}), arrival: -3 }, {}).find((b) => b.photo?.grid).photo.grid;
+    return grid.items.length === 28 && grid.cols === 5 && grid.rows === 6 && grid.items[0].night === 1 && grid.items[0].key === albumKey(-3);
+  })());
+  check('arrival: the texts say how many nights', fillText('{nights} soirs', { nights: nightCount(nov27) }) === '28 soirs' && formValue({ ...withForms('plan', {}), arrival: -3 }, 'plan', 'title').includes('28'));
+}
+
+// ---- From one season to the next ----
+check('new season: from 1 November of a later year, or once a year is skipped', !newSeasonDue({ season: 2026 }, new Date(2026, 11, 26)) && !newSeasonDue({ season: 2026 }, new Date(2027, 0, 5)) && !newSeasonDue({ season: 2026 }, new Date(2027, 9, 31)) && newSeasonDue({ season: 2026 }, new Date(2027, 10, 1)) && newSeasonDue({ season: 2026 }, new Date(2028, 2, 1)));
+check('new season: only a season with something in it is worth keeping', !hasSeasonData({ plan: {}, albumNotes: {}, doneIdeas: [], shopDone: [] }) && hasSeasonData({ plan: { 3: 'frigo' } }) && hasSeasonData({ albumNotes: { 3: 'Au frigo' } }));
+check('new season: the photos in use are put aside under their year, those of the season reopened come back, the others stay', swapPhotoKey('night-5', 2026, 2027) === 's2026-night-5' && swapPhotoKey('night--3', 2026, 2025) === 's2026-night--3' && swapPhotoKey('s2025-night-7', 2026, 2025) === 'night-7' && swapPhotoKey('s2024-night-7', 2026, 2025) === null && swapPhotoKey('elf', 2026, 2027) === null);
+
+if (locale === 'fr') {
+  // A real season change and back: the plan, the caption and the photo go aside under their year, a fresh season keeps the arrival day, then everything comes back.
+  // French page only: both pages share the photos of the browser, and the English one may be adding its own (nights 3 and 7) meanwhile.
+  const before = { plan: appState.plan, albumNotes: appState.albumNotes, arrival: appState.arrival, seasons: appState.seasons, season: appState.season };
+  const c = document.createElement('canvas');
+  c.width = 40;
+  c.height = 30;
+  const file = await new Promise((resolve) => c.toBlob((blob) => resolve(new File([blob], 'p.png', { type: 'image/png' }))));
+  appUpdate({ plan: { 11: 'frigo' }, albumNotes: { 11: 'Au frigo' }, arrival: -2, seasons: {} });
+  await setAlbumPhoto(11, file);
+  const from = appState.season;
+  await switchSeason(from + 1);
+  const keysAside = (await idbKeys('photos')).map(String);
+  const past = await pastSeasons();
+  check('season change: the new season starts empty with the same arrival day, the old one is kept with its photo', appState.season === from + 1 && Object.keys(appState.plan).length === 0 && Object.keys(appState.albumNotes).length === 0 && appState.arrival === -2 && appState.seasons[from]?.plan[11] === 'frigo' && !albumNights().includes(11) && keysAside.includes(`s${from}-night-11`) && !keysAside.includes('night-11') && past[0]?.year === from && past[0].photos >= 1 && past[0].planned === 1);
+  await switchSeason(from);
+  check('season change: reopening a past season brings back its plan, caption and photo', appState.season === from && appState.plan[11] === 'frigo' && appState.albumNotes[11] === 'Au frigo' && albumNights().includes(11) && !appState.seasons[from] && !appState.seasons[from + 1]);
+  await removeAlbumPhoto(11);
+  appUpdate(before);
+}
 
 // ---- Interface strings: no missing key ----
 const dynamicKeys = [
@@ -477,7 +531,7 @@ for (const [name, dict] of [['fr', fr], ['en', en]]) for (const key of Object.ke
   for (const [name, content] of [['fr', FR], ['en', EN]]) {
     for (const part of ['IDEAS', 'EXCUSES', 'LETTERS', 'FORM_EXAMPLES', 'FORM_PRESETS']) {
       everyText(content[part], `${name}.${part}`, (text, where) => {
-        for (const signers of [1, 2]) for (const recipients of [1, 2]) if (/[{}|]/.test(renderTemplate(text, { signers, recipients }))) failures.push(`template ${where} s${signers} d${recipients}`);
+        for (const signers of [1, 2]) for (const recipients of [1, 2]) if (/[{}|]/.test(fillText(renderTemplate(text, { signers, recipients }), { nights: 24 }))) failures.push(`template ${where} s${signers} d${recipients}`);
       });
     }
   }

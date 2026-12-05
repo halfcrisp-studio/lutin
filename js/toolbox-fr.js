@@ -387,11 +387,11 @@ export const FORM_EXAMPLES = {
     note: '{d:L’enfant de la maison mérite|Les enfants de la maison méritent} une étoile dorée. Mission accomplie !',
   },
   livret: {
-    title: 'Les 24 nuits du lutin',
+    title: 'Les {nights} nuits du lutin',
     back: 'Fin… à l’année prochaine !',
   },
   plan: {
-    title: 'Les 24 soirs du lutin',
+    title: 'Les {nights} soirs du lutin',
   },
   courses: {
     title: 'Liste de courses du lutin',
@@ -425,11 +425,11 @@ export const FORM_EXAMPLES = {
     paper: 'plein',
   },
   album: {
-    title: 'Les 24 nuits du lutin',
+    title: 'Les {nights} nuits du lutin',
     subtitle: 'Noël',
   },
   souvenirs: {
-    title: 'Les 24 nuits du lutin',
+    title: 'Les {nights} nuits du lutin',
   },
   liste: {
     title: 'MA LISTE',

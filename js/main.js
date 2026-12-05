@@ -13,9 +13,9 @@ import { DPI, SHEET_FORMAT, SHEET_MM } from './formats.js';
 import { initThemeToggle } from './theme.js';
 import { onPhotoChange, restorePhoto } from './photos.js';
 import { albumLoaded, onAlbumChange, restoreAlbum } from './album.js';
-import { handleSharedLink, openZoom } from './dialogs.js';
+import { handleSharedLink, offerNewSeason, openZoom } from './dialogs.js';
 import { registerServiceWorker } from './pwa.js';
-import { recordHistory } from './share.js';
+import { recordHistory, sharedCode } from './share.js';
 
 const preview = document.getElementById('preview');
 const previewCtx = preview.getContext('2d');
@@ -244,10 +244,13 @@ function init() {
 
   // A magic code shows its message; otherwise a shared link may ask to open a document.
   onMagicReady(requestRender);
+  // Opened without a link: a new December may bring a new season.
   handleMagicLink()
     .then((shown) => shown || handlePlanLink())
     .then((shown) => {
-      if (!shown) handleSharedLink();
+      if (shown) return;
+      if (sharedCode()) handleSharedLink();
+      else offerNewSeason();
     });
   registerServiceWorker();
 

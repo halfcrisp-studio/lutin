@@ -389,11 +389,11 @@ export const FORM_EXAMPLES = {
     note: '{d:The child of the house deserves|The children of the house deserve} a gold star. Mission accomplished!',
   },
   livret: {
-    title: 'The elf\'s 24 nights',
+    title: 'The elf\'s {nights} nights',
     back: 'The end… see you next year!',
   },
   plan: {
-    title: "The elf's 24 nights",
+    title: "The elf's {nights} nights",
   },
   courses: {
     title: "The elf's shopping list",
@@ -427,11 +427,11 @@ export const FORM_EXAMPLES = {
     paper: 'plein',
   },
   album: {
-    title: 'The elf’s 24 nights',
+    title: 'The elf’s {nights} nights',
     subtitle: 'Christmas',
   },
   souvenirs: {
-    title: 'The elf’s 24 nights',
+    title: 'The elf’s {nights} nights',
   },
   liste: {
     title: 'MY LIST',

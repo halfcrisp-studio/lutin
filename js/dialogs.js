@@ -1,5 +1,5 @@
 // Windows opened from under the preview: the preview in big, the link to share, the
-// history, and the question asked when someone opens a shared link.
+// history, the question asked when someone opens a shared link, and the new season.
 import { t, locale } from './i18n.js';
 import { h, icon, onSync, toggle } from './dom.js';
 import { state, subscribe, update } from './state.js';
@@ -7,6 +7,7 @@ import { buildScene, drawScene } from './render.js';
 import { cardCount, sceneState } from './document.js';
 import { applySnapshot, decodeSnapshot, encodeSnapshot, linkFor, patchFromSnapshot, sharedCode, snapshot, titleOf } from './share.js';
 import { MODE_ICONS } from './nav-icons.js';
+import { newSeasonToOffer, switchSeason } from './season-archive.js';
 
 /** A white window with a title, closed by a tap outside it. */
 function shell(titleId, title, ...content) {
@@ -196,5 +197,39 @@ export async function handleSharedLink() {
       ),
     );
   }
+  show(dialog);
+}
+
+// ---- A new season ----
+
+/**
+ * At launch, once a year, when a new December has come and the past season holds memories: put
+ * them aside and start afresh, or later (the album keeps offering it).
+ */
+export async function offerNewSeason() {
+  if (!(await newSeasonToOffer())) return;
+  const year = new Date().getFullYear();
+  const dialog = shell('season-title', t('season.new.title'));
+  const error = h('p', { class: 'hint error', role: 'status', hidden: true }, t('season.error'));
+  const start = async () => {
+    try {
+      await switchSeason(year);
+      dialog.close();
+    } catch {
+      error.hidden = false;
+    }
+  };
+  dialog.append(
+    h('p', {}, t('season.new.text', { past: state.season, year })),
+    error,
+    h(
+      'div',
+      { class: 'row wrap end' },
+      h('button', { type: 'button', class: 'btn btn-quiet', onclick: () => dialog.close() }, t('season.new.later')),
+      h('button', { type: 'button', class: 'btn btn-strong', onclick: start }, t('season.new.start', { year })),
+    ),
+  );
+  // Asked once a year, however the window is closed.
+  dialog.addEventListener('close', () => state.seasonAsked !== year && update({ seasonAsked: year }));
   show(dialog);
 }

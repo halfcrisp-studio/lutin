@@ -1,18 +1,21 @@
 // "Album" tab of the idea box: one photo per night of the elf season, taken the next
-// morning, kept on this device only. The preview shows the poster of the 24 nights;
-// the memory cards (one per photo) are a template of the toolbox.
+// morning, kept on this device only. The preview shows the poster of the nights; the memory
+// cards (one per photo) are a template of the toolbox. Below: the seasons (the new one when a
+// new December comes, the past ones kept on this device) and the backup file.
 import { t, locale } from './i18n.js';
 import { h, icon, onSync } from './dom.js';
 import { state, update } from './state.js';
-import { NIGHTS, nightDate, planIdea, tonight } from './plan.js';
+import { planIdea } from './plan.js';
+import { LAST_NIGHT, MAX_NIGHTS, arrivalOf, dayDate, inSeason, newSeasonDue, nightNumber, tonightDay } from './season.js';
 import { albumImage, albumKey, albumNights, onAlbumChange, removeAlbumPhoto, setAlbumPhoto } from './album.js';
+import { pastSeasons, switchSeason } from './season-archive.js';
 import { goTo } from './nav.js';
 import { backupBlob, backupName, restoreBackup } from './backup.js';
 import { download } from './sheet.js';
 
-/** The night shown: the one picked, else last night (the photo is taken the morning after). */
-const night = () => state.albumNight || Math.max(1, tonight() - 1);
-const dateLabel = (n) => nightDate(n).toLocaleDateString(locale, { weekday: 'long', day: 'numeric', month: 'long' });
+/** The night shown (its day): the one picked, else last night (the photo is taken the morning after). */
+const night = () => (inSeason(state, state.albumNight) ? state.albumNight : Math.max(arrivalOf(state), tonightDay(state) - 1));
+const dateLabel = (day) => dayDate(state, day).toLocaleDateString(locale, { weekday: 'long', day: 'numeric', month: 'long' });
 const plural = (n, key) => t(`${key}.${n === 1 ? 'one' : 'many'}`, { n });
 
 /** A picture drawn to fill a canvas (cropped) or to fit inside it (whole). */
@@ -24,27 +27,33 @@ function paint(canvas, image, { cover = true } = {}) {
   ctx.drawImage(image, (canvas.width - image.width * k) / 2, (canvas.height - image.height * k) / 2, image.width * k, image.height * k);
 }
 
-/** The 24 nights as buttons: a small picture when the night has a photo, tonight marked. */
+/** The nights as buttons, numbered from the arrival: a small picture when the night has a photo. */
 function nightsGrid() {
   const grid = h('div', { class: 'plan-grid', role: 'group', 'aria-label': t('ideas.tab.album') });
   const drawn = new Map();
-  const cells = Array.from({ length: NIGHTS }, (_, i) => {
-    const n = i + 1;
+  // A button for every night the elf may stay; those before the arrival are hidden.
+  const cells = Array.from({ length: MAX_NIGHTS }, (_, i) => {
+    const day = LAST_NIGHT - MAX_NIGHTS + 1 + i;
     const thumb = h('canvas', { class: 'album-thumb', width: 96, height: 96, 'aria-hidden': 'true' });
-    const b = h('button', { type: 'button', class: 'plan-night album-night', onclick: () => update({ albumNight: n }) }, thumb, h('span', { class: 'plan-n' }, String(n)));
+    const number = h('span', { class: 'plan-n' });
+    const b = h('button', { type: 'button', class: 'plan-night album-night', onclick: () => update({ albumNight: day }) }, thumb, number);
     grid.append(b);
-    return [n, b, thumb];
+    return [day, b, thumb, number];
   });
   const sync = () => {
-    for (const [n, b, thumb] of cells) {
-      const image = albumImage(albumKey(n));
-      if (drawn.get(n) !== image) {
-        drawn.set(n, image);
+    for (const [day, b, thumb, number] of cells) {
+      b.hidden = !inSeason(state, day);
+      if (b.hidden) continue;
+      const n = nightNumber(state, day);
+      const image = albumImage(albumKey(day));
+      if (drawn.get(day) !== image) {
+        drawn.set(day, image);
         paint(thumb, image);
       }
+      number.textContent = String(n);
       b.toggleAttribute('data-photo', !!image);
-      b.setAttribute('aria-pressed', String(n === night()));
-      b.setAttribute('aria-label', `${t('plan.night', { n })}${image ? `, ${t('album.withPhoto')}` : ''}`);
+      b.setAttribute('aria-pressed', String(day === night()));
+      b.setAttribute('aria-label', `${t('plan.night.date', { n, date: dateLabel(day) })}${image ? `, ${t('album.withPhoto')}` : ''}`);
     }
   };
   onSync(sync);
@@ -83,9 +92,10 @@ function nightDetail() {
   const planned = h('p', { class: 'hint' });
   let drawn;
   const sync = () => {
-    const n = night();
-    const image = albumImage(albumKey(n));
-    title.textContent = t('plan.night.date', { n, date: dateLabel(n) });
+    const day = night();
+    const n = nightNumber(state, day);
+    const image = albumImage(albumKey(day));
+    title.textContent = t('plan.night.date', { n, date: dateLabel(day) });
     choose.replaceChildren(icon('camera'), t(image ? 'album.change' : 'album.add'));
     remove.hidden = !image;
     preview.setAttribute('aria-label', `${t('plan.night', { n })}${image ? `, ${t('album.withPhoto')}` : ''}`);
@@ -93,8 +103,8 @@ function nightDetail() {
       drawn = image;
       paint(preview, image, { cover: false });
     }
-    if (document.activeElement !== caption) caption.value = state.albumNotes[n] || '';
-    const idea = planIdea(state, n);
+    if (document.activeElement !== caption) caption.value = state.albumNotes[day] || '';
+    const idea = planIdea(state, day);
     planned.hidden = !idea;
     if (idea) planned.textContent = t('album.planned', { title: idea.title });
   };
@@ -109,10 +119,10 @@ function nightDetail() {
 export function albumPanel() {
   const count = h('p', { class: 'hint', role: 'status' });
   onSync(() => {
-    count.textContent = plural(albumNights().length, 'album.count');
+    count.textContent = plural(albumNights(state).length, 'album.count');
   });
   onAlbumChange(() => {
-    count.textContent = plural(albumNights().length, 'album.count');
+    count.textContent = plural(albumNights(state).length, 'album.count');
   });
   return h(
     'div',
@@ -127,8 +137,62 @@ export function albumPanel() {
       h('div', { class: 'row wrap' }, h('button', { type: 'button', class: 'btn', onclick: () => goTo({ mode: 'tools', toolsTab: 'models', formId: 'souvenirs' }, { scroll: true }) }, icon('book-image'), t('album.cards'))),
       h('p', { class: 'hint' }, t('album.cards.hint')),
     ),
+    seasonsBlock(),
     backupBlock(),
   );
+}
+
+/**
+ * The seasons: the one in use, the new one when a new December has come (the past one is put
+ * aside, never deleted), and the past seasons kept on this device, which can be reopened.
+ */
+function seasonsBlock() {
+  const title = h('h3', { class: 'block-title' });
+  const due = h('span', { class: 'season-text' });
+  const start = h('button', { type: 'button', class: 'btn btn-strong' });
+  const dueBox = h('div', { class: 'season' }, icon('calendar-days'), due, start);
+  const list = h('div', { class: 'history-list' });
+  const status = h('p', { class: 'hint error', role: 'status' });
+  const run = async (year) => {
+    status.textContent = '';
+    try {
+      await switchSeason(year);
+    } catch {
+      status.textContent = t('season.error');
+    }
+  };
+  start.addEventListener('click', () => run(new Date().getFullYear()));
+  const reopen = (year) => {
+    if (window.confirm(t('season.reopen.confirm', { year, current: state.season }))) run(year);
+  };
+  // The past seasons are read from the device only when the seasons change.
+  let lastKey = '';
+  const refresh = async () => {
+    const key = `${state.season}|${Object.keys(state.seasons).join(',')}`;
+    if (key === lastKey) return;
+    lastKey = key;
+    const past = await pastSeasons();
+    list.replaceChildren(
+      ...past.map((p) =>
+        h(
+          'div',
+          { class: 'history-item' },
+          h('span', { class: 'mode-head-icon' }, icon('book-image', 'ico ico-lg')),
+          h('span', { class: 'history-text' }, h('strong', {}, t('season.past', { year: p.year })), h('span', { class: 'hint' }, [plural(p.photos, 'season.past.photos'), plural(p.planned, 'season.past.planned')].join(' · '))),
+          h('button', { type: 'button', class: 'btn', onclick: () => reopen(p.year) }, t('season.reopen')),
+        ),
+      ),
+    );
+  };
+  onSync(() => {
+    const year = new Date().getFullYear();
+    title.textContent = t('season.current', { year: state.season });
+    dueBox.hidden = !newSeasonDue(state);
+    due.textContent = t('season.due', { past: state.season, year });
+    start.textContent = t('season.new.start', { year });
+    refresh();
+  });
+  return h('div', { class: 'block' }, title, h('p', { class: 'hint' }, t('season.hint')), dueBox, list, status);
 }
 
 /** "Garder mes souvenirs": everything in a file, and back from a file (on another phone). */

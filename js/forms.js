@@ -7,14 +7,15 @@
 // layout engine, like the invitations. The fields may hold a child's first name, so they
 // are never saved (memory only); an untouched field shows its example.
 import { FORM_EXAMPLES, REBUS_WORDS } from './content.js';
-import { locale, t } from './i18n.js';
+import { fillText, locale, t } from './i18n.js';
 import { renderTemplate } from './templates.js';
 import { keepNumbersTogether } from './invitation.js';
-import { nightDate, planIdea, planText, seasonYear, shoppingText, tonight } from './plan.js';
+import { planIdea } from './plan.js';
+import { dayDate, nightCount, nightNumber, seasonDays, seasonOf } from './season.js';
 import { getDecorSet } from './decor.js';
 import { formatNames } from './signature.js';
 import { CODE_MODES, drawsLetters, encode, hasKey, keyPairs } from './cipher.js';
-import { NIGHT_COUNT, albumKey, albumNights } from './album.js';
+import { albumKey, albumNights } from './album.js';
 import { MAZE_LEVELS, MAZE_ROOM, WORD_LEVELS, maze, mazeSize, wordSearch } from './puzzles.js';
 import { inlineDrawing } from './layout.js';
 import { mulberry32 } from './color.js';
@@ -36,7 +37,7 @@ import { mulberry32 } from './color.js';
 //  { state, prepare }) may also use the app (the album) · dynamic: fields whose example is
 //  computed from the app (the plan, the shopping list) · choices: fields picked from a
 //  list instead of typed (a list, or a function of the state) · "~art" a big line
-//  drawing to colour in (art: { field, share }) · "~grid" the photos of the 24 nights
+//  drawing to colour in (art: { field, share }) · "~grid" the photos of the nights
 //  (grid: { share }) · mirror: the whole card drawn as in a mirror.
 export const TAPE_COLORS = ['jaune', 'rouge', 'orange', 'vert', 'bleu', 'theme'];
 export const TAPE_DRAWINGS = ['triangle-alert', 'fingerprint', 'siren', 'biohazard', 'radiation', 'skull', 'construction', 'ban', 'hand', 'zap', 'thermometer'];
@@ -103,8 +104,13 @@ export const rebusText = (text) => String(text).replace(/\p{L}+(?:-\p{L}+)*/gu, 
 export const rebusWords = () => [...new Set(REBUS_WORDS.map(([word]) => word))];
 
 // The title of the album papers: the elves' names when there are some.
-const albumTitle = (state) => (state.signers.length ? t('tools.form.album.title.names', { names: formatNames(state.signers, t('signature.and')) }) : '');
-const nightLabel = (n) => t('plan.night.date', { n, date: nightDate(n).toLocaleDateString(locale, { day: 'numeric', month: 'long' }) });
+const albumTitle = (state) => (state.signers.length ? t('tools.form.album.title.names', { names: formatNames(state.signers, t('signature.and')), nights: nightCount(state) }) : '');
+const nightLabel = (state, day) => t('plan.night.date', { n: nightNumber(state, day), date: dayDate(state, day).toLocaleDateString(locale, { day: 'numeric', month: 'long' }) });
+/** Columns and rows of a grid of `n` nights: 4 x 6 upright and 6 x 4 across for 24, one more column past 24. */
+const nightsGrid = (n, landscape) => {
+  const cols = landscape ? (n > 24 ? 7 : 6) : n > 24 ? 5 : 4;
+  return { cols, rows: Math.ceil(n / cols) };
+};
 
 export const FORMS = {
   billet: {
@@ -572,7 +578,7 @@ export const FORMS = {
     grid: { share: 0.8 },
     style: { title: [1.15, 0], subtitle: [0.6, 0.1], '~grid': [0, 0.6] },
     centered: ['title', 'subtitle'],
-    dynamic: { title: albumTitle, subtitle: () => t('tools.form.album.subtitle.year', { year: seasonYear() }) },
+    dynamic: { title: albumTitle, subtitle: (state) => t('tools.form.album.subtitle.year', { year: seasonOf(state) }) },
   },
   souvenirs: {
     group: 'plans',
@@ -589,14 +595,14 @@ export const FORMS = {
     set: {
       hint: 'album',
       cards: (v, { state, prepare }) => {
-        const nights = albumNights();
+        const nights = albumNights(state);
         if (!nights.length) return [[para(v.title, 0.6), { photo: { share: 0.5, ratio: 1 }, gapBefore: 0.4 }, para(prepare(t('album.cards.empty')), 0.6, { gapBefore: 0.4 })]];
         return nights.map((n) => {
           const caption = (state.albumNotes?.[n] || planIdea(state, n)?.title || '').trim();
           return [
             para(v.title, 0.45),
             { photo: { share: 0.56, ratio: 1, key: albumKey(n) }, gapBefore: 0.3 },
-            para(prepare(nightLabel(n)), 0.8, { gapBefore: 0.35 }),
+            para(prepare(nightLabel(state, n)), 0.8, { gapBefore: 0.35 }),
             caption ? para(prepare(clean(caption)), 0.6, { gapBefore: 0.2 }) : null,
           ].filter((b) => b && (!b.paragraphs || filled(b)));
         });
@@ -710,7 +716,7 @@ export function formValue(state, id, key) {
   if (typeof typed === 'string') value = typed;
   else {
     const computed = FORMS[id]?.dynamic?.[key]?.(state);
-    value = computed || renderTemplate(FORM_EXAMPLES[id]?.[key] || '', { signers: Math.max(1, state.signers.length), recipients: state.recipients });
+    value = computed || fillText(renderTemplate(FORM_EXAMPLES[id]?.[key] || '', { signers: Math.max(1, state.signers.length), recipients: state.recipients }), { nights: nightCount(state) });
   }
   // A choice is always one of the options (a link or an old value may bring anything).
   const options = choiceList(id, key, state);
@@ -767,20 +773,20 @@ export function formBlocks(state, { prepare = (s) => s, signature = [], align = 
       continue;
     }
     if (key === '~grid') {
-      // The photos of the 24 nights as a grid of cells a little wider than tall: 4 x 6 on a portrait sheet, 6 x 4 on a landscape one.
-      const cols = state.orientation === 'landscape' ? 6 : 4;
-      const rows = NIGHT_COUNT / cols;
+      // The photos of the nights as a grid of cells a little wider than tall: 4 x 6 on a portrait sheet, 6 x 4 on a landscape one (for 24 nights).
+      const days = seasonDays(state);
+      const { cols, rows } = nightsGrid(days.length, state.orientation === 'landscape');
       const cell = 1.2; // width / height of a cell
-      const items = Array.from({ length: NIGHT_COUNT }, (_, i) => ({ night: i + 1, key: albumKey(i + 1) }));
+      const items = days.map((day) => ({ night: nightNumber(state, day), key: albumKey(day) }));
       blocks.push({ photo: { share: form.grid.share, ratio: (cols * cell) / rows, grid: { cols, rows, cell, items } }, gapBefore: form.style['~grid']?.[1] ?? 0.5 });
       continue;
     }
     if (key === '~calendar') {
-      // The advent calendar: 24 numbered boxes, each with a drawing of the theme to colour in (4 x 6, or 6 x 4 in landscape).
+      // The calendar of the mornings: one numbered box per night of the elf, each with a drawing of the theme to colour in (4 x 6, or 6 x 4 in landscape, for 24).
       const icons = getDecorSet(state.decorSet).icons;
-      const cols = state.orientation === 'landscape' ? 6 : 4;
-      const rows = NIGHT_COUNT / cols;
-      const items = Array.from({ length: NIGHT_COUNT }, (_, i) => ({ art: icons[(i + Math.floor(i / cols)) % icons.length], label: String(i + 1) }));
+      const count = nightCount(state);
+      const { cols, rows } = nightsGrid(count, state.orientation === 'landscape');
+      const items = Array.from({ length: count }, (_, i) => ({ art: icons[(i + Math.floor(i / cols)) % icons.length], label: String(i + 1) }));
       blocks.push({ photo: { share: form.calendar.share, ratio: cols / rows, grid: { cols, rows, cell: 1, items, style: 'outline' } }, gapBefore: form.style['~calendar']?.[1] ?? 0.45 });
       continue;
     }

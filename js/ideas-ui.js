@@ -1,10 +1,11 @@
 // Idea box: the idea of the night (with its filters, search, favorites), SOS "j'ai
-// oublié", the plan of the 24 nights and the family's own ideas. Each idea comes with the
+// oublié", the plan of the nights and the family's own ideas. Each idea comes with the
 // little note that goes with it, shown in the preview.
 import { t } from './i18n.js';
 import { field, h, icon, onSync, segmented, showIf, toggle } from './dom.js';
 import { state, update } from './state.js';
-import { EXCUSES, IDEAS_TABS, LETTERS, MATERIALS, activeFilters, currentIdea, filteredIdeas, randomIdeaId, seasonInfo, sosIdeas, toolItem, toolMessage } from './toolbox.js';
+import { EXCUSES, IDEAS_TABS, LETTERS, MATERIALS, activeFilters, currentIdea, filteredIdeas, randomIdeaId, sosIdeas, toolItem, toolMessage } from './toolbox.js';
+import { seasonInfo } from './season.js';
 import { remindersPanel } from './tools-ui.js';
 import { editButton, pickList, subNav } from './box-ui.js';
 import { badges, heartButton, ideaRows, printLinks, searchBox } from './idea-parts.js';
@@ -13,26 +14,30 @@ import { minePanel } from './mine-ui.js';
 import { albumPanel } from './album-ui.js';
 import { IDEAS_ICONS, modeHeader } from './nav.js';
 
-/** In December: which day of the elf season it is, and the letter that fits the day. */
+/** During the elf season: which night it is, and the letter that fits the day (arrival, departure). */
 function seasonLine() {
-  const info = seasonInfo();
-  if (!info) return null;
-  const text =
-    info.phase === 'arrival'
-      ? t('season.arrival')
-      : info.phase === 'departure'
-        ? t('season.departure')
-        : info.left === 1
-          ? t('season.last', { day: info.day })
-          : t('season.during', { day: info.day, left: info.left });
-  const letter = { arrival: 'arrivee', departure: 'depart' }[info.phase];
-  return h(
-    'div',
-    { class: 'season' },
-    icon('calendar-days'),
-    h('span', { class: 'season-text' }, text),
-    letter ? h('button', { type: 'button', class: 'btn', onclick: () => update({ mode: 'note', letterId: letter, text: toolMessage(state, LETTERS.find((l) => l.id === letter)) }) }, t(`season.${info.phase}.open`)) : null,
-  );
+  const text = h('span', { class: 'season-text' });
+  const open = h('button', { type: 'button', class: 'btn' });
+  let letter = null;
+  open.addEventListener('click', () => letter && update({ mode: 'note', letterId: letter, text: toolMessage(state, LETTERS.find((l) => l.id === letter)) }));
+  const line = h('div', { class: 'season' }, icon('calendar-days'), text, open);
+  onSync(() => {
+    const info = seasonInfo(state);
+    line.hidden = !info;
+    if (!info) return;
+    text.textContent =
+      info.phase === 'arrival'
+        ? t('season.arrival')
+        : info.phase === 'departure'
+          ? t('season.departure')
+          : info.left === 1
+            ? t('season.last', { day: info.n })
+            : t('season.during', { day: info.n, left: info.left });
+    letter = { arrival: 'arrivee', departure: 'depart' }[info.phase] || null;
+    open.hidden = !letter;
+    if (letter) open.textContent = t(`season.${info.phase}.open`);
+  });
+  return line;
 }
 
 function filtersPanel() {
@@ -142,7 +147,7 @@ export function ideasContent() {
     modeHeader('ideas'),
     seasonLine(),
     subNav(
-      IDEAS_TABS.map((v) => ({ value: v, icon: IDEAS_ICONS[v], label: t(`ideas.tab.${v}`) })),
+      IDEAS_TABS.map((v) => ({ value: v, icon: IDEAS_ICONS[v], label: () => t(`ideas.tab.${v}`) })),
       () => state.ideasTab,
       (v) => update({ ideasTab: v }),
     ),

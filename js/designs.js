@@ -11,7 +11,8 @@ import { formValue } from './forms.js';
 import { keepNumbersTogether } from './invitation.js';
 import { getPhoto } from './photos.js';
 import { formatNames } from './signature.js';
-import { NIGHTS, nightDate, planIdea, seasonYear, shoppingList, tonight } from './plan.js';
+import { planIdea, plannedCount, shoppingList } from './plan.js';
+import { dayDate, nightNumber, seasonDays, seasonOf, tonightDay } from './season.js';
 import { albumImage, albumKey, albumNights } from './album.js';
 import { allIdeas } from './toolbox.js';
 
@@ -833,33 +834,36 @@ function smallCard(state, page, ink, v) {
   return { items: s.items, overflow: false };
 }
 
-/** The plan of the 24 nights as a planner: a box per night with its day, the idea and a tick when it is done. */
+/** The plan of the nights as a planner: a box per night with its day, the idea and a tick when it is done. */
 function planner(state, page, ink, v) {
   const s = sheet(page, 1000, 1414);
   const accent = ink.lines[0];
   const accent2 = ink.lines[1] || accent;
   const elf = getDecorSet(state.decorSet).icons[0] || 'star';
   s.text(v('title'), 500, 120, 70, 'dancing', { weight: 700, color: accent, align: 'center', maxW: 820 });
-  s.text(t('design.plan.year', { year: seasonYear() }), 500, 168, 26, 'andika', { color: GRAY, align: 'center', spacing: 3 });
+  s.text(t('design.plan.year', { year: seasonOf(state) }), 500, 168, 26, 'andika', { color: GRAY, align: 'center', spacing: 3 });
   s.icon(elf, 90, 105, 64, accent2, { stroke: 2 });
   s.icon(elf, 910, 105, 64, accent2, { stroke: 2 });
-  const cols = 4;
-  const cw = 215;
-  const ch = 196;
-  for (let i = 0; i < NIGHTS; i++) {
-    const night = i + 1;
+  // 4 columns of 6 boxes for 24 nights; past 24, five columns and smaller boxes.
+  const days = seasonDays(state);
+  const cols = days.length > 24 ? 5 : 4;
+  const rows = Math.ceil(days.length / cols);
+  const cw = cols === 4 ? 215 : (875 - (cols - 1) * 5) / cols;
+  const ch = Math.min(196, (1206 - (rows - 1) * 6) / rows);
+  const k = Math.min(cw / 215, ch / 196);
+  days.forEach((day, i) => {
     const x = 70 + (i % cols) * (cw + 5);
     const y = 205 + Math.floor(i / cols) * (ch + 6);
-    const idea = planIdea(state, night);
+    const idea = planIdea(state, day);
     const done = idea && state.doneIdeas?.includes(idea.id);
-    s.rect(x, y, cw, ch, { r: 14, stroke: accent, w: 2.5 });
-    s.text(String(night), x + 16, y + 52, 46, 'bungee', { color: accent });
-    s.text(nightDate(night).toLocaleDateString(locale, { weekday: 'short' }), x + cw - 14, y + 36, 18, 'andika', { color: GRAY, align: 'right' });
-    if (idea) s.wrap(idea.title, 25, 'patrick', cw - 30).slice(0, 4).forEach((line, k) => s.text(line, x + 15, y + 92 + k * 26, 25, 'patrick', { color: PEN }));
-    else s.line(x + 15, y + 130, x + cw - 15, y + 130, 1.2, '#9aa3ad');
-    if (done) s.checkbox(x + cw - 44, y + ch - 44, 30, accent, PEN);
-    else s.rect(x + cw - 44, y + ch - 44, 30, 30, { r: 5, stroke: accent, w: 2, alpha: 0.6 });
-  }
+    s.rect(x, y, cw, ch, { r: 14 * k, stroke: accent, w: 2.5 });
+    s.text(String(nightNumber(state, day)), x + 16 * k, y + 52 * k, 46 * k, 'bungee', { color: accent });
+    s.text(dayDate(state, day).toLocaleDateString(locale, { weekday: 'short', day: 'numeric' }), x + cw - 14 * k, y + 36 * k, 18 * Math.max(k, 0.85), 'andika', { color: GRAY, align: 'right', maxW: cw * 0.55 });
+    if (idea) s.wrap(idea.title, 25 * k, 'patrick', cw - 30 * k).slice(0, 4).forEach((line, j) => s.text(line, x + 15 * k, y + (92 + j * 26) * k, 25 * k, 'patrick', { color: PEN }));
+    else s.line(x + 15 * k, y + 130 * k, x + cw - 15 * k, y + 130 * k, 1.2, '#9aa3ad');
+    if (done) s.checkbox(x + cw - 44 * k, y + ch - 44 * k, 30 * k, accent, PEN);
+    else s.rect(x + cw - 44 * k, y + ch - 44 * k, 30 * k, 30 * k, { r: 5, stroke: accent, w: 2, alpha: 0.6 });
+  });
   return { items: s.items, overflow: false };
 }
 
@@ -872,7 +876,7 @@ function shopping(state, page, ink, v) {
   for (let i = 0; i < 12; i++) s.circle(130 + i * 67, 70, 16, { stroke: GRAY, w: 4, fill: WHITE });
   s.text(v('title'), 500, 200, 64, 'dancing', { weight: 700, color: accent, align: 'center', maxW: 780 });
   s.line(140, 230, 860, 230, 2, accent, { alpha: 0.6 });
-  const list = shoppingList(state, { from: tonight() });
+  const list = shoppingList(state, { from: tonightDay(state) });
   if (!list.length) s.wrap(t('design.shop.empty'), 34, 'patrick', 700).forEach((line, i) => s.text(line, 500, 400 + i * 44, 34, 'patrick', { color: GRAY, align: 'center' }));
   list.slice(0, 18).forEach(({ item, count, nights }, i) => {
     const y = 300 + i * 58;
@@ -1004,7 +1008,7 @@ function tape(state, page, ink, v) {
 function polaroid(state, page, ink, v) {
   const s = sheet(page, 1000, 1414);
   const accent = ink.lines[0];
-  const nights = albumNights();
+  const nights = albumNights(state);
   const n = Math.min(Math.max(0, state.card || 0), Math.max(0, nights.length - 1));
   const night = nights[n];
   s.text(v('title'), 500, 110, 46, 'dancing', { weight: 700, color: accent, align: 'center', maxW: 860 });
@@ -1012,7 +1016,7 @@ function polaroid(state, page, ink, v) {
   s.photo(150, 210, 700, 700, { key: night ? albumKey(night) : null, color: '#c9ced6', w: 2, label: night ? '' : t('album.cards.empty'), size: 32 });
   s.rect(380, 140, 240, 70, { fill: accent, alpha: 0.35 });
   if (night) {
-    s.text(t('plan.night.date', { n: night, date: nightDate(night).toLocaleDateString(locale, { day: 'numeric', month: 'long' }) }), 500, 1000, 46, 'patrick', { color: PEN, align: 'center', maxW: 700 });
+    s.text(t('plan.night.date', { n: nightNumber(state, night), date: dayDate(state, night).toLocaleDateString(locale, { day: 'numeric', month: 'long' }) }), 500, 1000, 46, 'patrick', { color: PEN, align: 'center', maxW: 700 });
     const caption = (state.albumNotes?.[night] || planIdea(state, night)?.title || '').trim();
     s.wrap(caption, 38, 'patrick', 700).slice(0, 3).forEach((line, i) => s.text(line, 500, 1070 + i * 46, 38, 'patrick', { color: PEN, align: 'center', alpha: 0.85 }));
   }
@@ -1189,7 +1193,7 @@ function missionReport(state, page, ink, v) {
   const accent2 = ink.lines[1] || accent;
   const agent = state.signers?.[0] || '';
   const done = (state.doneIdeas || []).map((id) => allIdeas(state).find((i) => i.id === id)).filter(Boolean);
-  const planned = Array.from({ length: NIGHTS }, (_, i) => planIdea(state, i + 1)).filter(Boolean).length;
+  const planned = plannedCount(state);
   s.rect(40, 40, 920, 1334, { stroke: DARK, w: 3 });
   s.text(v('title'), 80, 140, 64, 'bungee', { color: DARK, maxW: 580 });
   s.text(v('to'), 80, 192, 26, 'elite', { color: GRAY, maxW: 620 });
@@ -1202,7 +1206,7 @@ function missionReport(state, page, ink, v) {
   const stats = [
     [String(done.length), t('design.report.done')],
     [String(planned), t('design.report.planned')],
-    [String(albumNights().length), t('design.report.photos')],
+    [String(albumNights(state).length), t('design.report.photos')],
     [String((state.favIdeas || []).length), t('design.report.favorites')],
   ];
   stats.forEach(([n, label], i) => {
@@ -1248,7 +1252,7 @@ function zine(state, page, ink, v) {
   const elf = getDecorSet(state.decorSet).icons[0] || 'star';
   const W = 1414 / 4;
   const H = 500;
-  const nights = albumNights();
+  const nights = albumNights(state);
   const order = [[5, 4, 3, 2], [6, 7, 8, 1]];
   // A panel drawn upright, or upside down for the top row: coordinates are turned around its centre.
   const panel = (number, col, row) => {
@@ -1267,7 +1271,7 @@ function zine(state, page, ink, v) {
       s.circle(cx, cy, 90, { stroke: accent, w: 5 });
       s.icon(elf, cx, cy, 110, accent, { stroke: 2, rot });
       text(v('title'), W / 2, 360, 40, 'dancing', { weight: 700, color: accent, align: 'center', maxW: W - 40 });
-      text(String(seasonYear()), W / 2, 420, 28, 'bungee', { color: accent2, align: 'center' });
+      text(String(seasonOf(state)), W / 2, 420, 28, 'bungee', { color: accent2, align: 'center' });
     } else if (number === 8) {
       text(v('back'), W / 2, 230, 34, 'dancing', { weight: 700, color: accent, align: 'center', maxW: W - 40 });
       const [cx, cy] = P(W / 2, 320);
@@ -1277,7 +1281,7 @@ function zine(state, page, ink, v) {
       const [bx, by, bw, bh] = box(30, 40, W - 60, 300);
       s.photo(bx, by, bw, bh, { key: night ? albumKey(night) : null, color: '#c9ced6', w: 2, label: night ? '' : t('design.zine.photo'), size: 20, flip });
       if (night) {
-        text(nightDate(night).toLocaleDateString(locale, { day: 'numeric', month: 'long' }), W / 2, 385, 26, 'patrick', { color: PEN, align: 'center' });
+        text(dayDate(state, night).toLocaleDateString(locale, { day: 'numeric', month: 'long' }), W / 2, 385, 26, 'patrick', { color: PEN, align: 'center' });
         const caption = (state.albumNotes?.[night] || planIdea(state, night)?.title || '').trim();
         s.wrap(caption, 22, 'patrick', W - 50).slice(0, 2).forEach((line, i) => text(line, W / 2, 420 + i * 28, 22, 'patrick', { color: PEN, align: 'center', alpha: 0.85 }));
       }

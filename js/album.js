@@ -1,24 +1,26 @@
 // The album of the elf's nights: one photo per night, chosen by the parent and kept on this
-// device only (IndexedDB), drawn on the poster of the 24 nights and on the memory cards.
-// Nothing here is ever sent anywhere.
+// device only (IndexedDB), drawn on the poster of the nights and on the memory cards.
+// Photos are kept by the day of their night (see season.js); those of past seasons stay on the
+// device under another name and are not read here. Nothing here is ever sent anywhere.
 import { idbDelete, idbGetAll, idbPut } from './storage.js';
+import { currentPhotoKey, dayOfPhotoKey, inSeason } from './season.js';
 
-export const NIGHT_COUNT = 24;
 const STORE_SIDE = 1000; // the kept picture: longest side in pixels (a JPEG of about 150 kB)
 const DRAW_SIDE = 700; // the picture in memory, used to draw (enough for a poster cell or a quarter-sheet card)
 
 const images = new Map(); // key -> canvas, ready to draw
 const listeners = new Set();
 let loaded = false;
+let reading = 0; // which reading of the device is current (a season change starts a new one)
 
-export const albumKey = (n) => `night-${n}`;
-const nightOfKey = (key) => Number(String(key).slice(6));
+/** The key of the photo of a night, by its day. */
+export const albumKey = (day) => currentPhotoKey(day);
 
 /** The decoded picture of a night, or null. */
 export const albumImage = (key) => images.get(key) || null;
-export const hasAlbumPhoto = (n) => images.has(albumKey(n));
-/** The nights that have a photo, in order. */
-export const albumNights = () => [...images.keys()].map(nightOfKey).sort((a, b) => a - b);
+export const hasAlbumPhoto = (day) => images.has(albumKey(day));
+/** The days that have a photo, in order: those of the season's nights when a state is given. */
+export const albumNights = (state) => [...images.keys()].map(dayOfPhotoKey).filter((day) => day !== null && (!state || inSeason(state, day))).sort((a, b) => a - b);
 /** False until the pictures kept on the device have been read (a few seconds at most). */
 export const albumLoaded = () => loaded;
 
@@ -73,14 +75,16 @@ export async function removeAlbumPhoto(n) {
 
 /** Read the pictures kept on the device (one at a time, so a phone never holds two big ones). */
 export async function restoreAlbum() {
+  const mine = ++reading;
   const timer = setTimeout(() => {
     loaded = true; // never block printing for a slow or broken storage
   }, 4000);
   try {
-    const rows = (await idbGetAll('photos')).filter((r) => /^night-\d+$/.test(r.id) && nightOfKey(r.id) >= 1 && nightOfKey(r.id) <= NIGHT_COUNT);
+    const rows = (await idbGetAll('photos')).filter((r) => dayOfPhotoKey(r.id) !== null);
     for (const row of rows) {
       try {
         const { draw } = await prepare(row.blob);
+        if (mine !== reading) break; // another season came in meanwhile
         if (!images.has(row.id)) images.set(row.id, draw);
       } catch {
         // an unreadable row is skipped
@@ -90,6 +94,15 @@ export async function restoreAlbum() {
     // No stored photos, or IndexedDB unavailable.
   }
   clearTimeout(timer);
+  if (mine !== reading) return;
   loaded = true;
   emit();
+}
+
+/** Read the album again from the device (another season was just put back). */
+export async function reloadAlbum() {
+  images.clear();
+  loaded = false;
+  emit();
+  await restoreAlbum();
 }

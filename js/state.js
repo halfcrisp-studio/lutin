@@ -1,6 +1,6 @@
 // App state, kept in the browser between visits (never sent anywhere).
 import { loadJSON, saveJSON } from './storage.js';
-import { t } from './i18n.js';
+import { setTextValues, t } from './i18n.js';
 import { PALETTES } from './palettes.js';
 import { DECOR_SETS, FRAME_STYLES, PLACEMENTS } from './decor.js';
 import { ALL_FORMATS, localFormat } from './formats.js';
@@ -8,7 +8,7 @@ import { OCCASIONS, OCCASION_THEME, exampleInvitation } from './invitation.js';
 import { UNIVERSES, universePatch } from './universes.js';
 import { FORM_IDS, getForm } from './forms.js';
 import { IDEAS_TABS, MATERIALS, TOOLS_TABS } from './toolbox.js';
-import { NIGHTS } from './plan.js';
+import { DEFAULT_ARRIVAL, FIRST_ARRIVAL, LAST_ARRIVAL, isDayKey, nightCount } from './season.js';
 import { SLOTS, pickLook, slotOf, splitLook, startLook } from './looks.js';
 
 export { slotOf };
@@ -45,10 +45,14 @@ export const DEFAULTS = {
   favIdeas: [], // ideas marked with a heart
   myIdeas: [], // ideas written by the family
   sosId: null,
-  albumNight: null, // the night shown in the album tab (null: last night)
-  albumNotes: {}, // a short legend per night: { 12: 'He was in the fridge!' }
-  plan: {}, // night (1 to 24) -> idea
-  planNight: null, // the night shown in the plan
+  albumNight: null, // the night shown in the album tab, by its day (null: last night)
+  albumNotes: {}, // a short legend per night, by its day (see season.js): { 12: 'He was in the fridge!' }
+  plan: {}, // day of the night (see season.js) -> idea
+  planNight: null, // the night shown in the plan, by its day
+  arrival: DEFAULT_ARRIVAL, // the day the elf arrives (1 = 1 December, 0 or less = end of November)
+  season: new Date().getFullYear(), // the year of the December the plan and the album belong to
+  seasons: {}, // past seasons put aside: { 2025: { arrival, plan, albumNotes, doneIdeas, shopDone } }
+  seasonAsked: null, // the year the new season was last offered (asked once a year)
   smartPlan: true, // week nights get quick ideas
   shopDone: [], // items ticked in the shopping list
   keepHistory: true, // remember the texts that are printed or saved, to find them again (can be turned off)
@@ -93,17 +97,40 @@ export function sanitizeMyIdeas(v) {
     }));
 }
 
-/** The plan: night number -> idea id, only for nights 1 to 24. */
+/** The plan: day of the night -> idea id, only for the days a night can have (see season.js). */
 export function sanitizePlan(v) {
   const plan = {};
-  if (v && typeof v === 'object') for (let n = 1; n <= NIGHTS; n++) if (typeof v[n] === 'string' && v[n]) plan[n] = v[n].slice(0, 40);
+  if (v && typeof v === 'object') for (let d = FIRST_ARRIVAL; d <= 24; d++) if (typeof v[d] === 'string' && v[d]) plan[d] = v[d].slice(0, 40);
   return plan;
 }
-/** A short legend per night of the album, only for nights 1 to 24. */
+/** A short legend per night of the album, by the day of the night. */
 function sanitizeAlbumNotes(v) {
   const notes = {};
-  if (v && typeof v === 'object') for (let n = 1; n <= NIGHTS; n++) if (typeof v[n] === 'string' && v[n].trim()) notes[n] = v[n].replace(/\s+/g, ' ').trim().slice(0, 80);
+  if (v && typeof v === 'object') for (let d = FIRST_ARRIVAL; d <= 24; d++) if (typeof v[d] === 'string' && v[d].trim()) notes[d] = v[d].replace(/\s+/g, ' ').trim().slice(0, 80);
   return notes;
+}
+const isArrival = (v) => Number.isInteger(v) && v >= FIRST_ARRIVAL && v <= LAST_ARRIVAL;
+const isYear = (v) => Number.isInteger(v) && v >= 2000 && v <= 2200;
+const dayOrNull = (v) => (isDayKey(v) ? v : null);
+
+/** What belongs to one season (kept aside when the next one starts), each part checked. */
+export function sanitizeSeasonData(v) {
+  const d = v && typeof v === 'object' ? v : {};
+  return {
+    arrival: isArrival(d.arrival) ? d.arrival : DEFAULT_ARRIVAL,
+    plan: sanitizePlan(d.plan),
+    albumNotes: sanitizeAlbumNotes(d.albumNotes),
+    doneIdeas: Array.isArray(d.doneIdeas) ? d.doneIdeas.filter((x) => typeof x === 'string').slice(0, 200) : [],
+    shopDone: strings(d.shopDone, 300),
+  };
+}
+/** Past seasons by year, at most 30 of them. */
+function sanitizeSeasons(v) {
+  const out = {};
+  if (v && typeof v === 'object') {
+    for (const key of Object.keys(v).sort().slice(-30)) if (isYear(Number(key)) && String(Number(key)) === key) out[key] = sanitizeSeasonData(v[key]);
+  }
+  return out;
 }
 const isColor = (v) => typeof v === 'string' && /^#[0-9a-fA-F]{6}$/.test(v);
 
@@ -190,7 +217,11 @@ function sanitize(s) {
     notePhoto: !!s.notePhoto,
     noteQr: !!s.noteQr,
     plan: sanitizePlan(s.plan),
-    planNight: Number.isInteger(s.planNight) && s.planNight >= 1 && s.planNight <= NIGHTS ? s.planNight : null,
+    planNight: dayOrNull(s.planNight),
+    arrival: isArrival(s.arrival) ? s.arrival : DEFAULT_ARRIVAL,
+    season: isYear(s.season) ? s.season : d.season,
+    seasons: sanitizeSeasons(s.seasons),
+    seasonAsked: isYear(s.seasonAsked) ? s.seasonAsked : null,
     smartPlan: s.smartPlan !== false,
     shopDone: strings(s.shopDone, 300),
     keepHistory: s.keepHistory !== false,
@@ -200,7 +231,7 @@ function sanitize(s) {
           .slice(0, MAX_HISTORY)
           .map((e) => ({ id: e.id.slice(0, 40), at: e.at.slice(0, 40), title: text(e.title, 80), payload: e.payload }))
       : [],
-    albumNight: Number.isInteger(s.albumNight) && s.albumNight >= 1 && s.albumNight <= NIGHTS ? s.albumNight : null,
+    albumNight: dayOrNull(s.albumNight),
     albumNotes: sanitizeAlbumNotes(s.albumNotes),
     sosId: typeof s.sosId === 'string' ? s.sosId : null,
     letterId: typeof s.letterId === 'string' ? s.letterId : d.letterId,
@@ -221,6 +252,9 @@ export const state = sanitize(usable ? migrate({ ...DEFAULTS, ...saved }) : DEFA
 // saved: memory only.
 state.invitation = exampleInvitation(state.occasion, inviteCounts());
 state.forms = {};
+// The texts may say how many nights the elf stays ("Plan des {nights} soirs").
+const textValues = () => setTextValues({ nights: nightCount(state) });
+textValues();
 
 /** The message actually shown: the example until the user types their own. */
 export function messageText() {
@@ -238,7 +272,8 @@ export function stopSaving() {
   saveTimer = 0;
 }
 
-function saveNow() {
+/** Save right away (also used when a whole season was just put aside). */
+export function saveNow() {
   clearTimeout(saveTimer);
   saveTimer = 0;
   if (frozen) return;
@@ -277,6 +312,7 @@ export function update(patch) {
     Object.assign(state, next);
   }
   Object.assign(state, lookPatch);
+  if ('arrival' in patch) textValues();
   for (const fn of listeners) fn(state, patch);
   clearTimeout(saveTimer);
   saveTimer = setTimeout(saveNow, 300);

@@ -153,7 +153,7 @@ export function buildScene(state) {
     iconColors: ink.lines,
   });
   // Each picture is drawn in the room the layout kept for it: the elf's photo, a photo of the
-  // album (by its key), a big drawing to colour in, or the grid of the 24 nights.
+  // album (by its key), a big drawing to colour in, or the grid of the nights.
   const elfPhoto = getPhoto();
   const photos = runs.photos.map((r) => ({
     ...r,
@@ -280,7 +280,7 @@ function roundRectPath(ctx, x, y, w, h, r) {
   ctx.closePath();
 }
 
-/** The photos of the 24 nights as a grid of cells: the picture, or an empty frame with the number of the night. */
+/** The photos of the nights as a grid of cells: the picture, or an empty frame with the number of the night. */
 function drawGrid(ctx, p, scene) {
   const { cols, rows, cell: ratio = 1, items } = p.grid;
   const gap = Math.min(p.w / (cols * ratio), p.h / rows) * 0.07;

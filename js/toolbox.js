@@ -1,10 +1,11 @@
 // Logic of the two boxes.
 //  - Idea box: idea of the night (filters, search, favorites, own ideas, random pick,
-//    done ideas), SOS (zero-prep ideas + excuses) and the plan of the 24 nights
-//    (see plan.js).
+//    done ideas), SOS (zero-prep ideas + excuses) and the plan of the nights
+//    (see plan.js, and season.js for the days of the season).
 //  - Toolbox: key letters, templates with fields (see forms.js) and calendar reminders.
 import { EXCUSES, IDEAS, LETTERS, MATERIALS } from './content.js';
 import { renderTemplate } from './templates.js';
+import { LAST_NIGHT, arrivalOf, dayKeyOf, tonightDay } from './season.js';
 
 export { EXCUSES, IDEAS, LETTERS, MATERIALS };
 export const IDEAS_TABS = ['tonight', 'sos', 'plan', 'album', 'mine', 'reminders'];
@@ -54,7 +55,7 @@ export function currentIdea(state) {
   // The plan shows the idea of its selected night, "Mes idées" the idea picked there:
   // whatever the filters say.
   if (state.ideasTab === 'plan') {
-    const planned = state.plan[state.planNight || seasonInfo()?.day || 1];
+    const planned = state.plan[state.planNight ?? tonightDay(state)];
     const idea = planned && allIdeas(state).find((i) => i.id === planned);
     if (idea) return idea;
   }
@@ -96,28 +97,17 @@ export function toolMessage(state, item = toolItem(state)) {
   return renderTemplate(item.msg || item.how || item.title, { signers: Math.max(1, state.signers.length), recipients: state.recipients });
 }
 
-/**
- * Where we are in the elf season: from 1 December (the elf arrives) to 24 December
- * (the elf goes home). Null the rest of the year.
- */
-export function seasonInfo(now = new Date()) {
-  if (now.getMonth() !== 11 || now.getDate() > 24) return null;
-  const day = now.getDate();
-  return { day, left: 24 - day, phase: day === 1 ? 'arrival' : day === 24 ? 'departure' : 'during' };
-}
-
 // ---- Calendar reminders (.ics, opened by the phone's calendar; nothing is sent) ----
 
 const pad = (n) => String(n).padStart(2, '0');
 const escapeText = (s) => String(s).replace(/\\/g, '\\\\').replace(/;/g, '\\;').replace(/,/g, '\\,').replace(/\n/g, '\\n');
 
-/** One daily reminder from 1 December (or today) to 24 December, at `hour`. */
-export function remindersIcs({ hour = 21, now = new Date(), title, description, url }) {
-  const year = now.getMonth() === 11 && now.getDate() > 24 ? now.getFullYear() + 1 : now.getFullYear();
-  let start = new Date(year, 11, 1);
-  const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
-  if (today > start) start = today;
-  const count = 24 - start.getDate() + 1;
+/** One daily reminder from the elf's arrival (or today) to 24 December, at `hour`. */
+export function remindersIcs({ hour = 21, now = new Date(), arrival, title, description, url }) {
+  const year = now.getMonth() === 11 && now.getDate() > LAST_NIGHT ? now.getFullYear() + 1 : now.getFullYear();
+  const first = year === now.getFullYear() ? Math.max(arrivalOf({ arrival }), dayKeyOf(now) ?? -Infinity) : arrivalOf({ arrival });
+  const start = new Date(year, 11, first);
+  const count = LAST_NIGHT - first + 1;
   const day = `${start.getFullYear()}${pad(start.getMonth() + 1)}${pad(start.getDate())}`;
   const stamp = `${now.getUTCFullYear()}${pad(now.getUTCMonth() + 1)}${pad(now.getUTCDate())}T${pad(now.getUTCHours())}${pad(now.getUTCMinutes())}00Z`;
   const lines = [

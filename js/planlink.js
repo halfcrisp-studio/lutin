@@ -1,8 +1,9 @@
-// "Envoyer le plan à l'autre parent": the plan of the 24 nights (with the ideas done, the
-// shopping ticked and the family's own ideas it uses) as a link. Everything is in the address
+// "Envoyer le plan à l'autre parent": the plan of the nights (with the elf's arrival day, the
+// ideas done, the shopping ticked and the family's own ideas it uses) as a link. Everything is in the address
 // after "#" (compressed): nothing goes through a server. Opening it asks before replacing.
 import { decodeSnapshot, encodeSnapshot } from './share.js';
 import { sanitizeMyIdeas, sanitizePlan, state, update } from './state.js';
+import { FIRST_ARRIVAL, LAST_ARRIVAL } from './season.js';
 import { t } from './i18n.js';
 
 /** The link that carries the plan. */
@@ -10,6 +11,7 @@ export async function planLink(s = state) {
   const used = new Set(Object.values(s.plan || {}));
   const payload = {
     v: 1,
+    arrival: s.arrival,
     plan: s.plan || {},
     done: (s.doneIdeas || []).filter((id) => used.has(id)),
     shop: s.shopDone || [],
@@ -25,7 +27,10 @@ export function planPatch(p, s = state) {
   const mine = sanitizeMyIdeas(Array.isArray(p.mine) ? p.mine : []);
   const strings = (v) => (Array.isArray(v) ? v.filter((x) => typeof x === 'string').map((x) => x.slice(0, 80)).slice(0, 300) : []);
   const myIdeas = [...(s.myIdeas || []).filter((idea) => !mine.some((m) => m.id === idea.id)), ...mine].slice(0, 60);
-  return { plan, doneIdeas: [...new Set([...(s.doneIdeas || []), ...strings(p.done)])], shopDone: strings(p.shop), myIdeas };
+  const patch = { plan, doneIdeas: [...new Set([...(s.doneIdeas || []), ...strings(p.done)])], shopDone: strings(p.shop), myIdeas };
+  // The same arrival day as the parent who sent it (older links have none).
+  if (Number.isInteger(p.arrival) && p.arrival >= FIRST_ARRIVAL && p.arrival <= LAST_ARRIVAL) patch.arrival = p.arrival;
+  return patch;
 }
 
 /** If the page was opened from a plan link: ask, then replace the plan. True when it was one. */

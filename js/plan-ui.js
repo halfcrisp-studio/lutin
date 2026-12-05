@@ -1,20 +1,22 @@
-// "Plan des 24 soirs": a grid of the nights, the idea of the selected night, the
-// shopping list it brings, and the prints (the next seven nights, the plan, the list).
+// "Plan des soirs": the day the elf arrives, a grid of its nights, the idea of the selected
+// night, the shopping list it brings, and the prints (the next seven nights, the plan, the list).
+// Nights are kept by their day (see season.js); the family sees their number.
 import { t, locale } from './i18n.js';
 import { h, icon, onSync, toggle } from './dom.js';
 import { state, update } from './state.js';
-import { seasonInfo } from './toolbox.js';
 import { editButton } from './box-ui.js';
 import { badges, heartButton, ideaPickerDialog, printLinks } from './idea-parts.js';
-import { NIGHTS, doneCount, fillPlan, nightDate, otherIdeaFor, planIdea, plannedCount, shoppingList, tonight } from './plan.js';
+import { doneCount, fillPlan, otherIdeaFor, planIdea, plannedCount, shoppingList } from './plan.js';
+import { ARRIVAL_DAYS, LAST_NIGHT, MAX_NIGHTS, arrivalOf, dayDate, inSeason, nightNumber, seasonDays, seasonInfo, tonightDay } from './season.js';
 import { batchStates } from './document.js';
 import { printBatch } from './output.js';
 import { goTo } from './nav.js';
 import { localFormat } from './formats.js';
 import { planLink } from './planlink.js';
 
-const night = () => state.planNight || tonight();
-const dateLabel = (n) => nightDate(n).toLocaleDateString(locale, { weekday: 'long', day: 'numeric', month: 'long' });
+/** The night shown (its day): the one picked if it is in the season, else tonight. */
+const night = () => (inSeason(state, state.planNight) ? state.planNight : tonightDay(state));
+const dateLabel = (day) => dayDate(state, day).toLocaleDateString(locale, { weekday: 'long', day: 'numeric', month: 'long' });
 
 function setPlan(n, id) {
   const plan = { ...state.plan };
@@ -27,24 +29,45 @@ function toggleDone(idea) {
   update({ doneIdeas: state.doneIdeas.includes(idea.id) ? state.doneIdeas.filter((x) => x !== idea.id) : [...state.doneIdeas, idea.id] });
 }
 
-/** The 24 nights as buttons: planned, done, and tonight marked. */
+/** The day the elf arrives: the plan, the album and the reminders start that night. */
+function arrivalField() {
+  const select = h('select', { class: 'text-input', 'aria-label': t('plan.arrival'), onchange: (e) => update({ arrival: Number(e.target.value), planNight: null }) });
+  let year = null;
+  onSync(() => {
+    if (year !== state.season) {
+      year = state.season;
+      select.replaceChildren(...ARRIVAL_DAYS.map((day) => h('option', { value: day }, dayDate(state, day).toLocaleDateString(locale, { weekday: 'long', day: 'numeric', month: 'long' }))));
+    }
+    select.value = String(arrivalOf(state));
+  });
+  return h('label', { class: 'field' }, h('span', { class: 'field-label' }, t('plan.arrival')), select, h('span', { class: 'hint' }, t('plan.arrival.hint')));
+}
+
+/** The nights as buttons, numbered from the arrival: planned, done, and tonight marked. */
 function nightsGrid() {
-  const grid = h('div', { class: 'plan-grid', role: 'group', 'aria-label': t('ideas.tab.plan') });
-  const cells = Array.from({ length: NIGHTS }, (_, i) => {
-    const n = i + 1;
-    const b = h('button', { type: 'button', class: 'plan-night', onclick: () => update({ planNight: n }) }, h('span', { class: 'plan-n' }, String(n)), h('span', { class: 'plan-mark', 'aria-hidden': 'true' }));
+  const grid = h('div', { class: 'plan-grid', role: 'group' });
+  // A button for every night the elf may stay; those before the arrival are hidden.
+  const cells = Array.from({ length: MAX_NIGHTS }, (_, i) => {
+    const day = LAST_NIGHT - MAX_NIGHTS + 1 + i;
+    const number = h('span', { class: 'plan-n' });
+    const b = h('button', { type: 'button', class: 'plan-night', onclick: () => update({ planNight: day }) }, number, h('span', { class: 'plan-mark', 'aria-hidden': 'true' }));
     grid.append(b);
-    return [n, b];
+    return [day, b, number];
   });
   onSync(() => {
-    const today = seasonInfo()?.day ?? 0; // tonight is marked during the season only
-    for (const [n, b] of cells) {
-      const idea = planIdea(state, n);
+    grid.setAttribute('aria-label', t('ideas.tab.plan'));
+    const today = seasonInfo(state)?.day; // tonight is marked during the season only
+    for (const [day, b, number] of cells) {
+      b.hidden = !inSeason(state, day);
+      if (b.hidden) continue;
+      const n = nightNumber(state, day);
+      const idea = planIdea(state, day);
       const done = !!idea && state.doneIdeas.includes(idea.id);
+      number.textContent = String(n);
       b.dataset.state = done ? 'done' : idea ? 'planned' : 'empty';
-      b.toggleAttribute('data-today', n === today);
-      b.setAttribute('aria-pressed', String(n === night()));
-      b.setAttribute('aria-label', `${t('plan.night', { n })}${idea ? `, ${idea.title}` : ''}${done ? `, ${t('ideas.done')}` : ''}`);
+      b.toggleAttribute('data-today', day === today);
+      b.setAttribute('aria-pressed', String(day === night()));
+      b.setAttribute('aria-label', `${t('plan.night.date', { n, date: dateLabel(day) })}${idea ? `, ${idea.title}` : ''}${done ? `, ${t('ideas.done')}` : ''}`);
       b.querySelector('.plan-mark').textContent = done ? '✓' : '';
     }
   });
@@ -58,15 +81,15 @@ function nightDetail(picker) {
   const empty = h('p', { class: 'hint' }, t('plan.empty'));
   const doneBtn = h('button', { type: 'button', class: 'btn btn-quiet', onclick: () => planIdea(state, night()) && toggleDone(planIdea(state, night())) });
   const another = h('button', { type: 'button', class: 'btn', onclick: () => setPlan(night(), otherIdeaFor(state, night()) || state.plan[night()]) }, icon('dices'), t('plan.another'));
-  const choose = h('button', { type: 'button', class: 'btn', onclick: () => picker.open(t('plan.pick.title', { n: night() }), (id) => setPlan(night(), id)) }, icon('search'), t('plan.choose'));
+  const choose = h('button', { type: 'button', class: 'btn', onclick: () => picker.open(t('plan.pick.title', { n: nightNumber(state, night()) }), (id) => setPlan(night(), id)) }, icon('search'), t('plan.choose'));
   const remove = h('button', { type: 'button', class: 'btn btn-quiet', onclick: () => setPlan(night(), null) }, icon('trash-2'), t('plan.remove'));
   const edit = editButton();
   const actions = h('div', { class: 'row wrap' }, another, choose, doneBtn, remove, edit);
   let lastId = null;
   onSync(() => {
-    const n = night();
-    const idea = planIdea(state, n);
-    title.textContent = t('plan.night.date', { n, date: dateLabel(n) });
+    const day = night();
+    const idea = planIdea(state, day);
+    title.textContent = t('plan.night.date', { n: nightNumber(state, day), date: dateLabel(day) });
     empty.hidden = !!idea;
     card.hidden = !idea;
     remove.hidden = !idea;
@@ -99,7 +122,7 @@ function shoppingBlock() {
   const empty = h('p', { class: 'hint' }, t('plan.shop.empty'));
   let lastKey = '';
   onSync(() => {
-    const items = shoppingList(state, { from: tonight() });
+    const items = shoppingList(state, { from: tonightDay(state) });
     summary.textContent = t('plan.shop.count', { n: items.length });
     empty.hidden = items.length > 0;
     const key = `${items.map((i) => `${i.item}${i.count}`).join('|')}#${state.shopDone.join('|')}`;
@@ -148,12 +171,8 @@ export function planPanel() {
   clear.replaceChildren(icon('trash-2'), t('plan.clear'));
   const weekMessage = h('p', { class: 'hint', role: 'status' });
   const printWeek = () => {
-    const from = tonight();
-    const ideas = [];
-    for (let n = from; n < from + 7 && n <= NIGHTS; n++) {
-      const idea = planIdea(state, n);
-      if (idea) ideas.push(idea);
-    }
+    const from = tonightDay(state);
+    const ideas = seasonDays(state).filter((day) => day >= from && day < from + 7).map((day) => planIdea(state, day)).filter(Boolean);
     weekMessage.textContent = !ideas.length ? t('plan.week.none') : printBatch(batchStates(state, ideas), localFormat('a6')) ? '' : t('batch.wait');
   };
   onSync(() => {
@@ -163,6 +182,7 @@ export function planPanel() {
   return h(
     'div',
     { class: 'tool-panel' },
+    arrivalField(),
     summary,
     nightsGrid(),
     h(

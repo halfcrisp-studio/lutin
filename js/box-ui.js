@@ -4,17 +4,21 @@ import { h, icon, onSync } from './dom.js';
 import { state, update } from './state.js';
 import { toolMessage } from './toolbox.js';
 
-/** Where we are inside a box: a row of chips with a small icon. */
+/** Where we are inside a box: a row of chips with a small icon. A label may be a function (read again on each change). */
 export function subNav(options, get, set) {
   const wrap = h('div', { class: 'sub-nav', role: 'group' });
   const buttons = options.map((o) => {
-    const b = h('button', { type: 'button', class: 'chip chip-icon', onclick: () => set(o.value) }, icon(o.icon), o.label);
+    const label = h('span', {}, typeof o.label === 'function' ? o.label() : o.label);
+    const b = h('button', { type: 'button', class: 'chip chip-icon', onclick: () => set(o.value) }, icon(o.icon), label);
     wrap.append(b);
-    return [o.value, b];
+    return [o.value, b, label, o.label];
   });
   onSync(() => {
     const v = get();
-    for (const [val, b] of buttons) b.setAttribute('aria-pressed', String(val === v));
+    for (const [val, b, label, text] of buttons) {
+      b.setAttribute('aria-pressed', String(val === v));
+      if (typeof text === 'function' && label.textContent !== text()) label.textContent = text();
+    }
   });
   return wrap;
 }

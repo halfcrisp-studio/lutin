@@ -276,7 +276,7 @@ export function remindersPanel() {
   const result = h('p', { class: 'hint' });
   const add = () => {
     const url = `${location.origin}${location.pathname}`;
-    const ics = remindersIcs({ hour: state.reminderHour, title: t('tools.reminders.title'), description: t('tools.reminders.description'), url });
+    const ics = remindersIcs({ hour: state.reminderHour, arrival: state.arrival, title: t('tools.reminders.title'), description: t('tools.reminders.description'), url });
     download(new Blob([ics.text], { type: 'text/calendar' }), t('tools.reminders.file'));
     result.textContent = t('tools.reminders.done', { count: ics.count });
   };

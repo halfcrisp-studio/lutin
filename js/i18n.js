@@ -34,11 +34,24 @@ export function switchLocale() {
   location.href = url.toString();
 }
 
-/** Translate a key, replacing {param} placeholders. Missing keys fall back to French, then to the key. */
-export function t(key, params) {
-  let s = current[key] ?? fr[key] ?? key;
-  if (params) {
-    for (const [k, v] of Object.entries(params)) s = s.split(`{${k}}`).join(String(v));
+// Values any text may use without being given them: {nights}, how many nights the elf stays
+// (set by state.js from the arrival day).
+const values = { nights: 24 };
+export function setTextValues(v) {
+  Object.assign(values, v);
+}
+
+/** Fill the {name} placeholders of a text: the params given, then the shared values. */
+export function fillText(text, params) {
+  let s = String(text);
+  for (const source of [params, values]) {
+    if (!source) continue;
+    for (const [k, v] of Object.entries(source)) if (s.includes(`{${k}}`)) s = s.split(`{${k}}`).join(String(v));
   }
   return s;
+}
+
+/** Translate a key, replacing {param} placeholders. Missing keys fall back to French, then to the key. */
+export function t(key, params) {
+  return fillText(current[key] ?? fr[key] ?? key, params);
 }

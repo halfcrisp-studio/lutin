@@ -3,6 +3,7 @@
 // stays with the parent: nothing is sent anywhere.
 import { idbGetAll, idbPut, loadJSON, saveJSON } from './storage.js';
 import { stopSaving } from './state.js';
+import { archivedPhoto, dayOfPhotoKey } from './season.js';
 
 const blobToDataUrl = (blob) =>
   new Promise((resolve, reject) => {
@@ -45,7 +46,8 @@ export async function restoreBackup(file) {
   if (!data || data.app !== 'lutin' || data.v !== 1 || !data.state || typeof data.state !== 'object') throw new Error('not-a-backup');
   let photos = 0;
   for (const p of Array.isArray(data.photos) ? data.photos : []) {
-    if (!p || typeof p.id !== 'string' || !/^(elf|night-\d{1,2})$/.test(p.id) || typeof p.data !== 'string' || !p.data.startsWith('data:image/')) continue;
+    // The elf's photo, the album of the season in use and those of past seasons (see season.js).
+    if (!p || typeof p.id !== 'string' || !(p.id === 'elf' || dayOfPhotoKey(p.id) !== null || archivedPhoto(p.id)) || typeof p.data !== 'string' || !p.data.startsWith('data:image/')) continue;
     const blob = await (await fetch(p.data)).blob();
     await idbPut('photos', { id: p.id, blob });
     photos++;
