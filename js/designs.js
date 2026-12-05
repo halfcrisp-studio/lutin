@@ -1305,8 +1305,12 @@ function notepad(state, page, ink, v) {
     s.circle(x, 100, 9, { fill: WHITE, stroke: GRAY, w: 3 });
   }
   s.icon(elf, 850, 215, 130, accent, { stroke: 2 });
-  const titleLines = s.wrap(v('title'), 90, state.fontId, 600).slice(0, 2);
-  const tsize = titleLines.length > 1 ? 70 : 90;
+  // The title on one line, or two smaller ones; smaller still until it fits in two.
+  let tsize = 90;
+  let titleLines = s.wrap(v('title'), tsize, state.fontId, 600);
+  if (titleLines.length > 1) tsize = 70;
+  while ((titleLines = s.wrap(v('title'), tsize, state.fontId, 600)).length > 2 && tsize > 40) tsize -= 5;
+  titleLines = titleLines.slice(0, 2);
   titleLines.forEach((line, i) => s.text(line, 450, 230 + i * 85, tsize, state.fontId, { color: accent, align: 'center', maxW: 600 }));
   let y0 = 230 + (titleLines.length - 1) * 85;
   if (v('sub')) {

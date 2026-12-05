@@ -594,7 +594,12 @@ export const FORM_PRESETS = {
   liste: [
     { id: 'vierge', values: { title: 'MA LISTE', sub: '', items: '' } },
     { id: 'bonnes', values: { title: 'Mes bonnes actions', sub: 'Une étoile à colorier pour chacune', items: '', bullet: 'etoile' } },
-    { id: 'avantnoel', values: { title: 'À faire avant Noël', sub: '', items: 'Écrire ma lettre au Père Noël\nDécorer le sapin\nFaire des biscuits avec les lutins', bullet: 'case' } },
+    { id: 'avantnoel', values: { title: 'À faire avant Noël', sub: '', items: 'Écrire ma lettre au Père Noël\nDécorer le sapin\nFaire des biscuits avec les lutins\nPréparer un dessin pour Papi et Mamie\nChanter une chanson de Noël\nRegarder un film de Noël en pyjama\nLaisser du lait et des biscuits pour le Père Noël', bullet: 'case' } },
+    { id: 'missions', values: { title: 'Mes missions de la semaine', sub: 'Une case à cocher pour chaque mission réussie', items: 'Faire mon lit le matin\nMettre la table\nRanger mes jouets\nM’habiller sans aide\nAider à débarrasser\nDire merci et s’il te plaît\nBrosser mes dents matin et soir\nPréparer mon cartable', bullet: 'case' } },
+    { id: 'soir', values: { title: 'Ma routine du soir', sub: 'Avant de retrouver le lutin demain matin', items: 'Prendre mon bain\nMettre mon pyjama\nBrosser mes dents\nPréparer mes habits pour demain\nLire une histoire\nUn gros câlin\nDodo !', bullet: 'etoile' } },
+    { id: 'regles', values: { title: 'Les règles du lutin', sub: 'À lire tous ensemble', items: 'On ne touche pas le lutin, sinon il perd sa magie\nOn lui dit bonjour chaque matin\nOn peut lui parler : il raconte tout au Père Noël\nOn cherche sa nouvelle cachette chaque matin\nOn ne se fâche pas pour ses bêtises\nOn lui laisse un petit mot de temps en temps', bullet: 'numero' } },
+    { id: 'valise', values: { title: 'La valise du lutin', sub: 'Pour repartir au Pôle Nord le 24 décembre', items: 'Son bonnet pointu\nSes chaussettes à rayures\nSa brosse à dents minuscule\nLes dessins des enfants\nUne poignée de paillettes\nLe carnet des bêtises\nUn biscuit pour la route', bullet: 'case' } },
+    { id: 'betises', values: { title: 'Les bêtises préférées du lutin', sub: 'Le classement officiel', items: 'Faire du ski dans le sucre\nSe cacher dans le rouleau de papier toilette\nPêcher des bonbons dans l’évier\nConstruire un igloo en morceaux de sucre\nPrendre un bain de guimauves\nÉcrire des messages avec les pâtes', bullet: 'numero' } },
     { id: 'idees', values: { title: 'Mes idées pour le lutin', sub: 'Les bêtises que je lui propose', items: '', bullet: 'numero' } },
     { id: 'sourire', values: { title: 'Ce qui m’a fait sourire', sub: 'Un petit bonheur chaque jour', items: '', bullet: 'coeur' } },
   ],

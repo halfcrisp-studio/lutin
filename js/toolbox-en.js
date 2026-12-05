@@ -596,7 +596,12 @@ export const FORM_PRESETS = {
   liste: [
     { id: 'vierge', values: { title: 'MY LIST', sub: '', items: '' } },
     { id: 'bonnes', values: { title: 'My good deeds', sub: 'A star to color for each one', items: '', bullet: 'etoile' } },
-    { id: 'avantnoel', values: { title: 'Before Christmas', sub: '', items: 'Write my letter to Santa\nDecorate the tree\nBake cookies with the elves', bullet: 'case' } },
+    { id: 'avantnoel', values: { title: 'Before Christmas', sub: '', items: 'Write my letter to Santa\nDecorate the tree\nBake cookies with the elves\nMake a drawing for Grandma and Grandpa\nSing a Christmas song\nWatch a Christmas movie in pajamas\nLeave milk and cookies for Santa', bullet: 'case' } },
+    { id: 'missions', values: { title: 'My missions this week', sub: 'A box to tick for each mission done', items: 'Make my bed in the morning\nSet the table\nTidy up my toys\nGet dressed by myself\nHelp clear the table\nSay please and thank you\nBrush my teeth morning and night\nPack my school bag', bullet: 'case' } },
+    { id: 'soir', values: { title: 'My bedtime routine', sub: 'Before seeing the elf tomorrow morning', items: 'Take my bath\nPut on my pajamas\nBrush my teeth\nLay out my clothes for tomorrow\nRead a story\nA big hug\nSleep tight!', bullet: 'etoile' } },
+    { id: 'regles', values: { title: 'The elf rules', sub: 'To read all together', items: 'We don’t touch the elf, or it loses its magic\nWe say good morning to it every day\nWe can talk to it: it tells Santa everything\nWe look for its new hiding spot every morning\nWe don’t get cross about its mischief\nWe leave it a little note now and then', bullet: 'numero' } },
+    { id: 'valise', values: { title: 'The elf’s suitcase', sub: 'To fly back to the North Pole on December 24', items: 'Its pointy hat\nIts striped socks\nIts tiny toothbrush\nThe children’s drawings\nA handful of glitter\nThe mischief notebook\nA cookie for the trip', bullet: 'case' } },
+    { id: 'betises', values: { title: 'The elf’s favorite mischief', sub: 'The official ranking', items: 'Skiing in the sugar\nHiding in the toilet paper roll\nFishing for candy in the sink\nBuilding a sugar-cube igloo\nTaking a marshmallow bath\nWriting messages with pasta', bullet: 'numero' } },
     { id: 'idees', values: { title: 'My ideas for the elf', sub: 'Mischief I suggest', items: '', bullet: 'numero' } },
     { id: 'sourire', values: { title: 'What made me smile', sub: 'A little happiness every day', items: '', bullet: 'coeur' } },
   ],
