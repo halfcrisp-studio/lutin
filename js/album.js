@@ -12,6 +12,7 @@ const images = new Map(); // key -> canvas, ready to draw
 const listeners = new Set();
 let loaded = false;
 let reading = 0; // which reading of the device is current (a season change starts a new one)
+let season = 0; // bumped when the seasons change: a photo still being prepared then is dropped
 
 /** The key of the photo of a night, by its day. */
 export const albumKey = (day) => currentPhotoKey(day);
@@ -50,13 +51,21 @@ async function prepare(source) {
   return { keep, draw };
 }
 
+/** The seasons are about to change: photos still being prepared belong to none of them. */
+export function albumSeasonChanging() {
+  season++;
+}
+
 /** Use a picked file as the photo of night `n` (throws if the browser cannot read it). */
 export async function setAlbumPhoto(n, file) {
+  const mine = season;
   const { keep, draw } = await prepare(file);
+  if (mine !== season) return;
   images.set(albumKey(n), draw);
   emit();
   try {
     const blob = await new Promise((resolve, reject) => keep.toBlob((b) => (b ? resolve(b) : reject(new Error('toBlob failed'))), 'image/jpeg', 0.86));
+    if (mine !== season) return;
     await idbPut('photos', { id: albumKey(n), blob });
   } catch {
     // Not kept (private mode…): the photo still works for this visit.

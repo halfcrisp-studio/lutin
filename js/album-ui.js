@@ -155,11 +155,13 @@ function seasonsBlock() {
   const status = h('p', { class: 'hint error', role: 'status' });
   const run = async (year) => {
     status.textContent = '';
+    start.disabled = true;
     try {
       await switchSeason(year);
     } catch {
       status.textContent = t('season.error');
     }
+    start.disabled = false;
   };
   start.addEventListener('click', () => run(new Date().getFullYear()));
   const reopen = (year) => {

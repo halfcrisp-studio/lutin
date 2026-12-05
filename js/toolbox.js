@@ -5,7 +5,7 @@
 //  - Toolbox: key letters, templates with fields (see forms.js) and calendar reminders.
 import { EXCUSES, IDEAS, LETTERS, MATERIALS } from './content.js';
 import { renderTemplate } from './templates.js';
-import { LAST_NIGHT, arrivalOf, dayKeyOf, tonightDay } from './season.js';
+import { LAST_NIGHT, arrivalOf, dayKeyOf, planDay } from './season.js';
 
 export { EXCUSES, IDEAS, LETTERS, MATERIALS };
 export const IDEAS_TABS = ['tonight', 'sos', 'plan', 'album', 'mine', 'reminders'];
@@ -55,7 +55,7 @@ export function currentIdea(state) {
   // The plan shows the idea of its selected night, "Mes idées" the idea picked there:
   // whatever the filters say.
   if (state.ideasTab === 'plan') {
-    const planned = state.plan[state.planNight ?? tonightDay(state)];
+    const planned = state.plan[planDay(state)];
     const idea = planned && allIdeas(state).find((i) => i.id === planned);
     if (idea) return idea;
   }

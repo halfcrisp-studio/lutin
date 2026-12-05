@@ -3,7 +3,7 @@
 // device (never deleted), and can be put back from the album. Nothing is sent anywhere.
 import { idbKeys, idbRenameKeys } from './storage.js';
 import { saveNow, sanitizeSeasonData, state, update } from './state.js';
-import { reloadAlbum } from './album.js';
+import { albumSeasonChanging, reloadAlbum } from './album.js';
 import { archivedPhoto, dayOfPhotoKey, hasSeasonData, newSeasonDue, seasonData, seasonOf, swapPhotoKey } from './season.js';
 
 /** The keys of the photos kept on this device ([] when the browser keeps none). */
@@ -39,11 +39,19 @@ export async function seasonHasMemories() {
 /**
  * Put the season in use aside and open the season `year`: the one kept on this device, or a fresh
  * one with the same arrival day (families keep their tradition). The photos are renamed first, in
- * one go: if the browser refuses, it throws and nothing changes.
+ * one go: if the browser refuses, it throws and nothing changes. One change at a time: a second
+ * tap while one is under way gets the same one.
  */
-export async function switchSeason(year) {
+let switching = null;
+export function switchSeason(year) {
+  if (!switching) switching = moveSeason(year).finally(() => (switching = null));
+  return switching;
+}
+
+async function moveSeason(year) {
   const from = seasonOf(state);
   if (year === from) return;
+  albumSeasonChanging();
   try {
     await idbRenameKeys('photos', (key) => swapPhotoKey(key, from, year));
   } catch (error) {

@@ -61,6 +61,9 @@ export function seasonInfo(s, now = new Date()) {
 /** Tonight's day during the season, the night of the arrival otherwise. */
 export const tonightDay = (s, now = new Date()) => seasonInfo(s, now)?.day ?? arrivalOf(s);
 
+/** The night shown by the plan: the one picked if the elf is there that night, tonight's otherwise. */
+export const planDay = (s, now = new Date()) => (inSeason(s, s.planNight) ? s.planNight : tonightDay(s, now));
+
 /** The arrival days offered, in order (20 November to 20 December). */
 export const ARRIVAL_DAYS = Array.from({ length: LAST_ARRIVAL - FIRST_ARRIVAL + 1 }, (_, i) => FIRST_ARRIVAL + i);
 

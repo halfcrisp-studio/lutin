@@ -9,7 +9,7 @@ import * as TOOLBOX_FR from '../js/toolbox-fr.js';
 import * as TOOLBOX_EN from '../js/toolbox-en.js';
 import { IDEAS_TABS, MATERIALS, TOOLS_TABS, filteredIdeas, fold, remindersIcs, searchIdeas } from '../js/toolbox.js';
 import { fillPlan, otherIdeaFor, planText, shoppingList, shoppingText } from '../js/plan.js';
-import { dayDate, dayKeyOf, hasSeasonData, newSeasonDue, nightCount, nightNumber, seasonDays, seasonInfo, swapPhotoKey, tonightDay } from '../js/season.js';
+import { dayDate, dayKeyOf, hasSeasonData, newSeasonDue, nightCount, nightNumber, seasonDays, planDay, seasonInfo, swapPhotoKey, tonightDay } from '../js/season.js';
 import { fillText } from '../js/i18n.js';
 import { LOOK_KEYS, SLOTS, pickLook, slotOf, splitLook, startLook } from '../js/looks.js';
 import { UNIVERSES, UNIVERSE_GROUPS, universePatch } from '../js/universes.js';
@@ -427,7 +427,7 @@ check('season: none after Christmas', day(11, 25) === null);
   const filledEarly = fillPlan(ideaState({ arrival: -3, season: 2026 }), { rng: seeded(5), now: new Date(2026, 10, 20) });
   check('arrival: filling the plan before the season fills every night from the arrival', Object.keys(filledEarly).length === 28 && filledEarly[-3] && filledEarly[24]);
   check('arrival: the shopping list names the nights by their number', shoppingList(ideaState({ arrival: -3, plan: { 1: 'bataille-peluches' } })).find((x) => x.item === need('bataille-peluches')).nights.join() === '5');
-  check('arrival: the season line counts from the arrival', seasonInfo({ arrival: -3 }, new Date(2026, 10, 27))?.phase === 'arrival' && seasonInfo({ arrival: -3 }, new Date(2026, 11, 1))?.n === 5 && seasonInfo({ arrival: -3 }, new Date(2026, 11, 1))?.total === 28 && seasonInfo({ arrival: 5 }, new Date(2026, 11, 3)) === null && tonightDay({ arrival: 5 }, new Date(2026, 11, 3)) === 5);
+  check('arrival: the season line counts from the arrival', seasonInfo({ arrival: -3 }, new Date(2026, 10, 27))?.phase === 'arrival' && seasonInfo({ arrival: -3 }, new Date(2026, 11, 1))?.n === 5 && seasonInfo({ arrival: -3 }, new Date(2026, 11, 1))?.total === 28 && seasonInfo({ arrival: 5 }, new Date(2026, 11, 3)) === null && tonightDay({ arrival: 5 }, new Date(2026, 11, 3)) === 5 && planDay({ arrival: 10, planNight: 3 }, new Date(2026, 11, 12)) === 12 && planDay({ arrival: 1, planNight: 3 }, new Date(2026, 11, 12)) === 3);
   check('arrival: the poster has a cell per night, one more column past 24', (() => {
     const grid = formBlocks({ ...withForms('album', {}), arrival: -3 }, {}).find((b) => b.photo?.grid).photo.grid;
     return grid.items.length === 28 && grid.cols === 5 && grid.rows === 6 && grid.items[0].night === 1 && grid.items[0].key === albumKey(-3);
@@ -451,7 +451,7 @@ if (locale === 'fr') {
   appUpdate({ plan: { 11: 'frigo' }, albumNotes: { 11: 'Au frigo' }, arrival: -2, seasons: {} });
   await setAlbumPhoto(11, file);
   const from = appState.season;
-  await switchSeason(from + 1);
+  await Promise.all([switchSeason(from + 1), switchSeason(from + 1)]); // a double tap changes the season once
   const keysAside = (await idbKeys('photos')).map(String);
   const past = await pastSeasons();
   check('season change: the new season starts empty with the same arrival day, the old one is kept with its photo', appState.season === from + 1 && Object.keys(appState.plan).length === 0 && Object.keys(appState.albumNotes).length === 0 && appState.arrival === -2 && appState.seasons[from]?.plan[11] === 'frigo' && !albumNights().includes(11) && keysAside.includes(`s${from}-night-11`) && !keysAside.includes('night-11') && past[0]?.year === from && past[0].photos >= 1 && past[0].planned === 1);

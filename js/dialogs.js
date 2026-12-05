@@ -211,13 +211,16 @@ export async function offerNewSeason() {
   const year = new Date().getFullYear();
   const dialog = shell('season-title', t('season.new.title'));
   const error = h('p', { class: 'hint error', role: 'status', hidden: true }, t('season.error'));
-  const start = async () => {
+  const start = async (e) => {
+    const button = e.currentTarget;
+    button.disabled = true;
     try {
       await switchSeason(year);
       dialog.close();
     } catch {
       error.hidden = false;
     }
+    button.disabled = false;
   };
   dialog.append(
     h('p', {}, t('season.new.text', { past: state.season, year })),

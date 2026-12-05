@@ -135,7 +135,11 @@ function sanitizeSeasons(v) {
 const isColor = (v) => typeof v === 'string' && /^#[0-9a-fA-F]{6}$/.test(v);
 
 /** Older saves had `names` (signers) and starred favorites: they become the collection. */
-function migrate(s) {
+// The seasons came in December 2026, the app's first December: a save made before them belongs to it.
+const FIRST_SEASON = 2026;
+
+function migrate(s, saved) {
+  if (!('season' in saved)) s.season = Math.min(FIRST_SEASON, new Date().getFullYear());
   if (!Array.isArray(s.collection) && Array.isArray(s.names)) {
     const favs = loadJSON('favorites', []);
     s.collection = [...s.names, ...(Array.isArray(favs) ? favs : [])];
@@ -247,7 +251,7 @@ function sanitize(s) {
 
 const saved = loadJSON('state', null);
 const usable = saved && typeof saved === 'object' && !Array.isArray(saved);
-export const state = sanitize(usable ? migrate({ ...DEFAULTS, ...saved }) : DEFAULTS);
+export const state = sanitize(usable ? migrate({ ...DEFAULTS, ...saved }, saved) : DEFAULTS);
 // Invitation and template fields (first name, age, date, address…) are never
 // saved: memory only.
 state.invitation = exampleInvitation(state.occasion, inviteCounts());

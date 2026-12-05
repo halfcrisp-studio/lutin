@@ -7,7 +7,7 @@ import { state, update } from './state.js';
 import { editButton } from './box-ui.js';
 import { badges, heartButton, ideaPickerDialog, printLinks } from './idea-parts.js';
 import { doneCount, fillPlan, otherIdeaFor, planIdea, plannedCount, shoppingList } from './plan.js';
-import { ARRIVAL_DAYS, LAST_NIGHT, MAX_NIGHTS, arrivalOf, dayDate, inSeason, nightNumber, seasonDays, seasonInfo, tonightDay } from './season.js';
+import { ARRIVAL_DAYS, LAST_NIGHT, MAX_NIGHTS, arrivalOf, dayDate, inSeason, nightNumber, planDay, seasonDays, seasonInfo, tonightDay } from './season.js';
 import { batchStates } from './document.js';
 import { printBatch } from './output.js';
 import { goTo } from './nav.js';
@@ -15,7 +15,7 @@ import { localFormat } from './formats.js';
 import { planLink } from './planlink.js';
 
 /** The night shown (its day): the one picked if it is in the season, else tonight. */
-const night = () => (inSeason(state, state.planNight) ? state.planNight : tonightDay(state));
+const night = () => planDay(state);
 const dateLabel = (day) => dayDate(state, day).toLocaleDateString(locale, { weekday: 'long', day: 'numeric', month: 'long' });
 
 function setPlan(n, id) {
