@@ -18,6 +18,11 @@ Demandé par le joueur : « le site est exclusivement dédié aux lutins », le 
 ## Modèles à identité propre : pilote à valider (02/12)
 L'ordonnance et le ticket de cinéma ont leur vrai gabarit (voir DECISIONS.md). À regarder : la direction (document réaliste + touche lutine), les polices (serif pour le cabinet, stylo bleu pour ce que le docteur écrit, machine à écrire pour le tarif), la couleur qui suit le thème. La navigation « Créer + Idées » est faite (voir DECISIONS.md). Fait ensuite : billet d'arrivée (carte d'embarquement), certificat d'adoption, diplôme, avis de recherche, bons. Puis la famille Noël (lettre et liste au Père Noël, réponse du Père Noël, menu, marque-places, étiquettes). Puis les panneaux, la chasse, l'affiche et les cartons des mises en scène. Puis le plan, les courses, la banderole et les cartes souvenirs.
 
+## Avis de recherche western (05/12) : choix provisoires à valider
+1. **Titre « WANTED » aussi en français** (au lieu de « AVIS DE RECHERCHE », toujours modifiable) ; tampon « Shérif du Pôle Nord ».
+2. **Fond beige sur toute la feuille** (le vieux papier) : il consomme de l'encre ; faut-il une option « sans fond » pour imprimer sur du papier kraft ou économiser l'encre ?
+3. **Encre brune quel que soit le thème** : seule l'étoile de shérif prend la couleur du thème.
+
 ## Lettre au lutin et mini-lettre (05/12) : choix provisoires à valider
 Faits après « 2 oui », « 4 ok » (voir DECISIONS.md). Ce que j’ai choisi, à corriger si besoin :
 1. **Ma lettre au lutin** : A4 au départ (A5 reste lisible) ; trois débuts de phrase (« Ma question pour toi : », « Ce que j’ai fait de gentil : », « Ce que j’aimerais que tu fasses : »), deux lignes d’écriture chacun ; lignes d’écolier à trois traits (haut, milieu en pointillés, ligne de base) ; cadre à dessin à gauche, « Gros bisous, » et « Signé : » à droite ; titre dans la police du thème ; petit mot en bas « Dépose ta lettre près du lutin ce soir : la réponse arrivera peut-être pendant la nuit ! ».

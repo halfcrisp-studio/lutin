@@ -296,7 +296,7 @@ export const FORM_EXAMPLES = {
     traits: 'pointy hat, big smile, loves mischief',
     reward: 'a big hug and a cookie',
     warning: 'Do not touch the elf: tell Santa right away!',
-    stamp: 'North Pole Police',
+    stamp: 'North Pole Sheriff',
   },
   panneau: {
     text: 'Do not touch me!',

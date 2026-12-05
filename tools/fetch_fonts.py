@@ -35,6 +35,7 @@ FONTS = [
     ("righteous", 400),
     ("almendra", 700),
     ("special-elite", 400),
+    ("rye", 400),  # the western wanted poster only
 ]
 
 

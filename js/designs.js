@@ -17,7 +17,7 @@ import { albumImage, albumKey, albumNights } from './album.js';
 import { allIdeas } from './toolbox.js';
 
 /** The fonts of the designs (loaded with the app, so the print matches the preview). */
-export const DESIGN_FONTS = ['playfair', 'andika', 'patrick', 'dancing', 'elite', 'bungee', 'cinzel'];
+export const DESIGN_FONTS = ['playfair', 'andika', 'patrick', 'dancing', 'elite', 'bungee', 'cinzel', 'rye'];
 
 /** True when every font of the designs is there; otherwise starts loading them. */
 export function designFontsReady() {
@@ -91,6 +91,10 @@ function sheet(page, refW, refH) {
       for (let i = 0; i <= 48; i++) points.push([X(x + (w * i) / 48), Y(y + amp * Math.sin((Math.PI * 2 * periods * i) / 48))]);
       items.push({ t: 'poly', points, w: lw * k, color });
     },
+    /** A closed shape through the points (units), filled and/or outlined. */
+    shape(points, o = {}) {
+      items.push({ t: 'shape', points: points.map(([px, py]) => [X(px), Y(py)]), fill: o.fill || null, stroke: o.stroke || null, lw: (o.w || 2) * k, alpha: o.alpha ?? 1 });
+    },
     /** A pennant: a flag with a straight top and a pointed bottom, lightly tinted. */
     flag(x, y, w, h, color, lw) {
       items.push({ t: 'flag', x: X(x), y: Y(y), w: w * k, h: h * k, color, lw: lw * k });
@@ -140,7 +144,7 @@ function sheet(page, refW, refH) {
     },
     /** The elf's photo cropped to fill a frame, or a dashed frame with a line to stick one in. */
     photo(x, y, w, h, o = {}) {
-      items.push({ t: 'photo', x: X(x), y: Y(y), w: w * k, h: h * k, r: (o.r || 0) * k, color: o.color || DARK, lw: (o.w || 3) * k, label: o.label || '', font: o.font || 'andika', size: (o.size || 24) * k, key: o.key ?? undefined, flip: !!o.flip });
+      items.push({ t: 'photo', x: X(x), y: Y(y), w: w * k, h: h * k, r: (o.r || 0) * k, color: o.color || DARK, lw: (o.w || 3) * k, label: o.label || '', font: o.font || 'andika', size: (o.size || 24) * k, key: o.key ?? undefined, flip: !!o.flip, sepia: o.sepia || null });
     },
     /** A square code (only a drawing: it is not read by phones), always the same for the same seed. */
     matrix(x, y, size, n, seed, color) {
@@ -475,36 +479,84 @@ function diploma(state, page, ink, v) {
   return { items: s.items, overflow: false };
 }
 
-/** A "wanted" poster: big title, a band, the photo nailed on, the name, the description, the reward, a police stamp. */
+// The western wanted poster: an old sheet of paper with torn edges, printed in brown ink.
+const PAPER = ['#cda96f', '#e2c892', '#f2e4c2']; // its edge, a band inside it, the middle
+const INK = '#3a2414';
+const INK_SOFT = '#6e4c2c';
+const RUST = '#8c2a14';
+
+/** The outline of a sheet torn all around, `inset` units inside the box, always the same for a seed. */
+function tornEdge(x, y, w, h, inset, seed) {
+  const rng = mulberry32(seed);
+  const tear = () => inset + rng() * 9;
+  const step = 16;
+  const points = [];
+  for (let px = x; px < x + w; px += step) points.push([px, y + tear()]);
+  for (let py = y; py < y + h; py += step) points.push([x + w - tear(), py]);
+  for (let px = x + w; px > x; px -= step) points.push([px, y + h - tear()]);
+  for (let py = y + h; py > y; py -= step) points.push([x + tear(), py]);
+  return points;
+}
+
+/** A sheriff's star: six points, each ending in a ball. */
+function sheriffStar(s, cx, cy, r, color, rot) {
+  const at = (i, radius) => [cx + radius * Math.cos(rot - Math.PI / 2 + (i * Math.PI) / 6), cy + radius * Math.sin(rot - Math.PI / 2 + (i * Math.PI) / 6)];
+  s.shape(Array.from({ length: 12 }, (_, i) => at(i, i % 2 ? r * 0.6 : r)), { fill: PAPER[2], stroke: color, w: 5 });
+  for (let i = 0; i < 12; i += 2) {
+    const [bx, by] = at(i, r);
+    s.circle(bx, by, r * 0.12, { fill: color });
+  }
+}
+
+/** A western "WANTED" poster: torn old paper, the big title in wood type, the portrait as an old photograph, the sheriff's star, the reward. */
 function wanted(state, page, ink, v) {
   const s = sheet(page, 1000, 1414);
   const accent = ink.lines[0];
-  const accent2 = ink.lines[1] || accent;
-  s.rect(26, 26, 948, 1362, { stroke: DARK, w: 10 });
-  s.rect(46, 46, 908, 1322, { stroke: DARK, w: 3 });
-  s.text(v('title'), 500, 175, 96, 'bungee', { color: DARK, align: 'center', spacing: 4, maxW: 860 });
-  s.rect(80, 205, 840, 72, { r: 8, fill: accent });
-  s.text(v('subtitle').toLocaleUpperCase(locale), 500, 256, 40, 'bungee', { color: WHITE, align: 'center', maxW: 800 });
-  s.photo(230, 318, 540, 520, { r: 6, color: DARK, w: 8, label: t('photo.placeholder'), size: 30 });
-  for (const [x, y] of [[250, 338], [750, 338], [250, 818], [750, 818]]) s.circle(x, y, 9, { fill: DARK });
-  s.ring(`${v('stamp').toLocaleUpperCase(locale)} ✦ `, 790, 820, 72, 17, 'andika', accent2, { rot: -0.3, alpha: 0.8 });
-  s.circle(790, 820, 92, { stroke: accent2, w: 5, alpha: 0.75 });
-  s.circle(790, 820, 54, { stroke: accent2, w: 2, alpha: 0.75 });
-  s.icon('star', 790, 820, 50, accent2, { stroke: 2.4, alpha: 0.8 });
-  s.text(v('elf').toLocaleUpperCase(locale), 500, 935, 62, 'bungee', { color: accent, align: 'center', maxW: 860 });
-  let y = 1000;
-  for (const [label, key] of [['design.wanted.seen', 'seen'], ['design.wanted.traits', 'traits']]) {
-    s.text(t(label), 90, y, 24, 'elite', { color: GRAY });
-    s.wrap(v(key), 30, 'elite', 820).slice(0, 2).forEach((line) => {
-      y += 36;
-      s.text(line, 90, y, 30, 'elite', { color: DARK });
-    });
-    y += 48;
+  const elf = getDecorSet(state.decorSet).icons[0] || 'star';
+  // The old paper, darker at its torn edges, with a few stains.
+  [[0, 11], [12, 23], [30, 37]].forEach(([inset, seed], i) => s.shape(tornEdge(18, 18, 964, 1378, inset, seed), { fill: PAPER[i] }));
+  const rng = mulberry32(41);
+  for (let i = 0; i < 6; i++) {
+    // A soft stain: darker in its middle, fading out.
+    const [sx, sy, sr] = [130 + rng() * 740, 150 + rng() * 1120, 40 + rng() * 80];
+    for (let j = 0; j < 5; j++) s.circle(sx, sy, sr * (1 - j * 0.18), { fill: '#9b6f35', alpha: 0.018 });
   }
-  s.rect(150, 1192, 700, 116, { r: 12, stroke: accent, w: 5 });
-  s.text(t('design.wanted.reward'), 500, 1234, 30, 'bungee', { color: accent, align: 'center', spacing: 3 });
-  s.text(v('reward'), 500, 1288, 40, 'bungee', { color: DARK, align: 'center', maxW: 660 });
-  s.wrap(v('warning'), 22, 'andika', 820).slice(0, 2).forEach((line, i) => s.text(line, 500, 1346 + i * 28, 22, 'andika', { color: GRAY, align: 'center' }));
+  // The nail it hangs from.
+  s.circle(500, 62, 12, { fill: '#5b4630' });
+  s.circle(496, 58, 4, { fill: '#b9a285' });
+  const rule = (y) => {
+    s.line(120, y, 455, y, 3, INK);
+    s.icon('star', 500, y, 30, INK, { stroke: 2.4 });
+    s.line(545, y, 880, y, 3, INK);
+  };
+  s.text(v('title').toLocaleUpperCase(locale), 500, 215, 150, 'rye', { color: INK, align: 'center', spacing: 4, maxW: 840 });
+  rule(250);
+  s.text(v('subtitle').toLocaleUpperCase(locale), 500, 304, 42, 'playfair', { color: INK, align: 'center', weight: 800, spacing: 3, maxW: 820 });
+  s.line(120, 330, 880, 330, 3, INK);
+  s.line(120, 338, 880, 338, 1.5, INK);
+  // The portrait, an old photograph in its frame.
+  s.rect(286, 362, 428, 446, { stroke: INK, w: 5 });
+  s.photo(300, 376, 400, 418, { color: INK, w: 2, label: t('photo.placeholder'), size: 28, sepia: '#8b6a45' });
+  // The sheriff's star stamped beside it, in the colour of the theme, with its elf drawing.
+  const cx = 795;
+  const cy = 712;
+  s.circle(cx, cy, 102, { stroke: accent, w: 4, alpha: 0.85 });
+  s.circle(cx, cy, 78, { stroke: accent, w: 2, alpha: 0.85 });
+  s.ring(`${v('stamp').toLocaleUpperCase(locale)} ★ `, cx, cy, 88, 16, 'playfair', accent, { rot: -0.25, alpha: 0.9 });
+  sheriffStar(s, cx, cy, 64, accent, -0.25);
+  s.icon(elf, cx, cy, 34, accent, { stroke: 2.4 });
+  s.text(v('elf').toLocaleUpperCase(locale), 500, 885, 72, 'rye', { color: INK, align: 'center', maxW: 840 });
+  let y = 940;
+  for (const [label, key] of [['design.wanted.seen', 'seen'], ['design.wanted.traits', 'traits']]) {
+    s.text(t(label), 500, y, 24, 'playfair', { color: INK_SOFT, align: 'center', weight: 700 });
+    const lines = s.wrap(v(key), 30, 'playfair', 800, 400).slice(0, 2);
+    lines.forEach((line, i) => s.text(line, 500, y + 36 + i * 34, 30, 'playfair', { color: INK, align: 'center', weight: 400 }));
+    y += 116;
+  }
+  rule(1168);
+  s.text(t('design.wanted.reward'), 500, 1246, 72, 'rye', { color: RUST, align: 'center', spacing: 3, maxW: 760 });
+  s.text(v('reward'), 500, 1298, 42, 'playfair', { color: INK, align: 'center', weight: 800, maxW: 780 });
+  s.wrap(v('warning'), 21, 'playfair', 800, 400).slice(0, 2).forEach((line, i) => s.text(line, 500, 1336 + i * 25, 21, 'playfair', { color: INK_SOFT, align: 'center', weight: 400 }));
   return { items: s.items, overflow: false };
 }
 
@@ -1753,6 +1805,12 @@ function drawPhotoFrame(ctx, frame) {
     ctx.clip();
     const k = Math.max(it.w / image.width, it.h / image.height);
     ctx.drawImage(image, it.x + (it.w - image.width * k) / 2, it.y + (it.h - image.height * k) / 2, image.width * k, image.height * k);
+    if (it.sepia) {
+      // An old photograph: the picture keeps its light and darks, in the colour given.
+      ctx.globalCompositeOperation = 'color';
+      ctx.fillStyle = it.sepia;
+      ctx.fillRect(it.x, it.y, it.w, it.h);
+    }
     ctx.restore();
     roundPath(ctx, it.x, it.y, it.w, it.h, it.r);
     ctx.stroke();
@@ -1896,6 +1954,20 @@ export function drawDesign(ctx, items) {
         ctx.lineTo(sx + step, it.y + it.h);
         ctx.closePath();
         ctx.fill();
+      }
+    } else if (it.t === 'shape') {
+      ctx.beginPath();
+      it.points.forEach(([px, py], i) => (i ? ctx.lineTo(px, py) : ctx.moveTo(px, py)));
+      ctx.closePath();
+      ctx.lineJoin = 'round';
+      if (it.fill) {
+        ctx.fillStyle = it.fill;
+        ctx.fill();
+      }
+      if (it.stroke) {
+        ctx.strokeStyle = it.stroke;
+        ctx.lineWidth = it.lw;
+        ctx.stroke();
       }
     } else if (it.t === 'poly') {
       ctx.strokeStyle = it.color;

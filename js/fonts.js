@@ -31,6 +31,8 @@ export const FONTS = [
   { id: 'pacifico', label: 'Pacifico', file: 'pacifico-400.woff2', group: 'classic', connected: true },
   { id: 'lobster', label: 'Lobster', file: 'lobster-400.woff2', group: 'classic', connected: true },
   { id: 'playfair', label: 'Playfair Display', file: 'playfair-display-vf.woff2', group: 'classic', weights: [400, 900], weight: 700, outlineMin: 850 },
+  // Only for the templates with their own design (the western wanted poster): not in the font list.
+  { id: 'rye', label: 'Rye', file: 'rye-400.woff2', group: 'design' },
 ];
 
 export const DEFAULT_FONT_ID = 'titan';

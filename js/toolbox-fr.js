@@ -287,14 +287,14 @@ export const FORM_EXAMPLES = {
     sign2: 'Chef des lutins',
   },
   recherche: {
-    title: 'AVIS DE RECHERCHE',
+    title: 'WANTED',
     subtitle: 'Lutin en fuite !',
     elf: 'Lutin Farceur',
     seen: 'près du sapin, à minuit',
     traits: 'bonnet pointu, grand sourire, adore les bêtises',
     reward: 'un gros câlin et un biscuit',
     warning: 'Ne touchez surtout pas au lutin : prévenez le Père Noël !',
-    stamp: 'Police du Pôle Nord',
+    stamp: 'Shérif du Pôle Nord',
   },
   panneau: {
     text: 'Ne me touche pas !',

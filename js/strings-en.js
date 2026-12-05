@@ -950,7 +950,7 @@ export default {
   'tools.form.adoption.promises': 'The promises (one per line, 4 at most)',
   'tools.form.adoption.sign1': 'First signature',
   'tools.form.adoption.sign2': 'Second signature',
-  'tools.form.recherche.desc': 'A real “wanted” poster, with a photo and a reward',
+  'tools.form.recherche.desc': 'A Wild West WANTED poster, with a photo and a reward',
   'tools.form.recherche.title': 'Title',
   'tools.form.recherche.subtitle': 'Banner',
   'tools.form.recherche.elf': 'The elf',

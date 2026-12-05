@@ -949,7 +949,7 @@ export default {
   'tools.form.adoption.promises': 'Les promesses (une par ligne, 4 au plus)',
   'tools.form.adoption.sign1': 'Première signature',
   'tools.form.adoption.sign2': 'Deuxième signature',
-  'tools.form.recherche.desc': 'Une vraie affiche « recherché », avec photo et récompense',
+  'tools.form.recherche.desc': 'Une affiche WANTED du Far West, avec photo et récompense',
   'tools.form.recherche.title': 'Titre',
   'tools.form.recherche.subtitle': 'Bandeau',
   'tools.form.recherche.elf': 'Le lutin',
