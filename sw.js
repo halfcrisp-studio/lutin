@@ -4,7 +4,7 @@
 // The list below and the version are written by tools/build_sw.py: run it after changing
 // a file of the app (dev/tests.html checks that nothing is missing).
 // <generated>
-const VERSION = 'lutin-ce9edc8ce7';
+const VERSION = 'lutin-8c1a5b0893';
 const FILES = [
   './',
   'confidentialite.html',

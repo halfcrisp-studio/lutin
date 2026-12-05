@@ -255,6 +255,9 @@ export const LETTERS = [
     msg: "{s:I'm|We're} off to the North Pole on a mission while you're on vacation: Santa needs {s:me|us} to wrap presents!\n{s:I'll|We'll} be back as soon as you're home." },
   { id: 'depart', title: 'The departure (December 24)',
     msg: "It's the big night! {s:I'm|We're} going home to the North Pole with Santa.\nThank you for this magical month. {s:I'll|We'll} always keep wonderful memories of you.\nSee you next year!" },
+  // The answer to the child's letter (template "My letter to the elf"): any day, so not printed with the letters of the month.
+  { id: 'reponse', title: 'Reply to your letter', reply: true,
+    msg: "Thank you for {d:your lovely letter|your lovely letters}: {s:I|we} loved {d:your drawing|your drawings}!\nAs for {d:your question|your questions}, it's an elf secret… but {s:I|we} can tell you one thing: Santa is very proud of you.\nKeep it up, and write to {s:me|us} again!" },
 ];
 
 // Templates with fields ("Templates" tab, see forms.js): the example of each field.
@@ -523,6 +526,19 @@ export const FORM_EXAMPLES = {
     top: 'Poop Museum',
     items: 'Santa poop: dark chocolate from the North Pole\nReindeer poop: small but precious\nSnowman poop: all white and very cold\nUnicorn poop: every color of the rainbow\nGrumpy poop: green, of course\nElf poop: tiny and full of glitter\nDragon poop: careful, it’s hot!\nPenguin poop: brought back from the ice',
     bottom: 'Do not touch',
+  },
+  lettrelutin: {
+    title: '{d:My|Our} letter to {s:the elf|the elves}',
+    hello: '{s:Dear elf|Dear elves},',
+    prompts: '{d:My question|Our questions} for you:\n{d:Something kind I did|Kind things we did}:\n{d:What I would like|What we would like} you to do:',
+    drawing: '{d:My|Our} drawing for you',
+    bye: 'Big hugs,',
+    tip: 'Leave this letter next to {s:your elf|your elves} tonight: an answer might come during the night!',
+  },
+  minilettre: {
+    message: '{d:Hi there|Hi, kids}!\n{s:I wrote|We wrote} this letter extra small, just {s:my|our} size.\nTonight {s:I am|we are} planning a surprise… Keep your eyes open tomorrow morning!',
+    to: '{d:The child of the house|The children of the house}',
+    from: 'The North Pole elves',
   },
 };
 

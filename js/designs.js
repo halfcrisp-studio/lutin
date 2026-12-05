@@ -1444,7 +1444,184 @@ function restaurantMenu(state, page, ink, v) {
   return { items: s.items, overflow: false };
 }
 
-const DESIGNS = { prescription, ticket, boarding, certificate, diploma, wanted, coupon, santaLetter, wishList, santaReply, menuCard, placeCard, giftTag, doorSign, clueCard, eventPoster, smallCard, planner, shopping, pennant, polaroid, challengeCard, newspaper, miniatures, missionReport, zine, tape, notepad, scoreboard, restaurantMenu };
+/** The child's letter to the elf: kid's writing paper, prompts with handwriting lines, a drawing frame, "Signed:". */
+function elfLetter(state, page, ink, v) {
+  const s = sheet(page, 1000, 1414);
+  const accent = ink.lines[0];
+  const accent2 = ink.lines[1] || accent;
+  const elf = getDecorSet(state.decorSet).icons[0] || 'star';
+  const L = 100;
+  const R = 900;
+  // Writing paper for children: a rounded frame, a dotted one inside, a star in each corner.
+  s.rect(36, 36, 928, 1342, { r: 44, stroke: accent, w: 6 });
+  s.rect(58, 58, 884, 1298, { r: 30, stroke: accent2, w: 3, dash: [2, 14] });
+  for (const [x, y] of [[96, 96], [904, 96], [96, 1318], [904, 1318]]) s.icon('star', x, y, 30, accent2, { stroke: 2 });
+  s.icon(elf, 170, 160, 92, accent2, { stroke: 2 });
+  s.icon(elf, 830, 160, 92, accent2, { stroke: 2 });
+  s.text(v('title'), 500, 182, 70, state.fontId, { color: accent, align: 'center', maxW: 520 });
+  s.text(v('hello'), L, 282, 48, 'patrick', { color: accent, maxW: R - L });
+
+  // Handwriting lines: a top line, a dotted middle line and the base line, as on a school exercise book.
+  const ROW = 64;
+  const LABEL = 54;
+  const row = (base) => {
+    s.line(L, base - 44, R, base - 44, 1.2, GRAY, { alpha: 0.35 });
+    s.line(L, base - 22, R, base - 22, 1.2, GRAY, { dash: [6, 8], alpha: 0.45 });
+    s.line(L, base, R, base, 2, accent, { alpha: 0.55 });
+  };
+  const prompts = v('prompts').split('\n').map((l) => l.trim()).filter(Boolean).slice(0, 5);
+  const top = 300;
+  const bottom = 930;
+  if (!prompts.length) {
+    // No prompt: a free letter, lines all the way down.
+    for (let i = 1; i <= Math.floor((bottom - top) / ROW); i++) row(top + i * ROW);
+  } else {
+    const rows = Math.max(1, Math.floor((bottom - top - prompts.length * LABEL) / (prompts.length * ROW)));
+    const gap = (bottom - top - prompts.length * (LABEL + rows * ROW)) / prompts.length;
+    let y = top;
+    for (const prompt of prompts) {
+      y += LABEL;
+      s.text(prompt, L, y - 6, 34, 'patrick', { color: accent2, maxW: R - L });
+      for (let i = 0; i < rows; i++) {
+        y += ROW;
+        row(y);
+      }
+      y += gap;
+    }
+  }
+
+  // A big frame for a drawing; on its right, the goodbye and the line to sign.
+  s.rect(L, 960, 540, 290, { r: 22, stroke: accent2, w: 3, dash: [12, 9] });
+  s.text(v('drawing'), L + 24, 1002, 26, 'andika', { color: accent2, maxW: 490 });
+  s.icon('pencil', L + 505, 1212, 40, accent2, { stroke: 2, alpha: 0.6 });
+  const byeSize = s.text(v('bye'), 672, 1040, 40, 'patrick', { color: accent, maxW: 190 });
+  if (v('bye')) s.icon('heart', Math.min(880, 672 + s.width(v('bye'), byeSize, 'patrick') + 26), 1028, 32, accent2, { stroke: 2 });
+  s.text(t('design.letter.signed'), 672, 1150, 24, 'andika', { color: GRAY });
+  s.line(672, 1220, R, 1220, 1.6, GRAY);
+  // A little word for the child at the bottom: where to leave the letter.
+  const tip = s.wrap(v('tip'), 22, 'andika', 720).slice(0, 2);
+  tip.forEach((line, i) => s.text(line, 500, (tip.length > 1 ? 1292 : 1306) + i * 28, 22, 'andika', { color: GRAY, align: 'center' }));
+  return { items: s.items, overflow: false };
+}
+
+/** Scissors drawn with lines (two rings and two blades), turned by `rot`, to mark a line to cut. */
+function scissors(s, x, y, size, color, rot = 0) {
+  const p = (dx, dy) => [x + (dx * Math.cos(rot) - dy * Math.sin(rot)) * size, y + (dx * Math.sin(rot) + dy * Math.cos(rot)) * size];
+  s.circle(x, y, size * 0.62, { fill: WHITE });
+  for (const side of [-1, 1]) {
+    const [cx, cy] = p(-0.3, side * 0.2);
+    s.circle(cx, cy, size * 0.14, { stroke: color, w: size * 0.07 });
+    const [ax, ay] = p(-0.18, side * 0.12);
+    const [bx, by] = p(0.5, -side * 0.1);
+    s.line(ax, ay, bx, by, size * 0.07, color);
+  }
+}
+
+/**
+ * An elf-sized letter and its envelope on one sheet: the letter is cut out and folded in four;
+ * the envelope is cut out, its flaps folded back and glued, the letter slipped in. The folded
+ * letter (220 x 300) goes in sideways (300 x 220) in the pocket of the envelope (350 x 260).
+ */
+function miniLetter(state, page, ink, v) {
+  const s = sheet(page, 1000, 1414);
+  const accent = ink.lines[0];
+  const accent2 = ink.lines[1] || accent;
+  const elf = getDecorSet(state.decorSet).icons[0] || 'star';
+  const CUT = { dash: [12, 9] };
+  const FOLD = { dash: [2, 9] };
+
+  // ---- The letter (cut along the dashes, fold in two and in two again) ----
+  const LX = 60;
+  const LY = 60;
+  const LW = 440;
+  const LH = 600;
+  s.rect(LX, LY, LW, LH, { stroke: GRAY, w: 2, ...CUT });
+  s.rect(LX + 18, LY + 18, LW - 36, LH - 36, { r: 16, stroke: accent, w: 3 });
+  // Little marks where it folds, at the edges only (the text runs across).
+  for (const [x1, y1, x2, y2] of [[LX + LW / 2, LY, LX + LW / 2, LY + 16], [LX + LW / 2, LY + LH - 16, LX + LW / 2, LY + LH], [LX, LY + LH / 2, LX + 16, LY + LH / 2], [LX + LW - 16, LY + LH / 2, LX + LW, LY + LH / 2]]) {
+    s.line(x1, y1, x2, y2, 2, accent2, FOLD);
+  }
+  s.icon(elf, LX + LW / 2, LY + 78, 62, accent2, { stroke: 2 });
+  s.icon('sparkles', LX + LW / 2 + 52, LY + 50, 26, accent, { stroke: 2 });
+  const signer = state.showSignature ? formatNames(state.signers || [], t('signature.and')) : '';
+  const signLine = signer ? `${t('signature.prefix')} ${signer}` : '';
+  const textTop = LY + 140;
+  const textBottom = LY + LH - (signLine ? 92 : 44);
+  const textW = LW - 90;
+  for (const size of [34, 31, 28, 25, 22, 20, 18]) {
+    const lines = s.wrap(v('message'), size, 'patrick', textW);
+    const lh = size * 1.3;
+    if (lines.length * lh <= textBottom - textTop || size === 18) {
+      lines.slice(0, Math.floor((textBottom - textTop) / lh)).forEach((line, i) => s.text(line, LX + 45, textTop + size + i * lh, size, 'patrick', { color: PEN }));
+      break;
+    }
+  }
+  if (signLine) s.text(signLine, LX + LW - 45, LY + LH - 50, 32, 'dancing', { weight: 700, color: accent, align: 'right', maxW: textW, rot: -0.04 });
+  scissors(s, LX + 50, LY, 32, GRAY);
+
+  // ---- How to make it, next to the letter ----
+  const CX = 550;
+  s.text(t('design.miniletter.how'), CX, 120, 40, 'bungee', { color: accent, maxW: 390 });
+  let y = 180;
+  for (let i = 1; i <= 4; i++) {
+    s.circle(CX + 18, y - 8, 18, { fill: accent2 });
+    s.text(String(i), CX + 18, y, 22, 'bungee', { color: WHITE, align: 'center' });
+    const lines = s.wrap(t(`design.miniletter.step${i}`), 23, 'andika', 330);
+    lines.forEach((line, k) => s.text(line, CX + 52, y + k * 30, 23, 'andika', { color: DARK }));
+    y += Math.max(1, lines.length) * 30 + 26;
+  }
+  y += 10;
+  s.line(CX, y, CX + 70, y, 2, GRAY, CUT);
+  s.text(t('design.miniletter.cut'), CX + 90, y + 8, 22, 'andika', { color: GRAY, maxW: 300 });
+  s.line(CX, y + 42, CX + 70, y + 42, 2, accent2, FOLD);
+  s.text(t('design.miniletter.fold'), CX + 90, y + 50, 22, 'andika', { color: GRAY, maxW: 300 });
+
+  // ---- The envelope: the front in the middle, four flaps folded back (cut along the dashes) ----
+  const PW = 350;
+  const PH = 260;
+  const SF = 80; // side flaps
+  const BF = 170; // bottom flap
+  const TF = 175; // top flap, the one that closes
+  const px = 500 - PW / 2;
+  const py = 715 + TF;
+  const outline = [
+    [px, py], [px + 30, py - 55], [px + PW / 2, py - TF], [px + PW - 30, py - 55], [px + PW, py],
+    [px + PW + SF, py + 35], [px + PW + SF, py + PH - 35], [px + PW, py + PH],
+    [px + PW - 45, py + PH + BF], [px + 45, py + PH + BF], [px, py + PH],
+    [px - SF, py + PH - 35], [px - SF, py + 35], [px, py],
+  ];
+  for (let i = 1; i < outline.length; i++) s.line(outline[i - 1][0], outline[i - 1][1], outline[i][0], outline[i][1], 2, GRAY, CUT);
+  for (const [x1, y1, x2, y2] of [[px, py, px + PW, py], [px + PW, py, px + PW, py + PH], [px, py + PH, px + PW, py + PH], [px, py, px, py + PH]]) s.line(x1, y1, x2, y2, 2, accent2, FOLD);
+  scissors(s, px - SF, py + 120, 32, GRAY, Math.PI / 2);
+  s.icon(elf, 880, 1210, 120, accent2, { stroke: 2, alpha: 0.35 });
+  s.icon('sparkles', 935, 1120, 40, accent, { stroke: 2, alpha: 0.5 });
+  // Where the glue goes: the side flaps, under the bottom flap.
+  for (const x of [px - SF / 2, px + PW + SF / 2]) s.text(t('design.miniletter.glue'), x, py + PH - 70, 18, 'andika', { color: GRAY, align: 'center', rot: -Math.PI / 2, baseline: 'middle' });
+  // The seal on the closing flap: drawn upside down, it is the right way up once the flap is folded back.
+  s.circle(px + PW / 2, py - TF + 72, 30, { fill: accent });
+  s.icon('heart', px + PW / 2, py - TF + 72, 30, WHITE, { stroke: 2.4, rot: Math.PI });
+
+  // The front: a stamp with the elf drawing and its postmark, the address.
+  const sx = px + PW - 92;
+  const sy = py + 18;
+  s.rect(sx, sy, 72, 88, { stroke: accent, w: 4, dash: [1, 8] });
+  s.rect(sx + 7, sy + 7, 58, 74, { stroke: accent, w: 1.6 });
+  s.icon(elf, sx + 36, sy + 38, 34, accent, { stroke: 2 });
+  s.text(t('design.miniletter.stamp'), sx + 36, sy + 72, 11, 'bungee', { color: accent, align: 'center', maxW: 54 });
+  s.circle(sx - 10, sy + 56, 36, { stroke: accent2, w: 2.2, alpha: 0.75 });
+  s.ring(`${t('design.miniletter.postmark')} ✦ `, sx - 10, sy + 56, 27, 9, 'andika', accent2, { alpha: 0.8, rot: 0.3 });
+  for (let i = 0; i < 3; i++) s.wave(sx - 130, sy + 44 + i * 13, 100, 3.5, 2, accent2, 2);
+  const address = (label, value, ly) => {
+    s.text(label, px + 28, ly, 18, 'andika', { color: GRAY });
+    s.text(value, px + 28, ly + 34, 28, 'patrick', { color: PEN, maxW: PW - 56 });
+    s.line(px + 28, ly + 42, px + PW - 28, ly + 42, 1.2, GRAY, { alpha: 0.7 });
+  };
+  address(t('design.miniletter.to'), v('to'), py + 132);
+  address(t('design.miniletter.from'), v('from'), py + 196);
+  return { items: s.items, overflow: false };
+}
+
+const DESIGNS = { prescription, ticket, boarding, certificate, diploma, wanted, coupon, santaLetter, wishList, santaReply, menuCard, placeCard, giftTag, doorSign, clueCard, eventPoster, smallCard, planner, shopping, pennant, polaroid, challengeCard, newspaper, miniatures, missionReport, zine, tape, notepad, scoreboard, restaurantMenu, elfLetter, miniLetter };
 
 /** The drawing items of a template with its own design (state.formId), in sheet pixels. */
 export function buildDesign(state, page, ink, kind) {

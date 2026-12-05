@@ -104,6 +104,10 @@ Vérifié sans appareil : rendu des thèmes et des options (planches `dev/galler
 - Liste à remplir vierge, tableau des scores et carte de restaurant : on écrit facilement à la main sur les lignes et dans les cases (A5 et A4).
 - Un mot avec un titre : le titre s’affiche au-dessus, et reste quand on partage le mot par lien.
 
+## Séance 15 : lettre au lutin et mini-lettre (10 min, imprimante, ciseaux, colle)
+- Mini-lettre : imprimer en A4 (et en US Letter en anglais) ; découper la lettre, la plier en quatre ; découper l’enveloppe, plier les rabats vers l’arrière, coller : la lettre pliée entre dans l’enveloppe, l’adresse et le timbre sont devant, le cœur du rabat est à l’endroit derrière ; le texte de la lettre reste lisible.
+- Ma lettre au lutin : un enfant écrit facilement sur les lignes (A4 et A5) et dessine dans le cadre ; dans le mot des lutins, « Réponse à ta lettre » remplit le message.
+
 ## Séance 11 : souvenirs (10 min, deux téléphones)
 - Idées > Album > « Enregistrer mes souvenirs » : un fichier .json se télécharge ; sur l’autre téléphone, « Retrouver mes souvenirs » le recharge (plan, idées, photos) après confirmation.
 - Idées > Plan > « Envoyer le plan à l’autre parent » : le lien s’ouvre sur l’autre téléphone, demande confirmation, et le plan reçu s’affiche.
