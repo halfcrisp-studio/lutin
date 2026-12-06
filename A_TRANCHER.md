@@ -2,6 +2,11 @@
 
 Ce qui demande un œil ou une décision. Le tranché est dans [DECISIONS.md](DECISIONS.md).
 
+## Enveloppe à poster (06/12) : choix provisoires à valider
+1. **Rangée dans Noël** (à côté de la lettre au Père Noël, adresse d'exemple « Père Noël, Atelier des jouets, Pôle Nord ») plutôt que dans Pratique.
+2. **Intérieur décoré activé par défaut** (2 pages) ; le petit mot est imprimé deux fois, tête-bêche, sur la 2e page.
+3. **Expéditeur au dos** (sur le rabat du bas), pas en haut à gauche du devant.
+
 ## Saison et date d'arrivée (05/12) : choix provisoires à valider
 1. **Dates proposées** : arrivée du 20 novembre au 20 décembre (1er décembre par défaut), départ toujours la nuit du 24. Faut-il permettre un départ le 25 au matin ?
 2. **Noms qui suivent le nombre de soirs** : « Plan des 28 soirs », « Affiche des 28 nuits », « Les 28 nuits du lutin », « 28 cases à colorier » quand le lutin arrive le 27 novembre (24 par défaut, comme avant). Le calendrier à colorier suit aussi les soirs (une case par matin) au lieu de rester un calendrier de l'Avent à 24 cases.

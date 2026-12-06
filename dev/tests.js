@@ -162,6 +162,12 @@ check('sets: one card per line, a final card for the hunt', formCount(setState('
 check('sets: each clue card has its own text and the right number, the last one is the treasure', (() => { const texts = (card) => buildScene(slotState('chasse', 'lutins', { card })).design.filter((it) => it.t === 'text').map((it) => it.text); const clues = FORM_EXAMPLES.chasse.clues.split('\n'); return texts(0).includes(`${FORM_EXAMPLES.chasse.step}1`) && texts(2).includes(`${FORM_EXAMPLES.chasse.step}3`) && texts(clues.length).join(' ').includes(FORM_EXAMPLES.chasse.final.split(' ')[0]); })());
 check('sets: the treasure hunt carries no signature', !formBlocks(setState('chasse'), { signature: ['Signé A'] }).some((b) => b.signature));
 check('templates: lines and photo are not fields', FORM_IDS.every((id) => editableFields(FORMS[id]).every((k) => !k.startsWith('~'))));
+check('envelope: the outside (address, stamp box) and, with the decorated inside, a 2nd page with the word under the flap printed twice', (() => {
+  const texts = (card) => buildScene(slotState('enveloppe', 'lutins', { card })).design.filter((it) => it.t === 'text').map((it) => it.text);
+  return formCount(setState('enveloppe')) === 2 && formCount(setState('enveloppe', { enveloppe: { inside: 'no' } })) === 1 &&
+    texts(0).includes(FORM_EXAMPLES.enveloppe.to.split('\n')[0]) && texts(0).includes((locale === 'en' ? en : fr)['design.envelope.stamp']) &&
+    texts(1).filter((x) => x === FORM_EXAMPLES.enveloppe.note).length === 2;
+})());
 check('designs: the planner shows the idea of each night, the notepad what to buy, the banner one letter per pennant', (() => { const texts = (slot, extra) => buildScene(slotState(slot, 'lutins', extra)).design.filter((it) => it.t === 'text').map((it) => it.text).join(' '); const plan = { [tonightDay({})]: 'peche-evier' }; return texts('plan', { plan: { 1: 'frigo' } }).includes(idea('frigo').title.split(' ')[0]) && texts('courses', { plan }).includes(need('peche-evier')) && texts('banderole', { forms: { banderole: { text: 'AB C' } }, card: 2 }).includes('C') && formCount(setState('banderole', { banderole: { text: 'AB C' } })) === 3; })());
 
 // ---- Secret messages, colouring page, letter banner, album of the nights ----

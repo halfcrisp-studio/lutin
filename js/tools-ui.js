@@ -57,6 +57,7 @@ export const MODEL_ICONS = {
   carte: 'utensils-crossed',
   lettrelutin: 'pencil-line',
   minilettre: 'mail',
+  enveloppe: 'send',
 };
 const tab = (name) => () => state.mode === 'tools' && state.toolsTab === name;
 const plural = (n, key) => t(`${key}.${n === 1 ? 'one' : 'many'}`, { n });

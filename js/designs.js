@@ -1910,7 +1910,190 @@ function miniLetter(state, page, ink, v) {
   return { items: s.items, overflow: false };
 }
 
-const DESIGNS = { prescription, ticket, boarding, certificate, diploma, wanted, coupon, santaLetter, wishList, santaReply, menuCard, placeCard, giftTag, doorSign, clueCard, eventPoster, smallCard, planner, shopping, pennant, polaroid, challengeCard, newspaper, miniatures, missionReport, zine, tape, notepad, scoreboard, restaurantMenu, elfLetter, miniLetter };
+/** A convex shape cut to a rectangle (the bars of an airmail border stop at its corners). */
+function clipToRect(points, x0, y0, x1, y1) {
+  let out = points;
+  for (const [axis, limit, above] of [[0, x0, true], [0, x1, false], [1, y0, true], [1, y1, false]]) {
+    const src = out;
+    const inside = (p) => (above ? p[axis] >= limit : p[axis] <= limit);
+    out = [];
+    src.forEach((a, i) => {
+      const b = src[(i + 1) % src.length];
+      if (inside(a)) out.push(a);
+      if (inside(a) !== inside(b)) {
+        const f = (limit - a[axis]) / (b[axis] - a[axis]);
+        out.push([a[0] + (b[0] - a[0]) * f, a[1] + (b[1] - a[1]) * f]);
+      }
+    });
+  }
+  return out;
+}
+
+/**
+ * An envelope to post, cut out of one sheet and folded: 162 x 114 mm on A4 (about C6, a sheet
+ * folded in four goes in); the whole width of the sheet is used, so it keeps its size on the shorter
+ * US Letter. Page 1, the outside: the front in the middle (the box for the stamp, a label like an
+ * airmail one, the address on writing lines kept clear of the bottom strip where the post prints
+ * its codes, an airmail border in the colours of the theme) and the four flaps around it, folded
+ * back; the seal of the closing flap and the sender on the bottom flap are drawn upside down, the
+ * right way up once folded; how to make it in four steps under it. The closing flap comes down
+ * over the bottom one: no gap shows on the back. Page 2, printed on the back of the same sheet:
+ * the lining, the drawings of the theme all over (a sheet a little askew does not show), and a
+ * word under the closing flap printed twice head to tail, so that one of them ends up under the
+ * flap whichever way the sheet goes back through the printer.
+ */
+function envelope(state, page, ink, v) {
+  const refH = Math.max(1294, Math.round((1000 * page.h) / page.w));
+  const s = sheet(page, 1000, refH);
+  const accent = ink.lines[0];
+  const accent2 = ink.lines[1] || accent;
+  const icons = getDecorSet(state.decorSet).icons;
+  const elf = icons[0] || 'star';
+  // The front (W x H) and its flaps: the sides SF wide, the closing flap TF high (nearly straight
+  // up to its shoulders at SH, then to a point), the bottom one BF high, its edge BI narrower.
+  const W = 770;
+  const H = 545;
+  const SF = 85;
+  const TF = 270;
+  const SH = 195;
+  const BF = 360;
+  const BI = 40;
+  const px = (1000 - W) / 2;
+  const roomy = refH >= 1380; // A4: more room above and under than on US Letter
+  const py = (roomy ? 50 : 18) + TF;
+
+  if ((state.card || 0) === 1) {
+    // ---- The lining (page 2) ----
+    s.rect(0, 0, 1000, refH, { fill: tint(accent, 0.1) });
+    const step = 118;
+    for (let row = 0; row * step < refH + step; row++) {
+      for (let col = -1; col * step < 1000 + step; col++) {
+        const i = row + col + 1;
+        s.icon(icons[i % icons.length] || elf, col * step + (row % 2 ? step / 2 : 0), row * step + 30, 52, i % 2 ? accent2 : accent, { stroke: 2, alpha: 0.5, rot: i % 2 ? 0.22 : -0.22 });
+      }
+    }
+    const word = v('note');
+    if (word) {
+      const size = 46;
+      const w = Math.min(640, s.width(word, size, 'dancing', 700) + 90);
+      const my = py - 135; // under the closing flap, the right way up when it is opened
+      for (const [y, rot] of [[my, 0], [refH - my, Math.PI]]) {
+        s.rect(500 - w / 2, y - 48, w, 96, { r: 18, fill: WHITE, stroke: accent, w: 3 });
+        s.text(word, 500, y + (rot ? -16 : 16), size, 'dancing', { weight: 700, color: accent, align: 'center', maxW: w - 50, rot });
+      }
+    }
+    return { items: s.items, overflow: false };
+  }
+
+  // ---- The outside (page 1): cut along the dashes, fold back along the dots ----
+  const outline = [
+    [px, py], [px + 28, py - SH], [500, py - TF], [px + W - 28, py - SH], [px + W, py],
+    [px + W + SF, py + 40], [px + W + SF, py + H - 30], [px + W, py + H],
+    [px + W - BI, py + H + BF], [px + BI, py + H + BF], [px, py + H],
+    [px - SF, py + H - 30], [px - SF, py + 40], [px, py],
+  ];
+  for (let i = 1; i < outline.length; i++) s.line(outline[i - 1][0], outline[i - 1][1], outline[i][0], outline[i][1], 2, GRAY, { dash: [12, 9] });
+  for (const [x1, y1, x2, y2] of [[px, py, px + W, py], [px + W, py, px + W, py + H], [px, py + H, px + W, py + H], [px, py, px, py + H]]) s.line(x1, y1, x2, y2, 2, accent2, { dash: [2, 9] });
+  scissors(s, px - SF, py + 140, 30, GRAY, Math.PI / 2);
+
+  // The airmail border: slanted bars of the two colours, a little inside the folds.
+  if (v('border') !== 'no') {
+    const L = 50;
+    const G = 16;
+    const band = (x0, y0, x1, y1, across) => {
+      const len = across ? x1 - x0 : y1 - y0;
+      const th = across ? y1 - y0 : x1 - x0;
+      for (let a = -th - L - G, i = 0; a < len + L + G; a += L + G, i++) {
+        const bar = across
+          ? [[x0 + a, y1], [x0 + a + L, y1], [x0 + a + L + th, y0], [x0 + a + th, y0]]
+          : [[x0, y0 + a + th], [x0, y0 + a + L + th], [x1, y0 + a + L], [x1, y0 + a]];
+        const piece = clipToRect(bar, x0, y0, x1, y1);
+        if (piece.length > 2) s.shape(piece, { fill: i % 2 ? accent2 : accent });
+      }
+    };
+    const o = 5;
+    const b = 24;
+    band(px + o, py + o, px + W - o, py + o + b, true);
+    band(px + o, py + H - o - b, px + W - o, py + H - o, true);
+    band(px + o, py + o + b, px + o + b, py + H - o - b, false);
+    band(px + W - o - b, py + o + b, px + W - o, py + H - o - b, false);
+  }
+
+  // The front: the box for the real stamp, top right.
+  const sw = 120;
+  const sx = px + W - 52 - sw;
+  const sy = py + 50;
+  s.rect(sx, sy, sw, 144, { r: 6, stroke: GRAY, w: 2.2, dash: [8, 7] });
+  s.text(t('design.envelope.stamp'), sx + sw / 2, sy + 80, 22, 'andika', { color: GRAY, align: 'center', maxW: sw - 20 });
+  // A label like an airmail one, with the drawing of the theme.
+  const label = v('mention').toLocaleUpperCase(locale);
+  if (label) {
+    const lw = Math.min(400, s.width(label, 24, 'bungee') + 96);
+    const lx = px + 52;
+    const ly = py + 56;
+    s.rect(lx, ly, lw, 66, { r: 10, fill: accent });
+    s.rect(lx + 6, ly + 6, lw - 12, 54, { r: 6, stroke: WHITE, w: 1.6 });
+    s.icon(elf, lx + 38, ly + 33, 34, WHITE, { stroke: 2.2 });
+    s.text(label, lx + 64, ly + 43, 24, 'bungee', { color: WHITE, maxW: lw - 84 });
+  }
+  s.icon(elf, px + 165, py + 300, 160, accent2, { stroke: 2, alpha: 0.2 });
+  s.icon('sparkles', px + 255, py + 222, 44, accent, { stroke: 2, alpha: 0.35 });
+  // The address, bottom right, above the strip the post keeps for its codes; blank lines to write on.
+  const ax = px + 330;
+  const aw = W - 330 - 56;
+  const to = v('to').split('\n').map((l) => l.trim()).filter(Boolean).slice(0, 5);
+  const rows = Math.max(4, to.length);
+  const gap = rows > 4 ? 46 : 54;
+  const last = py + H - 92;
+  s.text(t('design.envelope.to'), ax, last - (rows - 1) * gap - 50, 20, 'andika', { color: GRAY });
+  for (let i = 0; i < rows; i++) {
+    const ly = last - (rows - 1 - i) * gap;
+    s.line(ax, ly, ax + aw, ly, 1.4, '#9aa3ad');
+    if (to[i]) s.text(to[i], ax + 6, ly - 10, i ? 32 : 36, 'patrick', { color: PEN, maxW: aw - 12 });
+  }
+
+  // The back, drawn upside down: the seal on the closing flap, the sender on the bottom flap
+  // (u from the left of the back, h down from its top edge, once folded).
+  const sealY = py - TF + 78;
+  s.circle(500, sealY, 46, { fill: accent });
+  s.circle(500, sealY, 37, { stroke: WHITE, w: 1.6 });
+  s.icon(elf, 500, sealY, 40, WHITE, { stroke: 2.2, rot: Math.PI });
+  const bx = (u) => px + W - u;
+  const by = (h) => py + 2 * H - h;
+  const from = v('from').split('\n').map((l) => l.trim()).filter(Boolean).slice(0, 3);
+  s.text(t('design.envelope.from'), bx(170), by(328), 20, 'andika', { color: GRAY, rot: Math.PI });
+  for (let i = 0; i < 3; i++) {
+    const h = 380 + i * 50;
+    s.line(bx(170), by(h), bx(W - 170), by(h), 1.4, '#9aa3ad');
+    if (from[i]) s.text(from[i], bx(176), by(h - 10), 30, 'patrick', { color: PEN, maxW: W - 352, rot: Math.PI });
+  }
+  // Glue on the side flaps, where the bottom flap covers them.
+  for (const gx of [px - SF + 8, px + W + 46]) {
+    s.rect(gx, py + 235, 31, H - 290, { r: 8, fill: tint(accent2, 0.2) });
+    s.text(t('design.envelope.glue'), gx + 15.5, py + 235 + (H - 290) / 2, 17, 'andika', { color: GRAY, align: 'center', rot: -Math.PI / 2, baseline: 'middle' });
+  }
+
+  // How to make it, in four steps under the envelope (smaller on the shorter US Letter).
+  const top = py + H + BF + (roomy ? 40 : 12);
+  const room = refH - (roomy ? 36 : 24) - top;
+  const steps = [1, 2, 3, 4].map((i) => t(`design.envelope.step${i}`));
+  let size = 20;
+  let lines = [];
+  for (;;) {
+    lines = steps.map((text) => s.wrap(text, size, 'andika', 185));
+    if (Math.max(...lines.map((l) => l.length)) * size * 1.25 <= room || size <= 13) break;
+    size -= 1;
+  }
+  lines.forEach((ls, i) => {
+    const x = 30 + i * 235;
+    s.circle(x + 15, top + 13, 15, { fill: accent2 });
+    s.text(String(i + 1), x + 15, top + 20, 17, 'bungee', { color: WHITE, align: 'center' });
+    ls.forEach((line, k) => s.text(line, x + 40, top + size + k * size * 1.25, size, 'andika', { color: DARK }));
+  });
+  return { items: s.items, overflow: false };
+}
+
+const DESIGNS = { prescription, ticket, boarding, certificate, diploma, wanted, coupon, santaLetter, wishList, santaReply, menuCard, placeCard, giftTag, doorSign, clueCard, eventPoster, smallCard, planner, shopping, pennant, polaroid, challengeCard, newspaper, miniatures, missionReport, zine, tape, notepad, scoreboard, restaurantMenu, elfLetter, miniLetter, envelope };
 
 /** The drawing items of a template with its own design (state.formId), in sheet pixels. */
 export function buildDesign(state, page, ink, kind) {

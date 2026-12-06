@@ -342,6 +342,23 @@ export const FORMS = {
     style: {},
     centered: [],
   },
+  // An envelope to post, cut out of one sheet and folded (about C6: a sheet folded in four goes
+  // in): the outside on the first page, the lining on a second one, printed on the back of the sheet.
+  enveloppe: {
+    group: 'noel',
+    design: 'envelope',
+    fields: ['to', 'from', 'mention', 'border', 'inside', 'note'],
+    choices: { border: SHOW, inside: SHOW },
+    onlyIf: { note: 'inside' },
+    multiline: ['to', 'from'],
+    elves: false,
+    kids: false,
+    suggest: 'perenoel',
+    start: { format: 'a4', orientation: 'portrait', fillSheet: false },
+    style: {},
+    centered: [],
+    set: { hint: 'envelope', cards: (v) => (v.inside === 'no' ? [[]] : [[], []]) },
+  },
   menu: {
     group: 'noel',
     design: 'menuCard',

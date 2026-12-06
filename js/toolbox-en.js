@@ -557,6 +557,14 @@ export const FORM_EXAMPLES = {
     to: '{d:The child of the house|The children of the house}',
     from: 'The North Pole elves',
   },
+  enveloppe: {
+    to: 'Santa Claus\nToy Workshop\nNorth Pole',
+    from: '',
+    mention: 'By sleigh',
+    border: 'yes',
+    inside: 'yes',
+    note: 'Merry Christmas!',
+  },
 };
 
 // One tap fills fields: the label's top line, the sign's text, a whole treasure hunt.

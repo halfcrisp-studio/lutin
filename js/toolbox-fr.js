@@ -555,6 +555,14 @@ export const FORM_EXAMPLES = {
     to: '{d:L’enfant de la maison|Les enfants de la maison}',
     from: 'Les lutins du Pôle Nord',
   },
+  enveloppe: {
+    to: 'Père Noël\nAtelier des jouets\nPôle Nord',
+    from: '',
+    mention: 'Par traîneau',
+    border: 'yes',
+    inside: 'yes',
+    note: 'Joyeux Noël !',
+  },
 };
 
 // One tap fills fields: the label's top line, the sign's text, a whole treasure hunt.
