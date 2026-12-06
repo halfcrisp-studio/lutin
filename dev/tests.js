@@ -168,6 +168,13 @@ check('envelope: the outside (address, stamp box) and, with the decorated inside
     texts(0).includes(FORM_EXAMPLES.enveloppe.to.split('\n')[0]) && texts(0).includes((locale === 'en' ? en : fr)['design.envelope.stamp']) &&
     texts(1).filter((x) => x === FORM_EXAMPLES.enveloppe.note).length === 2;
 })());
+check('large envelope: always front and back, the FRAGILE stamp and the address on the front, the sender on the back; no lining choice', (() => {
+  const forms = { enveloppe: { model: 'grand', inside: 'no' } };
+  const texts = (card) => buildScene(slotState('enveloppe', 'lutins', { card, forms })).design.filter((it) => it.t === 'text').map((it) => it.text);
+  const st = setState('enveloppe', forms);
+  return formCount(st) === 2 && texts(0).includes('FRAGILE') && texts(0).includes(FORM_EXAMPLES.enveloppe.to.split('\n')[0]) && texts(1).includes((locale === 'en' ? en : fr)['design.envelope.from']) &&
+    fieldShown(st, 'enveloppe', 'fragile') && !fieldShown(st, 'enveloppe', 'inside') && !fieldShown(st, 'enveloppe', 'note') && !fieldShown(setState('enveloppe'), 'enveloppe', 'fragile') && fieldShown(setState('enveloppe'), 'enveloppe', 'note');
+})());
 check('designs: the planner shows the idea of each night, the notepad what to buy, the banner one letter per pennant', (() => { const texts = (slot, extra) => buildScene(slotState(slot, 'lutins', extra)).design.filter((it) => it.t === 'text').map((it) => it.text).join(' '); const plan = { [tonightDay({})]: 'peche-evier' }; return texts('plan', { plan: { 1: 'frigo' } }).includes(idea('frigo').title.split(' ')[0]) && texts('courses', { plan }).includes(need('peche-evier')) && texts('banderole', { forms: { banderole: { text: 'AB C' } }, card: 2 }).includes('C') && formCount(setState('banderole', { banderole: { text: 'AB C' } })) === 3; })());
 
 // ---- Secret messages, colouring page, letter banner, album of the nights ----

@@ -6,6 +6,7 @@ Ce qui demande un œil ou une décision. Le tranché est dans [DECISIONS.md](DEC
 1. **Rangée dans Noël** (à côté de la lettre au Père Noël, adresse d'exemple « Père Noël, Atelier des jouets, Pôle Nord ») plutôt que dans Pratique.
 2. **Intérieur décoré activé par défaut** (2 pages) ; le petit mot est imprimé deux fois, tête-bêche, sur la 2e page.
 3. **Expéditeur au dos** (sur le rabat du bas), pas en haut à gauche du devant.
+4. **Grand format** : en hauteur au départ (A4 entière, 21 × 29,7 cm) ; tampon « Fragile : lutin à l’intérieur » par défaut ; la classique reste le modèle proposé en premier.
 
 ## Saison et date d'arrivée (05/12) : choix provisoires à valider
 1. **Dates proposées** : arrivée du 20 novembre au 20 décembre (1er décembre par défaut), départ toujours la nuit du 24. Faut-il permettre un départ le 25 au matin ?

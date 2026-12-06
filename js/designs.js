@@ -1929,6 +1929,35 @@ function clipToRect(points, x0, y0, x1, y1) {
   return out;
 }
 
+/** An airmail border inside the rectangle: slanted bars (L long, G apart) of the two colours, b thick. */
+function airmailBorder(s, x0, y0, x1, y1, b, L, G, colors) {
+  const band = (bx0, by0, bx1, by1, across) => {
+    const len = across ? bx1 - bx0 : by1 - by0;
+    const th = across ? by1 - by0 : bx1 - bx0;
+    for (let a = -th - L - G, i = 0; a < len + L + G; a += L + G, i++) {
+      const bar = across
+        ? [[bx0 + a, by1], [bx0 + a + L, by1], [bx0 + a + L + th, by0], [bx0 + a + th, by0]]
+        : [[bx0, by0 + a + th], [bx0, by0 + a + L + th], [bx1, by0 + a + L], [bx1, by0 + a]];
+      const piece = clipToRect(bar, bx0, by0, bx1, by1);
+      if (piece.length > 2) s.shape(piece, { fill: colors[i % 2] });
+    }
+  };
+  band(x0, y0, x1, y0 + b, true);
+  band(x0, y1 - b, x1, y1, true);
+  band(x0, y0 + b, x0 + b, y1 - b, false);
+  band(x1 - b, y0 + b, x1, y1 - b, false);
+}
+
+/** A label like an airmail one: the drawing of the theme and the words in capitals, white on the colour. */
+function airmailLabel(s, text, x, y, size, color, elf, maxW) {
+  const h = size * 2.75;
+  const w = Math.min(maxW, s.width(text, size, 'bungee') + size * 4);
+  s.rect(x, y, w, h, { r: size * 0.42, fill: color });
+  s.rect(x + size * 0.25, y + size * 0.25, w - size * 0.5, h - size * 0.5, { r: size * 0.25, stroke: WHITE, w: size * 0.067 });
+  s.icon(elf, x + size * 1.58, y + h / 2, size * 1.42, WHITE, { stroke: 2.2 });
+  s.text(text, x + size * 2.67, y + h / 2 + size * 0.45, size, 'bungee', { color: WHITE, maxW: w - size * 3.5 });
+}
+
 /**
  * An envelope to post, cut out of one sheet and folded: 162 x 114 mm on A4 (about C6, a sheet
  * folded in four goes in); the whole width of the sheet is used, so it keeps its size on the shorter
@@ -1996,28 +2025,8 @@ function envelope(state, page, ink, v) {
   for (const [x1, y1, x2, y2] of [[px, py, px + W, py], [px + W, py, px + W, py + H], [px, py + H, px + W, py + H], [px, py, px, py + H]]) s.line(x1, y1, x2, y2, 2, accent2, { dash: [2, 9] });
   scissors(s, px - SF, py + 140, 30, GRAY, Math.PI / 2);
 
-  // The airmail border: slanted bars of the two colours, a little inside the folds.
-  if (v('border') !== 'no') {
-    const L = 50;
-    const G = 16;
-    const band = (x0, y0, x1, y1, across) => {
-      const len = across ? x1 - x0 : y1 - y0;
-      const th = across ? y1 - y0 : x1 - x0;
-      for (let a = -th - L - G, i = 0; a < len + L + G; a += L + G, i++) {
-        const bar = across
-          ? [[x0 + a, y1], [x0 + a + L, y1], [x0 + a + L + th, y0], [x0 + a + th, y0]]
-          : [[x0, y0 + a + th], [x0, y0 + a + L + th], [x1, y0 + a + L], [x1, y0 + a]];
-        const piece = clipToRect(bar, x0, y0, x1, y1);
-        if (piece.length > 2) s.shape(piece, { fill: i % 2 ? accent2 : accent });
-      }
-    };
-    const o = 5;
-    const b = 24;
-    band(px + o, py + o, px + W - o, py + o + b, true);
-    band(px + o, py + H - o - b, px + W - o, py + H - o, true);
-    band(px + o, py + o + b, px + o + b, py + H - o - b, false);
-    band(px + W - o - b, py + o + b, px + W - o, py + H - o - b, false);
-  }
+  // The airmail border, a little inside the folds.
+  if (v('border') !== 'no') airmailBorder(s, px + 5, py + 5, px + W - 5, py + H - 5, 24, 50, 16, [accent, accent2]);
 
   // The front: the box for the real stamp, top right.
   const sw = 120;
@@ -2025,17 +2034,8 @@ function envelope(state, page, ink, v) {
   const sy = py + 50;
   s.rect(sx, sy, sw, 144, { r: 6, stroke: GRAY, w: 2.2, dash: [8, 7] });
   s.text(t('design.envelope.stamp'), sx + sw / 2, sy + 80, 22, 'andika', { color: GRAY, align: 'center', maxW: sw - 20 });
-  // A label like an airmail one, with the drawing of the theme.
   const label = v('mention').toLocaleUpperCase(locale);
-  if (label) {
-    const lw = Math.min(400, s.width(label, 24, 'bungee') + 96);
-    const lx = px + 52;
-    const ly = py + 56;
-    s.rect(lx, ly, lw, 66, { r: 10, fill: accent });
-    s.rect(lx + 6, ly + 6, lw - 12, 54, { r: 6, stroke: WHITE, w: 1.6 });
-    s.icon(elf, lx + 38, ly + 33, 34, WHITE, { stroke: 2.2 });
-    s.text(label, lx + 64, ly + 43, 24, 'bungee', { color: WHITE, maxW: lw - 84 });
-  }
+  if (label) airmailLabel(s, label, px + 52, py + 56, 24, accent, elf, 400);
   s.icon(elf, px + 165, py + 300, 160, accent2, { stroke: 2, alpha: 0.2 });
   s.icon('sparkles', px + 255, py + 222, 44, accent, { stroke: 2, alpha: 0.35 });
   // The address, bottom right, above the strip the post keeps for its codes; blank lines to write on.
@@ -2093,7 +2093,93 @@ function envelope(state, page, ink, v) {
   return { items: s.items, overflow: false };
 }
 
-const DESIGNS = { prescription, ticket, boarding, certificate, diploma, wanted, coupon, santaLetter, wishList, santaReply, menuCard, placeCard, giftTag, doorSign, clueCard, eventPoster, smallCard, planner, shopping, pennant, polaroid, challengeCard, newspaper, miniatures, missionReport, zine, tape, notepad, scoreboard, restaurantMenu, elfLetter, miniLetter, envelope };
+/**
+ * A large envelope made of two whole sheets taped back to back, printed sides out, big enough for
+ * the elf (or a present). Page 1, the front: airmail border, the box for the stamp, the label, a
+ * rubber stamp a little askew ("FRAGILE" and, under it, what is inside), the address. Page 2, the
+ * back: the flaps drawn as on a real envelope, a seal at the tip of the top one, the sender on
+ * the bottom one. Laid out on the page as it is, upright or across.
+ */
+function bigEnvelope(state, page, ink, v) {
+  const H = Math.round((1000 * page.h) / page.w);
+  const s = sheet(page, 1000, H);
+  const accent = ink.lines[0];
+  const accent2 = ink.lines[1] || accent;
+  const elf = getDecorSet(state.decorSet).icons[0] || 'star';
+  const M = 36; // printers leave the last millimetres blank
+  const [x0, y0, x1, y1] = [M, M, 1000 - M, H - M];
+  const tall = H > 1000;
+  const lines = (text, n) => text.split('\n').map((l) => l.trim()).filter(Boolean).slice(0, n);
+
+  if ((state.card || 0) === 1) {
+    // ---- The back: the top flap down to its seal, the bottom one up to meet it ----
+    s.rect(x0, y0, x1 - x0, y1 - y0, { stroke: accent2, w: 2.5, alpha: 0.6 });
+    const tipY = y0 + (y1 - y0) * 0.48;
+    const baseY = y0 + (y1 - y0) * 0.56;
+    s.line(x0, y1, 500, baseY, 2.5, accent2, { alpha: 0.6 });
+    s.line(x1, y1, 500, baseY, 2.5, accent2, { alpha: 0.6 });
+    s.shape([[x0, y0], [500, tipY], [x1, y0]], { fill: tint(accent, 0.12), stroke: accent2, w: 2.5 });
+    s.circle(500, tipY, 62, { fill: accent });
+    s.circle(500, tipY, 51, { stroke: WHITE, w: 2 });
+    s.icon(elf, 500, tipY, 56, WHITE, { stroke: 2.2 });
+    // The sender, on the bottom flap (f: from its tip to the bottom edge).
+    const from = lines(v('from'), 3);
+    const at = (f) => baseY + (y1 - baseY) * f;
+    const size = Math.min(40, (at(0.76) - at(0.62)) * 0.62);
+    const half = (0.62 * (x1 - x0)) / 2 - 30;
+    s.text(t('design.envelope.from'), 500, at(0.5), Math.min(24, size * 0.65), 'andika', { color: GRAY, align: 'center' });
+    [0.62, 0.76, 0.9].forEach((f, i) => {
+      s.line(500 - half, at(f), 500 + half, at(f), 1.4, '#9aa3ad');
+      if (from[i]) s.text(from[i], 506 - half, at(f) - size * 0.28, size, 'patrick', { color: PEN, maxW: 2 * half - 12 });
+    });
+    return { items: s.items, overflow: false };
+  }
+
+  // ---- The front ----
+  if (v('border') !== 'no') airmailBorder(s, x0, y0, x1, y1, 30, 62, 20, [accent, accent2]);
+  else s.rect(x0, y0, x1 - x0, y1 - y0, { stroke: accent2, w: 2.5, alpha: 0.6 });
+  const pad = 70;
+  s.rect(x1 - pad - 150, y0 + pad, 150, 180, { r: 8, stroke: GRAY, w: 2.6, dash: [10, 8] });
+  s.text(t('design.envelope.stamp'), x1 - pad - 75, y0 + pad + 100, 28, 'andika', { color: GRAY, align: 'center', maxW: 130 });
+  const label = v('mention').toLocaleUpperCase(locale);
+  if (label) airmailLabel(s, label, x0 + pad, y0 + pad + 10, 32, accent, elf, 520);
+  // The rubber stamp: "Fragile : lutin à l'intérieur" -> FRAGILE big, the rest under it.
+  const [big, small] = split(v('fragile')).map((x) => x.toLocaleUpperCase(locale));
+  if (big) {
+    const [cx, cy] = tall ? [340, H * 0.42] : [310, H * 0.6];
+    const rot = -0.12;
+    const w = Math.min(tall ? 560 : 440, Math.max(s.width(big, 74, 'bungee'), small ? s.width(small, 30, 'bungee') : 0) + 80);
+    const h = small ? 170 : 120;
+    const at = (dx, dy) => [cx + dx * Math.cos(rot) - dy * Math.sin(rot), cy + dx * Math.sin(rot) + dy * Math.cos(rot)];
+    const box = (inset) => [[-1, -1], [1, -1], [1, 1], [-1, 1]].map(([sx, sy]) => at(sx * (w / 2 - inset), sy * (h / 2 - inset)));
+    s.shape(box(0), { stroke: accent, w: 6, alpha: 0.85 });
+    s.shape(box(12), { stroke: accent, w: 2.2, alpha: 0.85 });
+    const o = { color: accent, align: 'center', rot, alpha: 0.85, maxW: w - 60 };
+    s.text(big, ...at(0, small ? -8 : 26), 74, 'bungee', o);
+    if (small) s.text(small, ...at(0, 50), 30, 'bungee', o);
+  }
+  if (tall) {
+    s.icon(elf, 230, H * 0.71, 250, accent2, { stroke: 2, alpha: 0.18 });
+    s.icon('sparkles', 370, H * 0.71 - 120, 60, accent, { stroke: 2, alpha: 0.35 });
+  }
+  // The address, bottom right, above the strip the post keeps for its codes.
+  const to = lines(v('to'), 5);
+  const rows = Math.max(4, to.length);
+  const ax = tall ? 420 : 560;
+  const aw = x1 - pad - ax;
+  const gap = tall ? (rows > 4 ? 66 : 76) : rows > 4 ? 50 : 58;
+  const last = y1 - pad - (tall ? 110 : 60);
+  const size = Math.min(48, gap * 0.66);
+  s.text(t('design.envelope.to'), ax, last - (rows - 1) * gap - gap * 0.85, 26, 'andika', { color: GRAY });
+  for (let i = 0; i < rows; i++) {
+    const ly = last - (rows - 1 - i) * gap;
+    s.line(ax, ly, ax + aw, ly, 1.6, '#9aa3ad');
+    if (to[i]) s.text(to[i], ax + 8, ly - gap * 0.17, i ? size * 0.92 : size, 'patrick', { color: PEN, maxW: aw - 16 });
+  }
+  return { items: s.items, overflow: false };
+}
+
+const DESIGNS = { prescription, ticket, boarding, certificate, diploma, wanted, coupon, santaLetter, wishList, santaReply, menuCard, placeCard, giftTag, doorSign, clueCard, eventPoster, smallCard, planner, shopping, pennant, polaroid, challengeCard, newspaper, miniatures, missionReport, zine, tape, notepad, scoreboard, restaurantMenu, elfLetter, miniLetter, envelope, bigEnvelope };
 
 /** The drawing items of a template with its own design (state.formId), in sheet pixels. */
 export function buildDesign(state, page, ink, kind) {

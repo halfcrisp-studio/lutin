@@ -342,14 +342,16 @@ export const FORMS = {
     style: {},
     centered: [],
   },
-  // An envelope to post, cut out of one sheet and folded (about C6: a sheet folded in four goes
-  // in): the outside on the first page, the lining on a second one, printed on the back of the sheet.
+  // The envelopes, two models. Classic: to post, cut out of one sheet and folded (about C6: a sheet
+  // folded in four goes in), the outside on the first page, the lining on a second one printed on
+  // the back of the sheet. Large: two whole sheets, the front and the back, taped back to back
+  // with the elf (or a present) inside.
   enveloppe: {
     group: 'noel',
-    design: 'envelope',
-    fields: ['to', 'from', 'mention', 'border', 'inside', 'note'],
-    choices: { border: SHOW, inside: SHOW },
-    onlyIf: { note: 'inside' },
+    design: (v) => (v('model') === 'grand' ? 'bigEnvelope' : 'envelope'),
+    fields: ['model', 'to', 'from', 'mention', 'fragile', 'border', 'inside', 'note'],
+    choices: { model: ['classique', 'grand'], border: SHOW, inside: SHOW },
+    onlyIf: { fragile: ['model', 'grand'], inside: ['model', 'classique'], note: 'inside' },
     multiline: ['to', 'from'],
     elves: false,
     kids: false,
@@ -357,7 +359,7 @@ export const FORMS = {
     start: { format: 'a4', orientation: 'portrait', fillSheet: false },
     style: {},
     centered: [],
-    set: { hint: 'envelope', cards: (v) => (v.inside === 'no' ? [[]] : [[], []]) },
+    set: { hint: 'envelope', cards: (v) => (v.model !== 'grand' && v.inside === 'no' ? [[]] : [[], []]) },
   },
   menu: {
     group: 'noel',
@@ -753,10 +755,17 @@ export const getForm = (id) => FORMS[id] || FORMS.ordonnance;
 /** The fields the parent can change (the photo and the writing lines are not fields). */
 export const editableFields = (form) => form.fields.filter((key) => !key.startsWith('~'));
 
-/** Whether a field is offered: not when the part of the page it belongs to was left out (form.onlyIf names the choice that decides, "no" or "0" leaves it out). */
+/**
+ * Whether a field is offered: not when the part of the page it belongs to was left out. form.onlyIf
+ * names the choice that decides ("no" or "0" leaves it out), or [choice, value]: only with that
+ * value (a field of one model); the choice itself must be offered too.
+ */
 export const fieldShown = (state, id, key) => {
   const by = FORMS[id].onlyIf?.[key];
-  return !by || !['no', '0'].includes(formValue(state, id, by));
+  if (!by) return true;
+  const [choice, wanted] = Array.isArray(by) ? by : [by, null];
+  const value = formValue(state, id, choice);
+  return (wanted ? value === wanted : !['no', '0'].includes(value)) && fieldShown(state, id, choice);
 };
 
 /** The options of a field picked from a list (a fixed list, or one that depends on the state), or null. */

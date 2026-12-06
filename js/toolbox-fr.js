@@ -556,6 +556,8 @@ export const FORM_EXAMPLES = {
     from: 'Les lutins du Pôle Nord',
   },
   enveloppe: {
+    model: 'classique',
+    fragile: 'Fragile : lutin à l’intérieur',
     to: 'Père Noël\nAtelier des jouets\nPôle Nord',
     from: '',
     mention: 'Par traîneau',

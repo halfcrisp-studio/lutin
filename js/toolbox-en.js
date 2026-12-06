@@ -558,6 +558,8 @@ export const FORM_EXAMPLES = {
     from: 'The North Pole elves',
   },
   enveloppe: {
+    model: 'classique',
+    fragile: 'Fragile: elf inside',
     to: 'Santa Claus\nToy Workshop\nNorth Pole',
     from: '',
     mention: 'By sleigh',
