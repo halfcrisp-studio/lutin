@@ -25,13 +25,19 @@ export function gridWord(word) {
 }
 
 // Reading directions: easy = left to right and top to bottom; medium adds the diagonal down;
-// hard reads every way (backwards too).
-export const WORD_LEVELS = ['easy', 'medium', 'hard'];
+// hard reads every way (backwards too). Expert ("very hard", for teenagers) reads every way too,
+// but rather backwards or slanting than the plain way, the words cross each other as much as they
+// can, the grid is bigger, and the letters around are taken from the words, with false starts
+// (beginnings of words) hidden here and there; no word can be read twice.
+export const WORD_LEVELS = ['easy', 'medium', 'hard', 'expert'];
+const EVERY_WAY = [[1, 0], [0, 1], [1, 1], [1, -1], [-1, 0], [0, -1], [-1, -1], [-1, 1]];
 const DIRECTIONS = {
   easy: [[1, 0], [0, 1]],
   medium: [[1, 0], [0, 1], [1, 1]],
-  hard: [[1, 0], [0, 1], [1, 1], [1, -1], [-1, 0], [0, -1], [-1, -1], [-1, 1]],
+  hard: EVERY_WAY,
+  expert: EVERY_WAY,
 };
+const plainWay = (dx, dy) => (dx === 1 && dy === 0) || (dx === 0 && dy === 1);
 export const WORD_MAX = 30; // words in one grid
 const SIZE_MIN = 8;
 const SIZE_MAX = 20; // a 20 x 20 grid still has big enough letters on an A5 sheet
@@ -44,22 +50,24 @@ const FILL = 'AAAABCDEEEEEEFGHIIIJLLMNNNOOOPQRRRSSSTTTUUUVZ'; // filler letters,
  */
 export function wordSearch(words, { level = 'medium', seed = 1 } = {}) {
   const dirs = DIRECTIONS[level] || DIRECTIONS.medium;
+  const expert = level === 'expert';
   const list = [...new Set(words.map(gridWord).filter((w) => w.length >= 2 && w.length <= SIZE_MAX))].slice(0, WORD_MAX);
   const letters = list.reduce((n, w) => n + w.length, 0);
   const longest = list.reduce((n, w) => Math.max(n, w.length), 0);
-  const start = Math.min(SIZE_MAX, Math.max(SIZE_MIN, longest, Math.ceil(Math.sqrt(letters * 2.2))));
+  // Very hard: more room around the words, for the false starts.
+  const start = Math.min(SIZE_MAX, Math.max(expert ? 14 : SIZE_MIN, longest + (expert ? 2 : 0), Math.ceil(Math.sqrt(letters * (expert ? 3.2 : 2.2)))));
   let best = null;
   for (let size = start; size <= SIZE_MAX; size++) {
     for (let attempt = 0; attempt < 12; attempt++) {
-      const result = tryPlace(list, size, dirs, mulberry32((seed | 0) * 7919 + size * 131 + attempt));
+      const result = tryPlace(list, size, dirs, mulberry32((seed | 0) * 7919 + size * 131 + attempt), expert);
       if (!best || result.placed.length > best.placed.length) best = result;
-      if (result.placed.length === list.length) return finish(result, seed, list);
+      if (result.placed.length === list.length) return finish(result, seed, list, dirs, expert);
     }
   }
-  return finish(best || tryPlace([], SIZE_MIN, dirs, mulberry32(seed | 0)), seed, list);
+  return finish(best || tryPlace([], SIZE_MIN, dirs, mulberry32(seed | 0)), seed, list, dirs, expert);
 }
 
-function tryPlace(list, size, dirs, rng) {
+function tryPlace(list, size, dirs, rng, expert = false) {
   const cells = Array.from({ length: size }, () => Array(size).fill(''));
   const placed = [];
   // Longest words first: they are the hardest to fit.
@@ -76,7 +84,19 @@ function tryPlace(list, size, dirs, rng) {
       }
       return true;
     };
-    const spot = shuffle(spots, rng).find(fits);
+    // Very hard: the spot where the word crosses the most letters already there (never lying
+    // entirely on another word), backwards or slanting rather than the plain way.
+    const crossings = ([x, y, dx, dy]) => [...word].filter((c, i) => cells[y + dy * i][x + dx * i] === c).length;
+    let spot = null;
+    if (expert) {
+      let best = -1;
+      for (const s of shuffle(spots, rng)) {
+        if (!fits(s)) continue;
+        const crossed = crossings(s);
+        const score = crossed * 2 + (plainWay(s[2], s[3]) ? 0 : 1);
+        if (crossed < word.length && score > best) [best, spot] = [score, s];
+      }
+    } else spot = shuffle(spots, rng).find(fits);
     if (!spot) continue;
     const [x, y, dx, dy] = spot;
     for (let i = 0; i < word.length; i++) cells[y + dy * i][x + dx * i] = word[i];
@@ -85,11 +105,68 @@ function tryPlace(list, size, dirs, rng) {
   return { size, cells, placed };
 }
 
-function finish({ size, cells, placed }, seed, list) {
+function finish({ size, cells, placed }, seed, list, dirs, expert = false) {
   const rng = mulberry32((seed | 0) * 104729 + 17);
-  const grid = cells.map((row) => row.map((c) => c || FILL[Math.floor(rng() * FILL.length)]).join(''));
+  let grid;
+  if (expert) {
+    falseStarts(cells, list, dirs, rng);
+    const pool = list.join('') + FILL; // the letters around come from the words themselves
+    const rows = cells.map((row) => row.map((c) => c || pool[Math.floor(rng() * pool.length)]));
+    readOnce(rows, placed, rng);
+    grid = rows.map((row) => row.join(''));
+  } else grid = cells.map((row) => row.map((c) => c || FILL[Math.floor(rng() * FILL.length)]).join(''));
   // In the order the parent wrote them (the list printed under the grid).
   return { size, grid, placed: placed.sort((a, b) => list.indexOf(a.word) - list.indexOf(b.word)) };
+}
+
+/** Beginnings of the words (all but the last one or two letters) hidden in the empty cells, to lead the eye astray. */
+function falseStarts(cells, list, dirs, rng) {
+  const size = cells.length;
+  for (const word of list.filter((w) => w.length >= 4)) {
+    const part = word.slice(0, word.length - 1 - Math.floor(rng() * Math.min(2, word.length - 3)));
+    for (let attempt = 0; attempt < 40; attempt++) {
+      const [dx, dy] = dirs[Math.floor(rng() * dirs.length)];
+      const x = Math.floor(rng() * size);
+      const y = Math.floor(rng() * size);
+      const ex = x + dx * (part.length - 1);
+      const ey = y + dy * (part.length - 1);
+      if (ex < 0 || ey < 0 || ex >= size || ey >= size) continue;
+      if ([...part].some((_, i) => cells[y + dy * i][x + dx * i])) continue;
+      [...part].forEach((c, i) => (cells[y + dy * i][x + dx * i] = c));
+      break;
+    }
+  }
+}
+
+/** No word may be read a second time (a false start completed by chance): a letter of the extra one changes. */
+function readOnce(rows, placed, rng) {
+  const size = rows.length;
+  const key = (word, x, y, dx, dy) => [...word].map((_, i) => `${x + dx * i},${y + dy * i}`).sort().join(' ');
+  const own = new Set(placed.map(({ word, x, y, dx, dy }) => key(word, x, y, dx, dy)));
+  const locked = new Set(placed.flatMap(({ word, x, y, dx, dy }) => [...word].map((_, i) => `${x + dx * i},${y + dy * i}`)));
+  for (let round = 0; round < 100; round++) {
+    let changed = false;
+    for (const { word } of placed) {
+      for (const [dx, dy] of EVERY_WAY) {
+        for (let y = 0; y < size; y++) {
+          for (let x = 0; x < size; x++) {
+            const ex = x + dx * (word.length - 1);
+            const ey = y + dy * (word.length - 1);
+            if (ex < 0 || ey < 0 || ex >= size || ey >= size) continue;
+            if (![...word].every((c, i) => rows[y + dy * i][x + dx * i] === c) || own.has(key(word, x, y, dx, dy))) continue;
+            const free = [...word].map((_, i) => [x + dx * i, y + dy * i]).filter(([cx, cy]) => !locked.has(`${cx},${cy}`));
+            if (!free.length) continue;
+            const [cx, cy] = free[Math.floor(rng() * free.length)];
+            let c = rows[cy][cx];
+            while (c === rows[cy][cx]) c = FILL[Math.floor(rng() * FILL.length)];
+            rows[cy][cx] = c;
+            changed = true;
+          }
+        }
+      }
+    }
+    if (!changed) return;
+  }
 }
 
 // ---------- Maze ----------

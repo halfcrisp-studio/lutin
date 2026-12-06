@@ -202,7 +202,7 @@ check('code: a choice is always one of the options', formValue(withForms('code',
   // Word search: every word is really in the grid, read the way the level allows; the same seed gives the same grid.
   const words = ['Lutin', 'Sapin', 'Cadeau', 'Étoile', 'Renne', 'Traîneau', 'Neige', 'Bonnet', 'Chaussette', 'Père Noël'];
   const readable = (ws) => ws.placed.every(({ word, x, y, dx, dy }) => [...word].every((c, i) => ws.grid[y + dy * i][x + dx * i] === c));
-  const levels = ['easy', 'medium', 'hard'].map((level) => wordSearch(words, { level, seed: 7 }));
+  const levels = ['easy', 'medium', 'hard', 'expert'].map((level) => wordSearch(words, { level, seed: 7 }));
   const easyDirs = levels[0].placed.every((p) => (p.dx === 1 && p.dy === 0) || (p.dx === 0 && p.dy === 1));
   const mediumDirs = levels[1].placed.every((p) => p.dx >= 0 && p.dy >= 0);
   const same = JSON.stringify(wordSearch(words, { seed: 3 })) === JSON.stringify(wordSearch(words, { seed: 3 }));
@@ -210,7 +210,10 @@ check('code: a choice is always one of the options', formValue(withForms('code',
   check('word search: every word fits and reads in the grid, easy and medium never backwards, same seed same grid', levels.every((ws) => ws.placed.length === words.length && readable(ws) && ws.grid.every((row) => /^[A-Z]+$/.test(row) && row.length === ws.size)) && easyDirs && mediumDirs && same && other);
   check('word search: words without accents or spaces, in the order written, too long ones left out', gridWord('Père Noël') === 'PERENOEL' && levels[1].placed.map((p) => p.word).join() === words.map(gridWord).join() && wordSearch(['abcdefghijklmnopqrstu', 'lutin'], {}).placed.map((p) => p.word).join() === 'LUTIN');
   const many = ['Lutin', 'Sapin', 'Cadeau', 'Etoile', 'Renne', 'Traineau', 'Neige', 'Bonnet', 'Chaussette', 'Noel', 'Biscuit', 'Bougie', 'Guirlande', 'Hotte', 'Lettre', 'Luge', 'Moufle', 'Ruban', 'Sucre', 'Chocolat', 'Flocon', 'Givre', 'Cloche', 'Boule', 'Paquet', 'Jouet', 'Ourson', 'Etable', 'Houx', 'Gui', 'Trop'];
-  check('word search: up to 30 words, the grid grows with them (20 x 20 at most)', ['easy', 'medium', 'hard'].every((level) => { const ws = wordSearch(many, { level, seed: 5 }); return ws.placed.length === 30 && readable(ws) && ws.size > 15 && ws.size <= 20; }));
+  // Very hard: a bigger grid, and each word can be read only once (the false starts never complete a word).
+  const times = (ws, word) => { let n = 0; for (const [dx, dy] of [[1, 0], [0, 1], [1, 1], [1, -1], [-1, 0], [0, -1], [-1, -1], [-1, 1]]) for (let y = 0; y < ws.size; y++) for (let x = 0; x < ws.size; x++) if ([...word].every((c, i) => ws.grid[y + dy * i]?.[x + dx * i] === c)) n++; return n; };
+  check('word search: very hard is bigger and each word reads only once', [1, 2, 3].every((seed) => { const ws = wordSearch(words, { level: 'expert', seed }); return ws.size >= 14 && ws.placed.every((p) => times(ws, p.word) === 1); }));
+  check('word search: up to 30 words, the grid grows with them (20 x 20 at most)', ['easy', 'medium', 'hard', 'expert'].every((level) => { const ws = wordSearch(many, { level, seed: 5 }); return ws.placed.length === 30 && readable(ws) && ws.size > 15 && ws.size <= 20; }));
   const st = withForms('motsmeles', {});
   check('word search: the grid on the sheet, the answer key on a second card when asked', formCount(st) === 1 && formBlocks(st, {}).some((b) => b.photo?.puzzle?.kind === 'wordsearch' && !b.photo.puzzle.placed) && formCount(withForms('motsmeles', { motsmeles: { solution: 'yes' } })) === 2 && formBlocks({ ...withForms('motsmeles', { motsmeles: { solution: 'yes' } }), card: 1 }, {}).some((b) => b.photo?.puzzle?.placed?.length) && JSON.stringify(formBlocks(st, {})) !== JSON.stringify(formBlocks(withForms('motsmeles', { motsmeles: { seed: '42' } }), {})));
 }
