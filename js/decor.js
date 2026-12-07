@@ -6,13 +6,14 @@ import { colorSequence, mulberry32 } from './color.js';
 import { MM } from './formats.js';
 
 // `spark`: the little drawing the papers scatter as sparkles (sparkles when absent).
+// `group`: its family in the Habillage tab, only for the sets no theme uses (the others go with their theme).
 export const DECOR_SETS = [
   { id: 'lutins', icons: ['christmas-tree', 'sack', 'gift', 'star'] },
-  { id: 'sapins', icons: ['tree-pine', 'star', 'sparkles'] },
+  { id: 'sapins', group: 'noel', icons: ['tree-pine', 'star', 'sparkles'] },
   { id: 'flocons', icons: ['snowflake', 'sparkles', 'star'] },
   { id: 'cadeaux', icons: ['gift', 'candy-cane', 'bell'] },
   { id: 'anniversaire', icons: ['balloon', 'cake', 'party-popper', 'gift', 'star'] },
-  { id: 'empreintes', icons: ['footprints'] },
+  { id: 'empreintes', group: 'noel', icons: ['footprints'] },
   { id: 'grognon', icons: ['santa-hat', 'christmas-stocking', 'sack', 'angry'] },
   { id: 'magie', icons: ['book-open', 'owl', 'book-marked', 'wand-sparkles', 'flask-round', 'scroll', 'feather', 'moon-star'] },
   { id: 'conte', icons: ['crown', 'castle', 'wand', 'heart', 'gem', 'sparkles'] },
@@ -33,7 +34,7 @@ export const DECOR_SETS = [
   { id: 'toile', icons: ['star'], web: true },
   { id: 'licorne', icons: ['rainbow', 'heart', 'sparkles', 'gem', 'cloud'] },
   { id: 'bonbons', icons: ['lollipop', 'candy-cane', 'cookie', 'heart'] },
-  { id: 'fleurs', icons: ['flower-2', 'heart', 'sparkles'] },
+  { id: 'fleurs', group: 'attentions', icons: ['flower-2', 'heart', 'sparkles'] },
   { id: 'retablissement', icons: ['heart', 'flower-2', 'teddy-bear', 'bandage', 'sun', 'rainbow'] },
   { id: 'halloween', icons: ['pumpkin', 'ghost', 'bat', 'witch-hat', 'skull', 'cauldron', 'spider', 'candy'] },
   { id: 'souris', icons: ['tooth', 'mouse', 'moon-star', 'star', 'sparkles', 'coins', 'heart'] },

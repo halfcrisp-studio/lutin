@@ -9,6 +9,9 @@ const u = (id, group, palette, font, decorSet, placement, frame, frameStyle) => 
   id, group, palette, font, decor: true, decorSet, placement, frame, frameStyle, frameColor: 'auto',
 });
 
+/** The family of a set of drawings: the one of the theme that uses it (the sets no theme uses name theirs). */
+export const decorGroupOf = (set) => set.group || UNIVERSES.find((x) => x.decorSet === set.id)?.group;
+
 export const UNIVERSES = [
   u('lutins', 'noel', 'sapin', 'titan', 'lutins', 'corners', true, 'candy'),
   u('perenoel', 'noel', 'dore', 'christmas', 'cadeaux', 'corners', true, 'candy'),

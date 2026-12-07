@@ -51,6 +51,8 @@ export default {
 
   // Theme tab
   'theme.title': 'Choisis un thème',
+  'theme.search': 'Chercher un thème',
+  'theme.none': 'Aucun thème ne correspond.',
   'theme.scope': 'Pour : {doc}',
   'theme.hint': 'Chaque type de document garde son propre thème, tu le retrouves en revenant. Tous les thèmes marchent avec tous les formats.',
   'theme.reset': 'Rétablir les réglages du thème',

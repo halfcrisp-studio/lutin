@@ -6,6 +6,7 @@ import { DEFAULTS, applyThemeEverywhere, resetTheme, slotOf, state, update } fro
 import { UNIVERSES, UNIVERSE_GROUPS, universePatch } from './universes.js';
 import { getFont, loadFont } from './fonts.js';
 import { buildScene, drawScene } from './render.js';
+import { fold } from './toolbox.js';
 
 const THUMB_W = 210; // CSS pixels of the A6 portrait picture are about half of this
 const THUMB_H = Math.round((THUMB_W * 148) / 105);
@@ -55,14 +56,38 @@ function tile(u) {
 
 export function themePanel() {
   const buttons = [];
+  const found = []; // [group block, [tile, words to search]]
   const groups = UNIVERSE_GROUPS.map((group) => {
     const grid = h('div', { class: 'theme-grid' });
+    const tiles = [];
     for (const u of UNIVERSES.filter((x) => x.group === group)) {
       const [id, b] = tile(u);
       buttons.push([id, b]);
       grid.append(b);
+      tiles.push([b, fold([`universe.${id}`, `universe.group.${group}`, `decor.set.${u.decorSet}`, `palette.${u.palette}`].map((k) => t(k)).join(' '))]);
     }
-    return h('div', { class: 'font-group' }, h('div', { class: 'field-label small' }, t(`universe.group.${group}`)), grid);
+    const div = h('div', { class: 'font-group' }, h('div', { class: 'field-label small' }, t(`universe.group.${group}`)), grid);
+    found.push([div, tiles]);
+    return div;
+  });
+
+  // The search keeps the themes whose name, family, drawings or colors hold every word typed.
+  const search = h('input', { type: 'search', class: 'text-input', placeholder: t('theme.search'), 'aria-label': t('theme.search'), autocomplete: 'off' });
+  const none = h('p', { class: 'hint' }, t('theme.none'));
+  none.hidden = true;
+  search.addEventListener('input', () => {
+    const words = fold(search.value).split(/\s+/).filter(Boolean);
+    let any = false;
+    for (const [div, tiles] of found) {
+      let shown = 0;
+      for (const [b, text] of tiles) {
+        b.hidden = !words.every((w) => text.includes(w));
+        if (!b.hidden) shown++;
+      }
+      div.hidden = !shown;
+      any ||= shown > 0;
+    }
+    none.hidden = any;
   });
 
   const scope = h('p', { class: 'theme-scope' });
@@ -84,8 +109,9 @@ export function themePanel() {
   return h(
     'div',
     { class: 'box' },
-    h('div', { class: 'block' }, h('h3', { class: 'block-title' }, t('theme.title')), scope),
+    h('div', { class: 'block' }, h('h3', { class: 'block-title' }, t('theme.title')), scope, search),
     ...groups,
+    none,
     h(
       'div',
       { class: 'row wrap' },

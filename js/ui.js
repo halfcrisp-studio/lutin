@@ -30,6 +30,7 @@ import { block, field, h, onSync, segmented, showIf, slider, syncAll, tabs, togg
 import { ideasContent } from './ideas-ui.js';
 import { docCard, readyTexts, toolsContent } from './tools-ui.js';
 import { themePanel } from './theme-ui.js';
+import { UNIVERSE_GROUPS, decorGroupOf } from './universes.js';
 import { goTo, initNav, modeHeader } from './nav.js';
 
 export { syncAll };
@@ -574,15 +575,24 @@ function frameColorField() {
 }
 
 function decorPanel() {
-  const setGrid = h('div', { class: 'set-grid' });
+  // The drawings by family, the same families as the themes.
   const previews = [];
-  const buttons = DECOR_SETS.map((set) => {
-    const p = setPreview(set);
-    previews.push(p);
-    const b = h('button', { type: 'button', class: 'set-btn', onclick: () => update({ decorSet: set.id }) }, p.c, h('span', {}, t(`decor.set.${set.id}`)));
-    setGrid.append(b);
-    return [set.id, b];
-  });
+  const buttons = [];
+  const setGroups = h(
+    'div',
+    { class: 'font-groups' },
+    ...UNIVERSE_GROUPS.map((group) => {
+      const grid = h('div', { class: 'set-grid' });
+      for (const set of DECOR_SETS.filter((s) => decorGroupOf(s) === group)) {
+        const p = setPreview(set);
+        previews.push(p);
+        const b = h('button', { type: 'button', class: 'set-btn', onclick: () => update({ decorSet: set.id }) }, p.c, h('span', {}, t(`decor.set.${set.id}`)));
+        grid.append(b);
+        buttons.push([set.id, b]);
+      }
+      return h('div', { class: 'font-group' }, h('div', { class: 'field-label small' }, t(`universe.group.${group}`)), grid);
+    }),
+  );
   let lastColors = '';
   onSync(() => {
     for (const [id, b] of buttons) b.setAttribute('aria-pressed', String(state.decorSet === id));
@@ -612,7 +622,7 @@ function decorPanel() {
     block(
       null,
       toggle('decor.decor', () => state.decor, (v) => update({ decor: v })),
-      showIf(field('decor.set', setGrid), () => state.decor),
+      showIf(field('decor.set', setGroups), () => state.decor),
       showIf(
         field(
           'decor.placement',

@@ -52,6 +52,8 @@ export default {
 
   // Theme tab
   'theme.title': 'Pick a theme',
+  'theme.search': 'Search themes',
+  'theme.none': 'No theme matches.',
   'theme.scope': 'For: {doc}',
   'theme.hint': 'Each kind of document keeps its own theme, so you find it again when you come back. Every theme works with every size.',
   'theme.reset': 'Reset the theme’s settings',

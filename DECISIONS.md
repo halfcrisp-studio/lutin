@@ -10,6 +10,10 @@ Questions ouvertes : voir [A_TRANCHER.md](A_TRANCHER.md).
 - Univers : Lutins de Noël d'abord ; les cinq autres existent déjà sous forme de configuration (palette, police, décor, cadre), avec des noms génériques, sans marque ni personnage protégé.
 - Formats : ils s'adaptent à chaque fonction (règle du 26/11, élargie le 01/12 : tous les formats pour tous les documents, voir « Organisation de l'app »). Mots des lutins : A4, A5 et A6 (A6 ajouté le 01/12 à la demande du joueur, la règle « jamais plus petit que A5 » est levée). Invitations : carte A6 (4 par feuille), A5 ou A4. L'impression part toujours sur une feuille A4 (US Letter en anglais) découpée en cases, avec l'option « Remplir la feuille » et des traits de coupe.
 
+## Recherche de thèmes, décors par famille (07/12, demande du joueur)
+- **Recherche dans l’onglet Thème**, comme pour les documents : elle garde les thèmes dont le nom, la famille, les dessins ou les couleurs contiennent tous les mots tapés (sans tenir compte des accents ni des majuscules) ; « Aucun thème ne correspond. » sinon.
+- **Dessins de l’Habillage rangés par famille**, les mêmes que les thèmes (Noël, Au fil de l’année, Fêtes, Aventures, Héros et magie, Petites attentions) : chaque jeu de dessins suit le thème qui l’utilise ; les trois qu’aucun thème n’utilise sont rangés à la main (sapins et pas de lutin dans Noël, fleurs dans Petites attentions).
+
 ## Une vraie invasion de mini canards (07/12, demande du joueur : « habillage que canard, c'est vraiment une invasion de minis canards »)
 - **Que des canards** dans l’habillage du thème Invasion de canards : canard en plastique, canard, caneton, canard qui nage, canard pointu (gouttes, vagues, oiseau, œuf et étincelles retirés).
 - **Placement « Nuée »** (nouveau, proposé pour tous les thèmes, choisi d’office pour les canards) : deux rangs serrés de mini dessins tout autour du texte, chacun penché à sa façon, la moitié tournés dans l’autre sens.
