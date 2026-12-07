@@ -41,7 +41,7 @@ import { mulberry32 } from './color.js';
 //  (grid: { share }) · mirror: the whole card drawn as in a mirror.
 export const TAPE_COLORS = ['jaune', 'rouge', 'orange', 'vert', 'bleu', 'theme'];
 export const TAPE_DRAWINGS = ['triangle-alert', 'fingerprint', 'siren', 'biohazard', 'radiation', 'skull', 'construction', 'ban', 'hand', 'zap', 'thermometer'];
-export const FORM_GROUPS =['lutin', 'scene', 'noel', 'fete', 'jeux', 'plans', 'pratique'];
+export const FORM_GROUPS = ['lutin', 'courrier', 'scene', 'noel', 'jeux', 'plans'];
 
 const MAX_CARDS = 48;
 const clean = (text) => keepNumbersTogether(String(text).trim());
@@ -147,7 +147,7 @@ export const FORMS = {
     centered: [],
   },
   recherche: {
-    group: 'lutin',
+    group: 'scene',
     design: 'wanted',
     fields: ['title', 'subtitle', 'elf', 'seen', 'traits', 'reward', 'warning', 'stamp'],
     multiline: ['traits', 'warning'],
@@ -160,7 +160,7 @@ export const FORMS = {
     centered: [],
   },
   panneau: {
-    group: 'lutin',
+    group: 'scene',
     design: 'doorSign',
     fields: ['text', 'sub'],
     multiline: [],
@@ -302,7 +302,7 @@ export const FORMS = {
     },
   },
   lettrepn: {
-    group: 'noel',
+    group: 'courrier',
     design: 'santaLetter',
     fields: ['title', 'address', 'hello', 'bye'],
     multiline: ['address'],
@@ -330,7 +330,7 @@ export const FORMS = {
     centered: [],
   },
   reponsepn: {
-    group: 'noel',
+    group: 'courrier',
     design: 'santaReply',
     fields: ['header', 'date', 'hello', 'body', 'closing', 'signer', 'ps'],
     multiline: ['body'],
@@ -347,7 +347,7 @@ export const FORMS = {
   // the back of the sheet. Large: two whole sheets, the front and the back, taped back to back
   // with the elf (or a present) inside.
   enveloppe: {
-    group: 'noel',
+    group: 'courrier',
     design: (v) => (v('model') === 'grand' ? 'bigEnvelope' : 'envelope'),
     fields: ['model', 'to', 'from', 'mention', 'fragile', 'border', 'inside', 'note'],
     choices: { model: ['classique', 'grand'], border: SHOW, inside: SHOW },
@@ -574,7 +574,7 @@ export const FORMS = {
     centered: ['title', 'hint'],
   },
   banderole: {
-    group: 'fete',
+    group: 'noel',
     design: 'pennant',
     fields: ['text'],
     multiline: [],
@@ -715,7 +715,7 @@ export const FORMS = {
     },
   },
   retablissement: {
-    group: 'pratique',
+    group: 'courrier',
     fields: ['title', 'to', 'message', 'from'],
     multiline: ['message'],
     elves: false,
@@ -735,20 +735,40 @@ export const FORMS = {
     choices: { count: ['2', '3', '4', '5', '6'], rounds: ['5', '8', '10', '12'] },
     multiline: ['players'], elves: false, kids: false, start: { format: 'a4', orientation: 'landscape', fillSheet: false }, style: {}, centered: [] },
   // A restaurant menu written entirely: the name, the title, sections ("Desserts :") and dishes ("Dish : price").
-  carte: { group: 'scene', design: 'restaurantMenu', fields: ['name', 'title', 'sub', 'items', 'bottom'], multiline: ['items'],
+  carte: { group: 'noel', design: 'restaurantMenu', fields: ['name', 'title', 'sub', 'items', 'bottom'], multiline: ['items'],
     elves: false, kids: false, start: { format: 'a5', orientation: 'portrait', fillSheet: false },
     fieldsHint: () => t('tools.form.carte.hint'), style: {}, centered: [] },
   // The child's letter to the elf, written by hand: "Dear elf", prompts with writing lines, a drawing, "Signed:".
-  lettrelutin: { group: 'lutin', design: 'elfLetter', fields: ['title', 'hello', 'prompts', 'drawing', 'bye', 'tip'], multiline: ['prompts'],
+  lettrelutin: { group: 'courrier', design: 'elfLetter', fields: ['title', 'hello', 'prompts', 'drawing', 'bye', 'tip'], multiline: ['prompts'],
     elves: false, kids: true, start: { format: 'a4', orientation: 'portrait', fillSheet: false },
     dynamic: { hello: (state) => (state.signers?.length > 1 ? t('design.elfletter.hello.many', { names: formatNames(state.signers, t('signature.and')) }) : state.signers?.length ? t('design.elfletter.hello', { name: state.signers[0] }) : '') },
     fieldsHint: () => t('tools.form.lettrelutin.hint'), style: {}, centered: [] },
   // An elf-sized letter to fold in four and its envelope to cut out, fold and glue, on one sheet.
-  minilettre: { group: 'lutin', design: 'miniLetter', fields: ['message', 'to', 'from'], multiline: ['message'],
+  minilettre: { group: 'courrier', design: 'miniLetter', fields: ['message', 'to', 'from'], multiline: ['message'],
     elves: true, kids: true, start: { format: 'a4', orientation: 'portrait', fillSheet: false },
     dynamic: { from: (state) => formatNames(state.signers || [], t('signature.and')) }, style: {}, centered: [] },
 };
 export const FORM_IDS = Object.keys(FORMS);
+
+// Families: templates that look alike share one tile of the catalog (the letters, the puzzles…),
+// and a row of chips above their fields goes from one to the other. Each keeps its own fields,
+// look and links; the members of a family sit in the same group.
+export const FORM_FAMILIES = {
+  certificats: ['adoption', 'diplome'],
+  bonsdefis: ['bons', 'defis'],
+  lettres: ['lettrepn', 'reponsepn', 'lettrelutin', 'minilettre'],
+  affiches: ['affiche', 'recherche', 'panneau', 'bandeau'],
+  tickets: ['ticket', 'cartons'],
+  menus: ['menu', 'carte'],
+  enigmes: ['code', 'rebus', 'motsmeles', 'labyrinthe'],
+  cartesjeu: ['tupreferes', 'blagues'],
+  coloriages: ['coloriage', 'calendrier'],
+  souvenirs: ['album', 'souvenirs', 'livret', 'rapport'],
+  listes: ['liste', 'courses'],
+};
+
+/** The family of a template, or null. */
+export const familyOf = (id) => Object.keys(FORM_FAMILIES).find((f) => FORM_FAMILIES[f].includes(id)) || null;
 
 export const getForm = (id) => FORMS[id] || FORMS.ordonnance;
 

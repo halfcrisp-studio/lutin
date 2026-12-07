@@ -3,7 +3,7 @@
 import { t } from './i18n.js';
 import { block, decorIcon, field, h, icon, onSync, segmented, showIf } from './dom.js';
 import { resetForm, setFormField, setFormFields, state, update } from './state.js';
-import { FORMS, FORM_GROUPS, FORM_IDS, choiceList, editableFields, fieldShown, formCount, formValue, getForm, isSet } from './forms.js';
+import { FORMS, FORM_FAMILIES, FORM_GROUPS, FORM_IDS, choiceList, editableFields, familyOf, fieldShown, formCount, formValue, getForm, isSet } from './forms.js';
 import { FORM_PRESETS } from './content.js';
 import { LETTERS, fold, remindersIcs, toolMessage } from './toolbox.js';
 import { batchStates } from './document.js';
@@ -59,6 +59,19 @@ export const MODEL_ICONS = {
   minilettre: 'mail',
   enveloppe: 'send',
 };
+const FAMILY_ICONS = {
+  certificats: 'award',
+  bonsdefis: 'ticket-check',
+  lettres: 'mail-open',
+  affiches: 'presentation',
+  tickets: 'tickets',
+  menus: 'utensils',
+  enigmes: 'puzzle',
+  cartesjeu: 'laugh',
+  coloriages: 'palette',
+  souvenirs: 'images',
+  listes: 'list-checks',
+};
 const tab = (name) => () => state.mode === 'tools' && state.toolsTab === name;
 const plural = (n, key) => t(`${key}.${n === 1 ? 'one' : 'many'}`, { n });
 
@@ -79,12 +92,15 @@ export function readyTexts() {
   );
 }
 
-// The documents made in "Créer": the elves' note, their invitation, and every template.
+// The documents made in "Créer": the elves' note, their invitation, and every template; in the
+// catalog, a family of templates is one tile ("family:lettres"), described by its members' names.
 const DOC_ICONS = { note: 'feather', invite: 'party-popper' };
 const isWriting = (kind) => kind === 'note' || kind === 'invite';
-const docName = (kind) => (isWriting(kind) ? t(`mode.${kind}`) : t(`tools.form.${kind}`));
-const docDesc = (kind) => (isWriting(kind) ? t(`doc.${kind}.desc`) : t(`tools.form.${kind}.desc`));
-const docIcon = (kind) => DOC_ICONS[kind] || MODEL_ICONS[kind] || 'clipboard-pen-line';
+const familyKind = (kind) => (kind.startsWith('family:') ? kind.slice(7) : null);
+const docName = (kind) => (familyKind(kind) ? t(`tools.family.${familyKind(kind)}`) : isWriting(kind) ? t(`mode.${kind}`) : t(`tools.form.${kind}`));
+const docDesc = (kind) =>
+  familyKind(kind) ? FORM_FAMILIES[familyKind(kind)].map((id) => t(`tools.form.${id}`)).join(' · ') : isWriting(kind) ? t(`doc.${kind}.desc`) : t(`tools.form.${kind}.desc`);
+const docIcon = (kind) => DOC_ICONS[kind] || MODEL_ICONS[kind] || FAMILY_ICONS[familyKind(kind)] || 'clipboard-pen-line';
 /** The document being made: 'note', 'invite' or a template id. */
 export const currentDoc = (s = state) => (s.mode === 'tools' ? s.formId : s.mode === 'invite' ? 'invite' : 'note');
 /** Open a document in "Créer". */
@@ -100,7 +116,7 @@ function docTile(kind, onPick) {
     h('span', { class: 'tile-icon' }, icon(docIcon(kind), 'ico ico-lg')),
     h('span', { class: 'tile-text' }, h('strong', {}, docName(kind)), h('span', { class: 'hint' }, docDesc(kind))),
   );
-  onSync(() => b.setAttribute('aria-pressed', String(currentDoc() === kind)));
+  onSync(() => b.setAttribute('aria-pressed', String(currentDoc() === kind || familyOf(currentDoc()) === familyKind(kind))));
   return b;
 }
 
@@ -109,15 +125,19 @@ function pickerDialog() {
   const dialog = h('dialog', { class: 'map-dialog pick-dialog', 'aria-labelledby': 'pick-title' });
   const search = h('input', { type: 'search', class: 'text-input', placeholder: t('tools.pick.search'), 'aria-label': t('tools.pick.search'), autocomplete: 'off' });
   const list = h('div', { class: 'pick-groups' });
+  // A family opens on the member in use, or on its first one.
   const pick = (kind) => {
     dialog.close();
-    openDoc(kind);
+    const family = familyKind(kind);
+    openDoc(family ? (familyOf(currentDoc()) === family ? currentDoc() : FORM_FAMILIES[family][0]) : kind);
   };
-  const families = [['write', ['note', 'invite'], 'doc.group.write'], ...FORM_GROUPS.map((group) => [group, FORM_IDS.filter((id) => FORMS[id].group === group), `tools.group.${group}`])];
+  const entries = (ids) => [...new Set(ids.map((id) => (familyOf(id) ? `family:${familyOf(id)}` : id)))];
+  const searchText = (kind) => [kind, ...(FORM_FAMILIES[familyKind(kind)] || [])].map((k) => `${docName(k)} ${docDesc(k)}`).join(' ');
+  const families = [['write', ['note', 'invite'], 'doc.group.write'], ...FORM_GROUPS.map((group) => [group, entries(FORM_IDS.filter((id) => FORMS[id].group === group)), `tools.group.${group}`])];
   const render = () => {
     const q = fold(search.value).trim();
     const groups = families.map(([, all, label]) => {
-      const kinds = all.filter((kind) => !q || fold(`${docName(kind)} ${docDesc(kind)}`).includes(q));
+      const kinds = all.filter((kind) => !q || fold(searchText(kind)).includes(q));
       return kinds.length ? h('section', { class: 'block' }, h('h3', { class: 'field-label small' }, t(label)), h('div', { class: 'tile-grid' }, ...kinds.map((kind) => docTile(kind, pick)))) : null;
     }).filter(Boolean);
     list.replaceChildren(...(groups.length ? groups : [h('p', { class: 'hint' }, t('tools.pick.none'))]));
@@ -157,6 +177,29 @@ export function docCard() {
     iconBox.replaceChildren(icon(docIcon(kind), 'ico ico-lg'));
     name.textContent = docName(kind);
     desc.textContent = docDesc(kind);
+  });
+  return el;
+}
+
+/** The templates of the same family (the letters, the puzzles…): one tap goes from one to the other. */
+function familyChips() {
+  const label = h('span', { class: 'field-label' });
+  const row = h('div', { class: 'chips', role: 'group' });
+  const el = h('div', { class: 'field' }, label, row);
+  let shown = null;
+  let buttons = [];
+  onSync(() => {
+    const family = familyOf(state.formId);
+    el.hidden = !family;
+    if (!family) return;
+    if (family !== shown) {
+      shown = family;
+      label.textContent = t(`tools.family.${family}`);
+      row.setAttribute('aria-label', label.textContent);
+      buttons = FORM_FAMILIES[family].map((id) => [id, h('button', { type: 'button', class: 'chip', onclick: () => goTo({ mode: 'tools', toolsTab: 'models', formId: id }) }, t(`tools.form.${id}`))]);
+      row.replaceChildren(...buttons.map(([, b]) => b));
+    }
+    for (const [id, b] of buttons) b.setAttribute('aria-pressed', String(id === state.formId));
   });
   return el;
 }
@@ -268,6 +311,7 @@ function modelsPanel() {
     h(
       'div',
       { class: 'tool-panel' },
+      familyChips(),
       suggestion(),
       ...FORM_IDS.map(fieldsOf),
       setInfo(),

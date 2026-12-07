@@ -2,6 +2,10 @@
 
 Ce qui demande un œil ou une décision. Le tranché est dans [DECISIONS.md](DECISIONS.md).
 
+## Catalogue rangé en familles (07/12) : choix provisoires à valider
+1. **Ce qui est regroupé** (voir DECISIONS.md) : faut-il séparer ou réunir autrement ? Par exemple Bons et défis, le rapport de mission dans les souvenirs, la liste de Noël laissée seule dans Noël plutôt que dans Listes.
+2. **Nom de la rangée de choix** : c'est le nom de la famille (« Lettres ») ; les modèles gardent leur nom complet.
+
 ## Enveloppe à poster (06/12) : choix provisoires à valider
 1. **Rangée dans Noël** (à côté de la lettre au Père Noël, adresse d'exemple « Père Noël, Atelier des jouets, Pôle Nord ») plutôt que dans Pratique.
 2. **Intérieur décoré activé par défaut** (2 pages) ; le petit mot est imprimé deux fois, tête-bêche, sur la 2e page.

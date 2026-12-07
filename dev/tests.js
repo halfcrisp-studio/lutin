@@ -16,7 +16,7 @@ import { UNIVERSES, UNIVERSE_GROUPS, universePatch } from '../js/universes.js';
 import { ALL_FORMATS, FORMATS, SHEET_CELLS, SHEET_FORMAT, SHEET_MM, localFormat, noteSizePx } from '../js/formats.js';
 import { DECOR_SETS } from '../js/decor.js';
 import { FONTS, loadAllFonts } from '../js/fonts.js';
-import { FORMS, FORM_GROUPS, FORM_IDS, choiceList, editableFields, fieldShown, formBlocks, formCount, formValue, isSet } from '../js/forms.js';
+import { FORMS, FORM_FAMILIES, FORM_GROUPS, FORM_IDS, choiceList, editableFields, familyOf, fieldShown, formBlocks, formCount, formValue, isSet } from '../js/forms.js';
 import { CODE_MODES, MORSE, atbashText, encode, hasKey, keyPairs, morseText, numberText, pigpenText, reverseWords, scrambleWord, scrambleWords, shiftText, vowelsEaten } from '../js/cipher.js';
 import { E, N, S, W, gridWord, maze, mazeSize, wordSearch } from '../js/puzzles.js';
 import { GLYPHS, pigpenId } from '../js/glyphs.js';
@@ -333,6 +333,7 @@ check('poster of the nights: a grid of 24, 4 x 6 upright and 6 x 4 across, wider
   return up.grid.items.length === 24 && up.grid.cols === 4 && up.grid.rows === 6 && across.grid.cols === 6 && across.grid.rows === 4 && Math.abs(up.ratio - (4 * up.grid.cell) / 6) < 1e-9 && up.grid.items[11].night === 12 && up.grid.items[11].key === albumKey(12);
 })());
 check('poster of the nights: the title names the elves, an example without any', formValue({ ...withForms('album', {}), signers: ['Lutin Farceur', 'Biscotte'] }, 'album', 'title').includes('Biscotte') && formValue({ ...withForms('album', {}), signers: [] }, 'album', 'title') === fillText(FORM_EXAMPLES.album.title, { nights: 24 }));
+check('families: two templates or more, each in one family only and in the same group, a name in both languages', Object.entries(FORM_FAMILIES).every(([f, ids]) => ids.length > 1 && ids.every((id) => FORMS[id] && FORMS[id].group === FORMS[ids[0]].group && familyOf(id) === f) && fr[`tools.family.${f}`] && en[`tools.family.${f}`]));
 check('album: new templates sit in a group with a name, every set has its hint, every choice its labels (both languages)', FORM_GROUPS.every((g) => fr[`tools.group.${g}`] && en[`tools.group.${g}`] && FORM_IDS.some((id) => FORMS[id].group === g)) &&
   FORM_IDS.every((id) => { const set = FORMS[id].set; return !set?.hint || (fr[`tools.set.hint.${set.hint}`] && en[`tools.set.hint.${set.hint}`]); }) &&
   FORM_IDS.every((id) => Object.entries(FORMS[id].choices || {}).every(([key, list]) => typeof list === 'function' || list.every((v) => fr[`tools.form.${id}.${key}.${v}`] && en[`tools.form.${id}.${key}.${v}`]))));
