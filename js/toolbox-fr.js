@@ -305,6 +305,12 @@ export const IDEAS = [
   { id: 'saut-parachute', title: 'Le grand saut en parachute', time: 10, mess: 0, mat: 'papier', needs: ['Un mouchoir ou une serviette en papier', 'De la ficelle'], print: [['affiche', 'aviateur'], ['ticket', 'avion'], ['panneau', 'atterrissage'], ['diplome', 'parachutiste']],
     how: 'Un parachute fait d’un mouchoir (ou d’une serviette en papier) et de quatre bouts de ficelle noués aux bras du lutin, le lutin suspendu au lustre ou à la rampe d’escalier comme en plein saut, une cible au sol (une assiette ou un rond de papier) pour la zone d’atterrissage, les peluches en spectateurs. L’affiche de l’aéroclub au mur, la carte d’embarquement et le panneau à côté de la cible.',
     msg: 'Cette nuit, {s:j’ai|nous avons} passé {s:mon|notre} brevet de parachutiste ! {s:J’ai|Nous avons} sauté du plus haut possible… {d:Tu crois|Vous croyez} que {s:j’ai|nous avons} atterri pile sur la cible ?' },
+  { id: 'fete-foraine', title: 'La fête foraine des lutins', time: 30, mess: 0, mat: 'jouets', needs: ['Deux assiettes en carton', 'Quatre pailles (ou des crayons)', 'Petites figurines ou peluches'], print: [['affiche', 'manege'], ['ticket', 'manege'], ['panneau', 'manege'], ['banderole', 'manege']],
+    how: 'Un manège fabriqué avec une assiette en carton retournée pour le toit, quatre pailles pour les poteaux et une autre assiette pour le plateau ; les figurines et les petites peluches installées dessus, le lutin au guichet avec sa pile de tickets. Autour, les stands : une pêche aux canards dans un saladier, un chamboule-tout de gobelets, de la barbe à papa en coton. La banderole au-dessus, l’affiche au mur, les tickets près du lutin et le panneau devant le manège.',
+    msg: 'Roulez jeunesse ! Cette nuit, {s:j’ai|nous avons} monté une fête foraine dans le salon : un manège, une pêche aux canards et un chamboule-tout. {d:Prends ton ticket|Prenez vos tickets} : le premier tour est offert !' },
+  { id: 'attaque-train', title: 'L’attaque du train du Far West', time: 10, mess: 0, mat: 'jouets', needs: ['Un train en jouet (ou des boîtes à la queue leu leu)', 'Pièces en chocolat ou bonbons', 'Un foulard'], print: [['affiche', 'cowboy'], ['recherche', 'cowboy'], ['ticket', 'train'], ['panneau', 'saloon'], ['diplome', 'sherif']],
+    how: 'Un train en jouet (ou des boîtes à chaussures à la queue leu leu) chargé de pièces en chocolat, des peluches bandits avec un foulard sur le museau cachées derrière un coussin-rocher, le lutin en shérif avec un chapeau de papier et une étoile, monté sur son cheval (une peluche ou un rouleau de carton). L’affiche et l’avis de recherche au mur, les billets de train près de la locomotive, le panneau du saloon sur la porte de la cuisine et l’étoile de shérif adjoint pour qui retrouvera le butin.',
+    msg: 'Yee-haw ! Cette nuit, des bandits ont attaqué le train du Pôle Nord et volé tout l’or en chocolat ! {s:Je suis|Nous sommes} sur leurs traces, mais {s:j’ai|nous avons} besoin d’un shérif adjoint. {d:Retrouve|Retrouvez} le butin, et l’étoile est à {d:toi|vous} !' },
   { id: 'atelier-pere-noel', title: 'L’atelier du Père Noël', time: 10, mess: 1, mat: 'jouets', needs: ['Papier cadeau', 'Rubans'], print: [['affiche', 'atelier'], ['cartons', 'atelier'], ['billet', 'atelier'], ['diplome', 'atelier']],
     how: 'Un coin du salon transformé en atelier : une table en carton, des jouets à emballer, des chutes de papier cadeau et de ruban, les bons de fabrication en pile ; le lutin au travail, un tournevis en cure-dent à la main. L’affiche de l’atelier au mur, un billet pour la visite guidée et le diplôme du lutin de l’année.',
     msg: 'Ce matin, {s:je travaille|nous travaillons} à l’atelier du Père Noël ! Il reste des centaines de jouets à fabriquer et à emballer avant le 24. {d:Prends|Prenez} un billet pour la visite guidée… mais {d:ne touche|ne touchez} à aucun cadeau : ils sont tous déjà réservés !' },
@@ -705,6 +711,8 @@ export const FORM_EXAMPLES = {
 // Each preset: values of some fields (the label comes from the strings: tools.preset.<form>.<id>).
 export const FORM_PRESETS = {
   ticket: [
+    { id: 'manege', values: { cinema: 'Fête foraine du Pôle Nord', film: 'Un tour de manège', room: 'Manège', row: 'Cheval n°3', price: '1 bisou', validity: 'Valable pour un tour. Tenez-vous bien : ça tourne !' } },
+    { id: 'train', values: { cinema: 'Compagnie des trains du Far West', film: 'Pôle Nord - Ville des lutins', room: 'Quai 1', row: 'Wagon 3', price: '1 pépite', validity: 'Valable pour un aller simple. Tenez votre chapeau : ça souffle fort !' } },
     { id: 'avion', values: { cinema: 'Aéroport du Pôle Nord', film: 'Vol Pôle Nord - Salon', room: 'Porte 24', row: 'Piste', price: '1 sourire', validity: 'Ceinture obligatoire. Atterrissage prévu sur le canapé.' } },
     { id: 'cinema', values: { cinema: 'Ciné Pôle Nord', film: 'Le Lutin et la Nuit magique', room: '3', row: 'G', price: '1 câlin', validity: 'Valable uniquement pour la séance indiquée. Pop-corn non compris… sauf chez les lutins.' } },
     { id: 'concert', values: { cinema: 'Salle des fêtes du Pôle Nord', film: 'Le grand concert du lutin', room: 'Scène', row: 'Fosse', price: '1 bisou', validity: 'Applaudissements obligatoires. Rappel garanti.' } },
@@ -719,6 +727,8 @@ export const FORM_PRESETS = {
     { id: 'boum', values: { cinema: 'Boum du Pôle Nord', film: 'La grosse boum du lutin', room: 'Piste', row: 'Devant', price: '1 danse', validity: 'Valable toute la soirée. Danser est obligatoire, même sur un pied.' } },
   ],
   affiche: [
+    { id: 'manege', values: { title: 'FÊTE FORAINE', sub: 'Ce soir, dans le salon', details: 'Manège des peluches\nPêche aux canards\nChamboule-tout\nBarbe à papa en coton', bottom: 'Premier tour offert' } },
+    { id: 'cowboy', values: { title: 'FAR WEST', sub: 'Ce soir, dans la ville des lutins', details: 'Attaque du train de minuit\nRodéo sur peluche\nConcours de lasso\nChocolat chaud au saloon', bottom: 'Chapeau obligatoire' } },
     { id: 'boulesneige', values: { title: 'BATAILLE DE NEIGE', sub: 'Lutins contre peluches', details: 'Chacun son fort\nInterdit de viser la tête\nUne boule qui touche = un point\nLe perdant offre le chocolat chaud', bottom: 'Revanche demain matin' } },
     { id: 'aviateur', values: { title: 'AÉROCLUB DU PÔLE NORD', sub: 'École de pilotes et de parachutistes', details: 'Baptême de l’air au-dessus du salon\nSaut en parachute depuis le lustre\nLooping autour du sapin\nAtterrissage sur le canapé', bottom: 'Lunettes et écharpe obligatoires' } },
     { id: 'bataille', values: { title: 'GRANDE BATAILLE', sub: 'Peluches contre doudous', details: 'Armes autorisées : oreillers et chaussettes\nInterdit de lancer le chat\nLe dernier debout gagne un câlin', bottom: 'Match nul garanti' } },
@@ -826,6 +836,7 @@ export const FORM_PRESETS = {
     { id: 'painepices', values: { title: 'BOULANGERIE DES LUTINS', subtitle: 'Pain d’épices tout chaud', starter: 'Petit creux : bonhomme de pain d’épices', main: 'Le grand classique : sapin glacé au sucre', dessert: 'Pour finir : maison de pain d’épices à partager', drinks: 'Boissons : lait de renne à la cannelle', chef: 'Pétri avec amour par le lutin boulanger' } },
   ],
   banderole: [
+    { id: 'manege', values: { text: 'FÊTE FORAINE' } },
     { id: 'noel', values: { text: 'JOYEUX NOËL' } },
     { id: 'lutin', values: { text: 'BIENVENUE LUTIN' } },
     { id: 'bravo', values: { text: 'BRAVO' } },
@@ -926,6 +937,8 @@ export const FORM_PRESETS = {
     { id: 'confiserie', values: { name: 'Chez le lutin gourmand', title: 'LA CARTE DES DOUCEURS', sub: 'Ouvert toute la nuit', items: 'Glaces :\nBoule de neige vanille : 1 bisou\nGlace au sucre d’orge : 1 câlin\nBonbons :\nSucette magique : 1 sourire\nBonbon à la cerise : 1 bisou\nPâtisseries :\nBeignet du lutin : 1 chanson\nGâteau à étages : 1 câlin\nBoissons :\nMilk-shake à la fraise : 1 sourire', bottom: 'Prix doux · Pourboires en bisous' } },
   ],
   panneau: [
+    { id: 'manege', values: { text: 'Manège des lutins', sub: 'Un ticket par tour, tenez-vous bien !' } },
+    { id: 'saloon', values: { text: 'Saloon des lutins', sub: 'Chocolat chaud pour les cow-boys, lait pour les chevaux' } },
     { id: 'fort', values: { text: 'Fort des lutins', sub: 'Défense d’entrer sans boule de neige' } },
     { id: 'atterrissage', values: { text: 'Zone d’atterrissage', sub: 'Parachutistes uniquement : visez le centre !' } },
     { id: 'peche', values: { text: 'Pêche dans l’évier', sub: 'Un bonbon par poisson, pas plus !' } },
@@ -974,6 +987,7 @@ export const FORM_PRESETS = {
     { id: 'pirates', values: { title: 'Chasse au trésor des pirates', step: 'Indice n°', clues: 'Ohé, moussaillon ! Ta carte commence là où l’on range les bottes.\nLe capitaine a caché le deuxième indice près du bateau des bains : regarde du côté de la baignoire.\nTrois pas vers le grand coffre : ouvre le placard où dorment les jouets.\nL’île mystérieuse est là où l’on dort : glisse la main sous la couverture.\nDernier indice ! Le trésor est caché près de la table de la cuisine, là où les pirates mangent.', final: 'Bravo, matelot ! Le trésor du capitaine est à toi !' } },
   ],
   recherche: [
+    { id: 'cowboy', values: { subtitle: 'Bandits du train !', elf: 'La bande des Chaussettes', seen: 'près de la voie ferrée, au coucher du soleil', traits: 'foulard sur le nez, chapeau trop grand, poches pleines de pièces en chocolat', reward: 'une étoile de shérif adjoint', warning: 'Si vous les voyez, prévenez vite le shérif lutin !', stamp: 'Bureau du shérif du Pôle Nord' } },
     { id: 'biscuits', values: { subtitle: 'Voleur de biscuits !', elf: 'Suspect inconnu', seen: 'près de l’assiette de biscuits, à minuit', traits: 'des miettes partout, une moustache de lait', reward: 'le dernier biscuit (s’il en reste)', warning: 'Si tu le vois, préviens vite le lutin enquêteur !' } },
     { id: 'chocolat', values: { subtitle: 'Voleur de chocolats !', elf: 'Suspect inconnu', seen: 'près du coffre aux chocolats, à minuit pile', traits: 'doigts tout collants, moustache de chocolat, marche sur la pointe des pieds', reward: 'le dernier chocolat (s’il en reste)', warning: 'Dangereux pour les chocolats. Si tu le vois, préviens vite l’agent secret !', stamp: 'Agence secrète du Pôle Nord' } },
     { id: 'cambrioleur', values: { subtitle: 'Cambrioleur de la cuisine !', elf: 'Le Lutin Masqué', seen: 'près du coffre à jouets, à minuit pile', traits: 'masque noir, sac sur l’épaule, chaussettes à rayures qui font du bruit', reward: 'tout le butin (des chocolats)', warning: 'Il file comme l’éclair : prévenez vite la police des doudous !', stamp: 'Police du Pôle Nord' } },
@@ -1004,6 +1018,7 @@ export const FORM_PRESETS = {
     { id: 'retablissement', values: { title: 'BON DE CHOUCHOU', lead: 'Bon pour :', items: 'Un câlin qui répare\nUne soupe chaude\nUn dessin animé au lit\nUne histoire en plus\nUn jus bien frais\nUn bisou magique\nUne sieste tranquille\nUn pansement coloré\nChoisir le jeu de demain\nUne surprise du lutin', closing: 'Valable jusqu’à complète guérison', fine: 'Remboursé en sourires.' } },
   ],
   diplome: [
+    { id: 'sherif', values: { title: 'ÉTOILE', subtitle: 'de shérif adjoint', to: 'Le cow-boy le plus courageux', text: 'Pour avoir suivi les traces des bandits, retrouvé l’or en chocolat et ramené le calme dans la ville des lutins.', date: 'Fait au bureau du shérif', sign1: 'Le shérif lutin', sign2: 'Père Noël' } },
     { id: 'boulesneige', values: { title: 'DIPLÔME', subtitle: 'de champion de boules de neige', to: 'Le meilleur lanceur de la maison', text: 'Pour avoir visé juste, esquivé toutes les boules et défendu son fort avec courage pendant la grande bataille du Pôle Nord.', date: 'Fait au fort des lutins', sign1: 'L’arbitre lutin', sign2: 'Père Noël' } },
     { id: 'parachutiste', values: { title: 'BREVET', subtitle: 'de parachutiste', to: 'Le parachutiste le plus courageux', text: 'Pour avoir sauté sans trembler, ouvert son parachute à temps et atterri pile sur la cible, sous les applaudissements des peluches.', date: 'Fait à l’aéroclub du Pôle Nord', sign1: 'Le moniteur lutin', sign2: 'Père Noël' } },
     { id: 'heros', values: { title: 'DIPLÔME', subtitle: 'de super-héros', to: 'Le super-héros de la maison', text: 'Pour avoir sauvé le goûter, protégé tous les doudous et montré un courage hors du commun pendant tout le mois de décembre.', date: 'Fait à l’école des super-héros du Pôle Nord', sign1: 'Super Lutin', sign2: 'Le directeur de l’école' } },

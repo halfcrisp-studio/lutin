@@ -28,6 +28,7 @@ export const UNIVERSES = [
   u('deguisee', 'fete', 'fete', 'bungee', 'deguisee', 'scatter', false, 'simple'),
   u('boum', 'fete', 'boum', 'righteous', 'boum', 'edges', true, 'simple'),
   u('cirque', 'fete', 'cirque', 'bungee', 'cirque', 'edges', true, 'candy'),
+  u('manege', 'fete', 'manege', 'lobster', 'manege', 'scatter', true, 'dots'),
   u('gourmandises', 'fete', 'bonbons', 'lobster', 'gourmandises', 'scatter', true, 'festive'),
   u('fastfood', 'fete', 'fastfood', 'bungee', 'fastfood', 'edges', true, 'candy'),
   u('cuisine', 'fete', 'cuisine', 'pacifico', 'cuisine', 'edges', true, 'vichy'),
@@ -49,6 +50,7 @@ export const UNIVERSES = [
   u('lave', 'aventure', 'lave', 'bungee', 'lave', 'edges', true, 'candy'),
   u('toxique', 'aventure', 'toxique', 'bungee', 'toxique', 'corners', true, 'candy'),
   u('aviateur', 'aventure', 'aviateur', 'righteous', 'aviateur', 'scatter', true, 'double'),
+  u('cowboy', 'aventure', 'cowboy', 'rye', 'cowboy', 'scatter', true, 'double'),
 
   u('magie', 'heros', 'magie', 'hennypenny', 'magie', 'corners', true, 'double'),
   u('princesse', 'heros', 'princesse', 'yeseva', 'conte', 'corners', true, 'festive'),

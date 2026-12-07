@@ -2,6 +2,11 @@
 
 Ce qui demande un œil ou une décision. Le tranché est dans [DECISIONS.md](DECISIONS.md).
 
+## Manèges et cow-boys (07/12) : choix provisoires à valider
+1. **Noms, couleurs, polices et dessins** des deux thèmes choisis par moi ; « Manèges et fête foraine » plutôt que « Manège » seul.
+2. **Textes des deux kits** écrits d’un jet (FR et EN) : à relire.
+3. **Billets de train et de manège** : ils reprennent le ticket de cinéma, donc ses petites étiquettes (« Film », « Séance », « Salle », « Rang »), comme le billet d’avion ; faut-il des étiquettes au choix ?
+
 ## Invasion de mini canards (07/12) : choix provisoires à valider
 1. **Densité** : deux rangs de mini canards (environ 150 sur une feuille A4) ; plus, moins, ou des canards qui s’aventurent aussi dans le texte ?
 2. **« Nuée » pour tous les thèmes** : le choix apparaît dans Habillage > Placement pour n’importe quel thème (flocons, étoiles…).

@@ -307,6 +307,12 @@ export const IDEAS = [
   { id: 'saut-parachute', title: 'The great parachute jump', time: 10, mess: 0, mat: 'papier', needs: ['A tissue or a paper napkin', 'String'], print: [['affiche', 'aviateur'], ['ticket', 'avion'], ['panneau', 'atterrissage'], ['diplome', 'parachutiste']],
     how: 'A parachute made of a tissue (or a paper napkin) and four pieces of string tied to the elf’s arms, the elf hanging from the light fixture or the banister as if in mid-jump, a target on the floor (a plate or a paper circle) as the landing zone, the stuffed animals watching. The flying club poster on the wall, the boarding pass and the sign next to the target.',
     msg: 'Last night {s:I|we} earned {s:my|our} skydiving wings! {s:I|We} jumped from as high as possible… Did {s:I|we} land right on the target?' },
+  { id: 'fete-foraine', title: 'The elves’ carnival', time: 30, mess: 0, mat: 'jouets', needs: ['Two paper plates', 'Four straws (or pencils)', 'Small figurines or stuffed animals'], print: [['affiche', 'manege'], ['ticket', 'manege'], ['panneau', 'manege'], ['banderole', 'manege']],
+    how: 'A carousel made from an upside-down paper plate for the roof, four straws for the poles and another plate for the platform; the figurines and small stuffed animals riding on it, the elf at the ticket booth with a stack of tickets. Around it, the booths: a duck pond in a salad bowl, a can toss made of cups, cotton candy made of cotton balls. The banner overhead, the poster on the wall, the tickets next to the elf and the sign in front of the carousel.',
+    msg: 'Step right up! Last night {s:I|we} set up a carnival in the living room: a carousel, a duck pond and a can toss. Grab your ticket: the first ride is free!' },
+  { id: 'attaque-train', title: 'The Wild West train holdup', time: 10, mess: 0, mat: 'jouets', needs: ['A toy train (or boxes lined up)', 'Chocolate coins or candy', 'A bandana'], print: [['affiche', 'cowboy'], ['recherche', 'cowboy'], ['ticket', 'train'], ['panneau', 'saloon'], ['diplome', 'sherif']],
+    how: 'A toy train (or shoeboxes lined up) loaded with chocolate coins, stuffed-animal bandits with a bandana over their nose hiding behind a cushion boulder, the elf as sheriff with a paper hat and a star, riding a horse (a stuffed animal or a cardboard tube). The poster and the wanted poster on the wall, the train tickets next to the locomotive, the saloon sign on the kitchen door and the deputy sheriff star for whoever finds the loot.',
+    msg: 'Yee-haw! Last night bandits held up the North Pole train and stole all the chocolate gold! {s:I’m|We’re} on their trail, but {s:I need|we need} a deputy. Find the loot and the star is yours!' },
   { id: 'atelier-pere-noel', title: 'Santa’s workshop', time: 10, mess: 1, mat: 'jouets', needs: ['Wrapping paper', 'Ribbon'], print: [['affiche', 'atelier'], ['cartons', 'atelier'], ['billet', 'atelier'], ['diplome', 'atelier']],
     how: 'A corner of the living room turned into a workshop: a cardboard table, toys to wrap, scraps of wrapping paper and ribbon, a pile of work orders; the elf at work with a toothpick screwdriver. The workshop poster on the wall, a ticket for the guided tour and the elf of the year diploma.',
     msg: 'This morning {s:I’m|we’re} working at Santa’s workshop! There are hundreds of toys left to build and wrap before the 24th. Take a ticket for the guided tour… but don’t touch any present: they’re all already reserved!' },
@@ -707,6 +713,8 @@ export const FORM_EXAMPLES = {
 // Each preset: values of some fields (the label comes from the strings: tools.preset.<form>.<id>).
 export const FORM_PRESETS = {
   ticket: [
+    { id: 'manege', values: { cinema: 'North Pole Carnival', film: 'One carousel ride', room: 'Carousel', row: 'Horse #3', price: '1 kiss', validity: 'Good for one ride. Hold on tight: it spins!' } },
+    { id: 'train', values: { cinema: 'Wild West Railroad Co.', film: 'North Pole - Elf Town', room: 'Platform 1', row: 'Car 3', price: '1 nugget', validity: 'Good for a one-way trip. Hold on to your hat: it gets windy!' } },
     { id: 'avion', values: { cinema: 'North Pole Airport', film: 'Flight North Pole - Living Room', room: 'Gate 24', row: 'Runway', price: '1 smile', validity: 'Seat belts required. Landing scheduled on the couch.' } },
     { id: 'cinema', values: { cinema: 'North Pole Cinema', film: 'The Elf and the Magic Night', room: '3', row: 'G', price: '1 hug', validity: 'Valid only for the show printed on it. Popcorn not included… except at the elves’.' } },
     { id: 'concert', values: { cinema: 'North Pole Hall', film: 'The Elf’s Big Concert', room: 'Stage', row: 'Pit', price: '1 kiss', validity: 'Clapping required. Encore guaranteed.' } },
@@ -721,6 +729,8 @@ export const FORM_PRESETS = {
     { id: 'boum', values: { cinema: 'North Pole Dance Party', film: 'The Elf’s Big Dance Party', room: 'Dance floor', row: 'Front', price: '1 dance', validity: 'Good all night. Dancing is required, even on one foot.' } },
   ],
   affiche: [
+    { id: 'manege', values: { title: 'ELF CARNIVAL', sub: 'Tonight, in the living room', details: 'Stuffed animal carousel\nDuck pond\nCan toss\nCotton ball cotton candy', bottom: 'First ride is free' } },
+    { id: 'cowboy', values: { title: 'WILD WEST', sub: 'Tonight, in Elf Town', details: 'The midnight train holdup\nStuffed animal rodeo\nLasso contest\nHot chocolate at the saloon', bottom: 'Hats required' } },
     { id: 'boulesneige', values: { title: 'SNOWBALL FIGHT', sub: 'Elves vs stuffed animals', details: 'Everyone gets a fort\nNo aiming at heads\nOne hit = one point\nThe loser makes the hot chocolate', bottom: 'Rematch tomorrow morning' } },
     { id: 'aviateur', values: { title: 'NORTH POLE FLYING CLUB', sub: 'School for pilots and skydivers', details: 'First flight over the living room\nParachute jump from the light fixture\nLoop around the tree\nLanding on the couch', bottom: 'Goggles and scarf required' } },
     { id: 'bataille', values: { title: 'GRAND BATTLE', sub: 'Stuffed animals vs. cuddly toys', details: 'Allowed weapons: pillows and socks\nNo throwing the cat\nThe last one standing wins a hug', bottom: 'A tie is guaranteed' } },
@@ -828,6 +838,7 @@ export const FORM_PRESETS = {
     { id: 'painepices', values: { title: 'ELF GINGERBREAD BAKERY', subtitle: 'Hot out of the oven', starter: 'Little bite: gingerbread man', main: 'The classic: sugar-iced gingerbread tree', dessert: 'To finish: gingerbread house to share', drinks: 'Drinks: cinnamon reindeer milk', chef: 'Kneaded with love by the baker elf' } },
   ],
   banderole: [
+    { id: 'manege', values: { text: 'CARNIVAL' } },
     { id: 'noel', values: { text: 'MERRY CHRISTMAS' } },
     { id: 'lutin', values: { text: 'WELCOME ELF' } },
     { id: 'bravo', values: { text: 'HOORAY' } },
@@ -928,6 +939,8 @@ export const FORM_PRESETS = {
     { id: 'confiserie', values: { name: 'The Sweet-Toothed Elf', title: 'THE SWEET MENU', sub: 'Open all night', items: 'Ice cream:\nVanilla snowball: 1 kiss\nCandy cane ice cream: 1 hug\nCandy:\nMagic lollipop: 1 smile\nCherry candy: 1 kiss\nPastries:\nElf donut: 1 song\nLayer cake: 1 hug\nDrinks:\nStrawberry milk shake: 1 smile', bottom: 'Sweet prices · Tips in kisses' } },
   ],
   panneau: [
+    { id: 'manege', values: { text: 'Elf carousel', sub: 'One ticket per ride, hold on tight!' } },
+    { id: 'saloon', values: { text: 'Elf saloon', sub: 'Hot chocolate for cowboys, milk for horses' } },
     { id: 'fort', values: { text: 'Elf fort', sub: 'No entry without a snowball' } },
     { id: 'atterrissage', values: { text: 'Landing zone', sub: 'Skydivers only: aim for the center!' } },
     { id: 'peche', values: { text: 'Fishing in the sink', sub: 'One candy per fish, no more!' } },
@@ -976,6 +989,7 @@ export const FORM_PRESETS = {
     { id: 'pirates', values: { title: 'Pirate treasure hunt', step: 'Clue #', clues: 'Ahoy, matey! Your map starts where the boots are kept.\nThe captain hid the second clue near the bath boat: look by the bathtub.\nThree steps to the big chest: open the cupboard where the toys sleep.\nThe mystery island is where you sleep: slide your hand under the blanket.\nLast clue! The treasure is hidden near the kitchen table, where pirates eat.', final: 'You did it, sailor! The captain’s treasure is yours!' } },
   ],
   recherche: [
+    { id: 'cowboy', values: { subtitle: 'Train bandits!', elf: 'The Sock Gang', seen: 'near the train tracks, at sundown', traits: 'bandana over the nose, hat too big, pockets full of chocolate coins', reward: 'a deputy sheriff star', warning: 'If you see them, tell the elf sheriff right away!', stamp: 'North Pole Sheriff’s Office' } },
     { id: 'biscuits', values: { subtitle: 'Cookie thief!', elf: 'Unknown suspect', seen: 'by the cookie plate, at midnight', traits: 'crumbs everywhere, a milk mustache', reward: 'the last cookie (if there’s one left)', warning: 'If you see the thief, tell the detective elf right away!' } },
     { id: 'chocolat', values: { subtitle: 'Chocolate thief!', elf: 'Unknown suspect', seen: 'near the chocolate vault, at midnight sharp', traits: 'sticky fingers, chocolate mustache, tiptoes everywhere', reward: 'the last chocolate (if any is left)', warning: 'Dangerous to chocolates. If you spot the thief, warn the secret agent right away!', stamp: 'North Pole Secret Agency' } },
     { id: 'cambrioleur', values: { subtitle: 'Kitchen burglar!', elf: 'The Masked Elf', seen: 'by the toy chest, at midnight sharp', traits: 'black mask, bag over the shoulder, noisy striped socks', reward: 'all the loot (chocolates)', warning: 'He runs like lightning: tell the stuffed animal police right away!', stamp: 'North Pole Police' } },
@@ -1006,6 +1020,7 @@ export const FORM_PRESETS = {
     { id: 'retablissement', values: { title: 'PAMPERING COUPON', lead: 'Good for:', items: 'A hug that fixes things\nA hot soup\nA cartoon in bed\nAn extra story\nA cold fruit juice\nA magic kiss\nA peaceful nap\nA colorful bandage\nPick tomorrow’s game\nA surprise from the elf', closing: 'Valid until fully recovered', fine: 'Paid back in smiles.' } },
   ],
   diplome: [
+    { id: 'sherif', values: { title: 'STAR', subtitle: 'of deputy sheriff', to: 'The bravest cowboy', text: 'For following the bandits’ trail, finding the chocolate gold and bringing peace back to Elf Town.', date: 'Given at the sheriff’s office', sign1: 'The elf sheriff', sign2: 'Santa Claus' } },
     { id: 'boulesneige', values: { title: 'DIPLOMA', subtitle: 'of snowball champion', to: 'The best thrower in the house', text: 'For aiming true, dodging every snowball and bravely defending the fort during the great North Pole battle.', date: 'Given at the elf fort', sign1: 'The elf referee', sign2: 'Santa Claus' } },
     { id: 'parachutiste', values: { title: 'WINGS', subtitle: 'of skydiver', to: 'The bravest skydiver', text: 'For jumping without a shiver, opening the parachute on time and landing right on the target, to the applause of the stuffed animals.', date: 'Given at the North Pole Flying Club', sign1: 'The elf instructor', sign2: 'Santa Claus' } },
     { id: 'heros', values: { title: 'DIPLOMA', subtitle: 'of superhero', to: 'The superhero of the house', text: 'For saving snack time, protecting every stuffed animal and showing extraordinary courage all through December.', date: 'Given at the North Pole superhero school', sign1: 'Super Elf', sign2: 'The school principal' } },
