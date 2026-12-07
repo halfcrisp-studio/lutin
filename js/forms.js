@@ -32,7 +32,8 @@ import { mulberry32 } from './color.js';
 //  takes the look in use, so every universe works) · style: size ratio and space before
 //  each field (in lines of the base size) · centered / left / right: fields that ignore
 //  the chosen alignment · icons: a small drawing in front of a field · photo: how big the
-//  picture is (share of the height, width / height) · set: a sheet of different cards,
+//  picture is (share of the height, width / height), or true when the template's own
+//  design frames the elf's photo (the photo is then offered under its fields) · set: a sheet of different cards,
 //  one per line of a field (coupons, place cards, treasure hunt clues); its cards(values,
 //  { state, prepare }) may also use the app (the album) · dynamic: fields whose example is
 //  computed from the app (the plan, the shopping list) · choices: fields picked from a
@@ -136,6 +137,7 @@ export const FORMS = {
   adoption: {
     group: 'lutin',
     design: 'certificate',
+    photo: true,
     fields: ['title', 'office', 'number', 'elf', 'family', 'date', 'promises', 'sign1', 'sign2'],
     multiline: ['promises'],
     elves: false,
@@ -149,6 +151,7 @@ export const FORMS = {
   recherche: {
     group: 'scene',
     design: 'wanted',
+    photo: true,
     fields: ['title', 'subtitle', 'elf', 'seen', 'traits', 'reward', 'warning', 'stamp', 'paper'],
     choices: { paper: ['vieux', 'sans'] },
     multiline: ['traits', 'warning'],
@@ -230,6 +233,7 @@ export const FORMS = {
   gazette: {
     group: 'scene',
     design: 'newspaper',
+    photo: true,
     fields: ['name', 'price', 'headline', 'caption', 'article', 'weather', 'ads'],
     multiline: ['article', 'ads'],
     elves: false,
