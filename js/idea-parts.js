@@ -7,13 +7,34 @@ import { IDEA_THEMES, KIT_THEME, fold, searchIdeas } from './toolbox.js';
 import { FORM_PRESETS } from './content.js';
 import { MODEL_ICONS } from './tools-ui.js';
 import { goTo } from './nav.js';
+import { universePatch } from './universes.js';
+import { pickLook, slotOf, startLook } from './looks.js';
+import { fillsSheet, sceneStates } from './document.js';
+import { printDocs } from './output.js';
 
-/** Open a template (toolbox > Modèles) filled with one of its presets: the poster of a scene, its cards… */
+/**
+ * Open a template (toolbox > Modèles) filled with one of its presets: the poster of a scene, its
+ * cards… in the theme of the idea (applied; offered again if the look is changed afterwards).
+ */
 export function openPrintable(form, presetId, universe = null) {
   Object.assign(KIT_THEME, { form, universe });
   const preset = FORM_PRESETS[form]?.find((p) => p.id === presetId);
   const forms = preset ? { ...state.forms, [form]: { ...(state.forms[form] || {}), ...preset.values } } : state.forms;
-  goTo({ mode: 'tools', toolsTab: 'models', formId: form, forms, card: 0 }, { scroll: true });
+  goTo({ mode: 'tools', toolsTab: 'models', formId: form, forms, card: 0, ...(universe ? universePatch(universe) : {}) }, { scroll: true });
+}
+
+/** The papers of a kit as documents to print: each template with its preset, its own look in the theme of the idea, all its cards. */
+function kitDocs(idea) {
+  const theme = IDEA_THEMES[idea.id];
+  const notesLook = slotOf(state) === 'note' ? pickLook(state) : state.looks?.note || pickLook(state);
+  return idea.print.map(([form, presetId]) => {
+    const preset = FORM_PRESETS[form]?.find((p) => p.id === presetId);
+    const look = slotOf(state) === form ? pickLook(state) : state.looks?.[form] || startLook(form, { ...state, ...notesLook });
+    const forms = { ...state.forms, [form]: { ...(state.forms[form] || {}), ...(preset?.values || {}) } };
+    const s = { ...state, ...look, ...(theme ? universePatch(theme) : {}), mode: 'tools', toolsTab: 'models', formId: form, forms, card: 0 };
+    const states = sceneStates(s);
+    return { states, format: s.format, fill: fillsSheet(s) && states.length === 1 };
+  });
 }
 
 /**
@@ -22,6 +43,7 @@ export function openPrintable(form, presetId, universe = null) {
  */
 export function printLinks(idea) {
   if (!idea?.print?.length) return '';
+  const message = h('p', { class: 'hint', role: 'status' });
   return h(
     'div',
     { class: 'idea-print' },
@@ -36,6 +58,9 @@ export function printLinks(idea) {
         return h('button', { type: 'button', class: 'btn', onclick: () => openPrintable(form, preset, IDEA_THEMES[idea.id]) }, icon(MODEL_ICONS[form] || 'printer'), label);
       }),
     ),
+    // The whole kit in one print, each paper on its own sheets.
+    idea.print.length > 1 ? h('div', { class: 'row wrap' }, h('button', { type: 'button', class: 'btn btn-strong', onclick: () => (message.textContent = printDocs(kitDocs(idea)) ? '' : t('batch.wait')) }, icon('printer'), t('ideas.print.all', { n: idea.print.length }))) : null,
+    message,
   );
 }
 

@@ -5,10 +5,10 @@
 //  - Toolbox: key letters, templates with fields (see forms.js) and calendar reminders.
 import { EXCUSES, IDEAS, LETTERS, MATERIALS } from './content.js';
 import { renderTemplate } from './templates.js';
-import { LAST_NIGHT, arrivalOf, dayKeyOf, planDay } from './season.js';
+import { arrivalOf, dayKeyOf, lastNight, planDay } from './season.js';
 
 export { EXCUSES, IDEAS, LETTERS, MATERIALS };
-// The theme that suits each idea's kit: its papers open with a one-tap offer to apply it (never forced).
+// The theme that suits each idea's kit: its papers open in it (and offer it again if the look is changed).
 export const IDEA_THEMES = {
   lave: 'lave', 'alerte-toxique': 'toxique', 'salle-de-bain-contaminee': 'toxique', 'crottes-invasion': 'caca', 'musee-caca': 'caca',
   'invasion-canards': 'canards', 'lasers-espion': 'espion', 'ballons-partout': 'ballons', 'bebes-lutins': 'bebes',
@@ -22,6 +22,7 @@ export const IDEA_THEMES = {
   'petite-souris-lutin': 'souris', 'potager-lutin': 'jardin', 'jour-grognon': 'grognon', 'tempete-neige': 'neige',
   'atelier-pere-noel': 'perenoel', 'boulangerie-pain-epices': 'painepices', 'anniversaire-lutin': 'anniversaire',
   'soiree-pyjama-lutin': 'pyjama', 'journee-deguisements': 'deguisee', 'grosse-boum': 'boum', 'kit-bon-retablissement': 'retablissement',
+  'bataille-boules-neige': 'boulesneige', 'saut-parachute': 'aviateur', 'avion-papier': 'aviateur',
 };
 // The theme offered for the template opened from an idea (set when a paper of a kit is opened).
 export const KIT_THEME = { form: null, universe: null };
@@ -119,12 +120,13 @@ export function toolMessage(state, item = toolItem(state)) {
 const pad = (n) => String(n).padStart(2, '0');
 const escapeText = (s) => String(s).replace(/\\/g, '\\\\').replace(/;/g, '\\;').replace(/,/g, '\\,').replace(/\n/g, '\\n');
 
-/** One daily reminder from the elf's arrival (or today) to 24 December, at `hour`. */
-export function remindersIcs({ hour = 21, now = new Date(), arrival, title, description, url }) {
-  const year = now.getMonth() === 11 && now.getDate() > LAST_NIGHT ? now.getFullYear() + 1 : now.getFullYear();
+/** One daily reminder from the elf's arrival (or today) to its departure (24 or 25 December), at `hour`. */
+export function remindersIcs({ hour = 21, now = new Date(), arrival, departure, title, description, url }) {
+  const last = lastNight({ departure });
+  const year = now.getMonth() === 11 && now.getDate() > last ? now.getFullYear() + 1 : now.getFullYear();
   const first = year === now.getFullYear() ? Math.max(arrivalOf({ arrival }), dayKeyOf(now) ?? -Infinity) : arrivalOf({ arrival });
   const start = new Date(year, 11, first);
-  const count = LAST_NIGHT - first + 1;
+  const count = last - first + 1;
   const day = `${start.getFullYear()}${pad(start.getMonth() + 1)}${pad(start.getDate())}`;
   const stamp = `${now.getUTCFullYear()}${pad(now.getUTCMonth() + 1)}${pad(now.getUTCDate())}T${pad(now.getUTCHours())}${pad(now.getUTCMinutes())}00Z`;
   const lines = [

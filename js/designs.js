@@ -520,13 +520,17 @@ function wanted(state, page, ink, v) {
   const s = sheet(page, 1000, 1414);
   const accent = ink.lines[0];
   const elf = getDecorSet(state.decorSet).icons[0] || 'star';
-  // The old paper, darker at its torn edges, with a few stains.
-  [[0, 11], [12, 23], [30, 37]].forEach(([inset, seed], i) => s.shape(tornEdge(18, 18, 964, 1378, inset, seed), { fill: PAPER[i] }));
-  const rng = mulberry32(41);
-  for (let i = 0; i < 6; i++) {
-    // A soft stain: darker in its middle, fading out.
-    const [sx, sy, sr] = [130 + rng() * 740, 150 + rng() * 1120, 40 + rng() * 80];
-    for (let j = 0; j < 5; j++) s.circle(sx, sy, sr * (1 - j * 0.18), { fill: '#9b6f35', alpha: 0.018 });
+  // The old paper, darker at its torn edges, with a few stains; without it (to spare the ink, or
+  // on kraft paper) only its torn outline.
+  if (v('paper') === 'sans') s.shape(tornEdge(18, 18, 964, 1378, 0, 11), { stroke: INK_SOFT, w: 2.5 });
+  else {
+    [[0, 11], [12, 23], [30, 37]].forEach(([inset, seed], i) => s.shape(tornEdge(18, 18, 964, 1378, inset, seed), { fill: PAPER[i] }));
+    const rng = mulberry32(41);
+    for (let i = 0; i < 6; i++) {
+      // A soft stain: darker in its middle, fading out.
+      const [sx, sy, sr] = [130 + rng() * 740, 150 + rng() * 1120, 40 + rng() * 80];
+      for (let j = 0; j < 5; j++) s.circle(sx, sy, sr * (1 - j * 0.18), { fill: '#9b6f35', alpha: 0.018 });
+    }
   }
   // The nail it hangs from.
   s.circle(500, 62, 12, { fill: '#5b4630' });

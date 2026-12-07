@@ -149,7 +149,8 @@ export const FORMS = {
   recherche: {
     group: 'scene',
     design: 'wanted',
-    fields: ['title', 'subtitle', 'elf', 'seen', 'traits', 'reward', 'warning', 'stamp'],
+    fields: ['title', 'subtitle', 'elf', 'seen', 'traits', 'reward', 'warning', 'stamp', 'paper'],
+    choices: { paper: ['vieux', 'sans'] },
     multiline: ['traits', 'warning'],
     elves: false,
     kids: false,
@@ -314,7 +315,7 @@ export const FORMS = {
     centered: [],
   },
   listenoel: {
-    group: 'noel',
+    group: 'plans',
     design: 'wishList',
     // The words printed on the list can be changed; the name, the age and the wishes may be typed or left for the child's hand.
     // The name, the age, the "I was" boxes and the drawing frame can also be left out entirely.
@@ -785,7 +786,6 @@ export const FORM_IDS = Object.keys(FORMS);
 // look and links; the members of a family sit in the same group.
 export const FORM_FAMILIES = {
   certificats: ['adoption', 'diplome'],
-  bonsdefis: ['bons', 'defis'],
   lettres: ['lettrepn', 'reponsepn', 'lettrelutin', 'minilettre'],
   affiches: ['affiche', 'recherche', 'panneau', 'bandeau'],
   tickets: ['ticket', 'cartons'],
@@ -793,8 +793,8 @@ export const FORM_FAMILIES = {
   enigmes: ['code', 'rebus', 'motsmeles', 'labyrinthe'],
   cartesjeu: ['tupreferes', 'blagues'],
   coloriages: ['coloriage', 'calendrier'],
-  souvenirs: ['album', 'souvenirs', 'livret', 'rapport'],
-  listes: ['liste', 'courses'],
+  souvenirs: ['album', 'souvenirs', 'livret'],
+  listes: ['liste', 'listenoel', 'courses'],
   decoupages: ['dalles', 'taches'],
 };
 

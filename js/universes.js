@@ -15,6 +15,7 @@ export const UNIVERSES = [
   u('neige', 'noel', 'givre', 'cinzel', 'flocons', 'scatter', true, 'double'),
   u('painepices', 'noel', 'pain', 'chewy', 'bonbons', 'corners', true, 'dots'),
   u('grognon', 'noel', 'grognon', 'freckle', 'grognon', 'corners', true, 'simple'),
+  u('boulesneige', 'noel', 'boulesneige', 'bangers', 'boulesneige', 'scatter', true, 'dots'),
 
   u('halloween', 'saisons', 'halloween', 'freckle', 'halloween', 'scatter', true, 'dots'),
   u('paques', 'saisons', 'paques', 'sniglet', 'paques', 'corners', true, 'festive'),
@@ -47,6 +48,7 @@ export const UNIVERSES = [
   u('espion', 'aventure', 'espion', 'elite', 'espion', 'corners', true, 'double'),
   u('lave', 'aventure', 'lave', 'bungee', 'lave', 'edges', true, 'candy'),
   u('toxique', 'aventure', 'toxique', 'bungee', 'toxique', 'corners', true, 'candy'),
+  u('aviateur', 'aventure', 'aviateur', 'righteous', 'aviateur', 'scatter', true, 'double'),
 
   u('magie', 'heros', 'magie', 'hennypenny', 'magie', 'corners', true, 'double'),
   u('princesse', 'heros', 'princesse', 'yeseva', 'conte', 'corners', true, 'festive'),

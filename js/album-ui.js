@@ -6,7 +6,7 @@ import { t, locale } from './i18n.js';
 import { h, icon, onSync } from './dom.js';
 import { state, update } from './state.js';
 import { planIdea } from './plan.js';
-import { LAST_NIGHT, MAX_NIGHTS, arrivalOf, dayDate, inSeason, newSeasonDue, nightNumber, tonightDay } from './season.js';
+import { FIRST_ARRIVAL, MAX_NIGHTS, arrivalOf, dayDate, inSeason, newSeasonDue, nightNumber, tonightDay } from './season.js';
 import { albumImage, albumKey, albumNights, onAlbumChange, removeAlbumPhoto, setAlbumPhoto } from './album.js';
 import { pastSeasons, switchSeason } from './season-archive.js';
 import { goTo } from './nav.js';
@@ -33,7 +33,7 @@ function nightsGrid() {
   const drawn = new Map();
   // A button for every night the elf may stay; those before the arrival are hidden.
   const cells = Array.from({ length: MAX_NIGHTS }, (_, i) => {
-    const day = LAST_NIGHT - MAX_NIGHTS + 1 + i;
+    const day = FIRST_ARRIVAL + i;
     const thumb = h('canvas', { class: 'album-thumb', width: 96, height: 96, 'aria-hidden': 'true' });
     const number = h('span', { class: 'plan-n' });
     const b = h('button', { type: 'button', class: 'plan-night album-night', onclick: () => update({ albumNight: day }) }, thumb, number);

@@ -3,7 +3,7 @@
 // after "#" (compressed): nothing goes through a server. Opening it asks before replacing.
 import { decodeSnapshot, encodeSnapshot } from './share.js';
 import { sanitizeMyIdeas, sanitizePlan, state, update } from './state.js';
-import { FIRST_ARRIVAL, LAST_ARRIVAL } from './season.js';
+import { DEPARTURES, FIRST_ARRIVAL, LAST_ARRIVAL } from './season.js';
 import { t } from './i18n.js';
 
 /** The link that carries the plan. */
@@ -12,6 +12,7 @@ export async function planLink(s = state) {
   const payload = {
     v: 1,
     arrival: s.arrival,
+    departure: s.departure,
     plan: s.plan || {},
     done: (s.doneIdeas || []).filter((id) => used.has(id)),
     shop: s.shopDone || [],
@@ -30,6 +31,7 @@ export function planPatch(p, s = state) {
   const patch = { plan, doneIdeas: [...new Set([...(s.doneIdeas || []), ...strings(p.done)])], shopDone: strings(p.shop), myIdeas };
   // The same arrival day as the parent who sent it (older links have none).
   if (Number.isInteger(p.arrival) && p.arrival >= FIRST_ARRIVAL && p.arrival <= LAST_ARRIVAL) patch.arrival = p.arrival;
+  if (DEPARTURES.includes(p.departure)) patch.departure = p.departure;
   return patch;
 }
 

@@ -8,7 +8,7 @@ import { OCCASIONS, OCCASION_THEME, exampleInvitation } from './invitation.js';
 import { UNIVERSES, universePatch } from './universes.js';
 import { FORM_IDS, getForm } from './forms.js';
 import { IDEAS_TABS, MATERIALS, TOOLS_TABS } from './toolbox.js';
-import { DEFAULT_ARRIVAL, FIRST_ARRIVAL, LAST_ARRIVAL, isDayKey, nightCount } from './season.js';
+import { DEFAULT_ARRIVAL, DEPARTURES, FIRST_ARRIVAL, LAST_ARRIVAL, LAST_NIGHT, LATEST_NIGHT, isDayKey, nightCount } from './season.js';
 import { SLOTS, pickLook, slotOf, splitLook, startLook } from './looks.js';
 
 export { slotOf };
@@ -50,6 +50,7 @@ export const DEFAULTS = {
   plan: {}, // day of the night (see season.js) -> idea
   planNight: null, // the night shown in the plan, by its day
   arrival: DEFAULT_ARRIVAL, // the day the elf arrives (1 = 1 December, 0 or less = end of November)
+  departure: LAST_NIGHT, // the elf leaves on the night of the 24th, or on the morning of the 25th (25)
   season: new Date().getFullYear(), // the year of the December the plan and the album belong to
   seasons: {}, // past seasons put aside: { 2025: { arrival, plan, albumNotes, doneIdeas, shopDone } }
   seasonAsked: null, // the year the new season was last offered (asked once a year)
@@ -100,13 +101,13 @@ export function sanitizeMyIdeas(v) {
 /** The plan: day of the night -> idea id, only for the days a night can have (see season.js). */
 export function sanitizePlan(v) {
   const plan = {};
-  if (v && typeof v === 'object') for (let d = FIRST_ARRIVAL; d <= 24; d++) if (typeof v[d] === 'string' && v[d]) plan[d] = v[d].slice(0, 40);
+  if (v && typeof v === 'object') for (let d = FIRST_ARRIVAL; d <= LATEST_NIGHT; d++) if (typeof v[d] === 'string' && v[d]) plan[d] = v[d].slice(0, 40);
   return plan;
 }
 /** A short legend per night of the album, by the day of the night. */
 function sanitizeAlbumNotes(v) {
   const notes = {};
-  if (v && typeof v === 'object') for (let d = FIRST_ARRIVAL; d <= 24; d++) if (typeof v[d] === 'string' && v[d].trim()) notes[d] = v[d].replace(/\s+/g, ' ').trim().slice(0, 80);
+  if (v && typeof v === 'object') for (let d = FIRST_ARRIVAL; d <= LATEST_NIGHT; d++) if (typeof v[d] === 'string' && v[d].trim()) notes[d] = v[d].replace(/\s+/g, ' ').trim().slice(0, 80);
   return notes;
 }
 const isArrival = (v) => Number.isInteger(v) && v >= FIRST_ARRIVAL && v <= LAST_ARRIVAL;
@@ -223,6 +224,7 @@ function sanitize(s) {
     plan: sanitizePlan(s.plan),
     planNight: dayOrNull(s.planNight),
     arrival: isArrival(s.arrival) ? s.arrival : DEFAULT_ARRIVAL,
+    departure: DEPARTURES.includes(s.departure) ? s.departure : LAST_NIGHT,
     season: isYear(s.season) ? s.season : d.season,
     seasons: sanitizeSeasons(s.seasons),
     seasonAsked: isYear(s.seasonAsked) ? s.seasonAsked : null,
@@ -316,7 +318,7 @@ export function update(patch) {
     Object.assign(state, next);
   }
   Object.assign(state, lookPatch);
-  if ('arrival' in patch) textValues();
+  if ('arrival' in patch || 'departure' in patch) textValues();
   for (const fn of listeners) fn(state, patch);
   clearTimeout(saveTimer);
   saveTimer = setTimeout(saveNow, 300);

@@ -58,6 +58,8 @@ export const DECOR_SETS = [
   { id: 'camping', icons: ['tent', 'campfire', 'moon-star', 'tree-pine', 'backpack', 'compass', 'flashlight', 'footprints'] },
   { id: 'spa', icons: ['bath', 'lotus', 'droplets', 'candle', 'towel-rolled', 'cucumber', 'leaf', 'sparkles'] },
   { id: 'coiffure', icons: ['scissors', 'comb', 'hair-brush', 'hair-dryer', 'hair-spray', 'mirror-round', 'barber-pole', 'sparkles'] },
+  { id: 'boulesneige', icons: ['snowman', 'mitten', 'snow-fort', 'snowflake', 'igloo', 'snow-angel', 'cloud-snow', 'trophy'] },
+  { id: 'aviateur', icons: ['biplane', 'parachute', 'plane', 'aviator-goggles', 'cloud', 'paper-plane-toy', 'compass', 'helicopter'] },
 ];
 export const FRAME_STYLES = ['candy', 'simple', 'double', 'dots', 'festive', 'damier', 'vichy', 'traces'];
 export const PLACEMENTS = ['corners', 'edges', 'scatter'];

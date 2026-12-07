@@ -1,33 +1,39 @@
 // The elf season: the December it belongs to, the day the elf arrives and its nights, up to the
-// night of 24 December when it flies home. Pure logic on a state-like object `s` (its `season`
+// night of 24 December when it flies home (or the morning of the 25th, one more night, if the
+// family chooses so). Pure logic on a state-like object `s` (its `season`
 // and `arrival`), so the screens, the papers and the tests share it.
 //
-// A night is kept by its DAY ("day key"): the day of December (1 to 24), and 0 or less for the
+// A night is kept by its DAY ("day key"): the day of December (1 to 25), and 0 or less for the
 // end of November (0 = 30 November, -9 = 21 November). The plan, the album and their captions are
 // stored by day, so a plan made for 1 to 24 December keeps its meaning whatever the arrival day,
 // and moving the arrival later only hides the nights before it (nothing is deleted). The number
 // the family sees ("night 3") counts from the arrival.
 
-export const LAST_NIGHT = 24; // the elf flies home on the night of 24 December
+export const LAST_NIGHT = 24; // the elf flies home on the night of 24 December…
+export const LATEST_NIGHT = 25; // …or on the morning of the 25th
+export const DEPARTURES = [LAST_NIGHT, LATEST_NIGHT];
 export const FIRST_ARRIVAL = -10; // 20 November: the earliest arrival offered
 export const LAST_ARRIVAL = 20; // 20 December: the latest one (five nights at least)
 export const DEFAULT_ARRIVAL = 1;
-export const MAX_NIGHTS = LAST_NIGHT - FIRST_ARRIVAL + 1;
+export const MAX_NIGHTS = LATEST_NIGHT - FIRST_ARRIVAL + 1;
 
 /** A day that a night can be kept under (whatever the arrival chosen today). */
-export const isDayKey = (day) => Number.isInteger(day) && day >= FIRST_ARRIVAL && day <= LAST_NIGHT;
+export const isDayKey = (day) => Number.isInteger(day) && day >= FIRST_ARRIVAL && day <= LATEST_NIGHT;
 
 /** The day the elf arrives. */
 export const arrivalOf = (s) => (Number.isInteger(s?.arrival) && s.arrival >= FIRST_ARRIVAL && s.arrival <= LAST_ARRIVAL ? s.arrival : DEFAULT_ARRIVAL);
 
+/** The last night of the season: the 24th, or the 25th when the elf leaves on Christmas morning. */
+export const lastNight = (s) => (s?.departure === LATEST_NIGHT ? LATEST_NIGHT : LAST_NIGHT);
+
 /** How many nights the elf stays (24 when it arrives on 1 December). */
-export const nightCount = (s) => LAST_NIGHT - arrivalOf(s) + 1;
+export const nightCount = (s) => lastNight(s) - arrivalOf(s) + 1;
 
 /** The days of the nights of the season, in order. */
 export const seasonDays = (s) => Array.from({ length: nightCount(s) }, (_, i) => arrivalOf(s) + i);
 
 /** Is this day one of the nights of the season (with the arrival chosen)? */
-export const inSeason = (s, day) => Number.isInteger(day) && day >= arrivalOf(s) && day <= LAST_NIGHT;
+export const inSeason = (s, day) => Number.isInteger(day) && day >= arrivalOf(s) && day <= lastNight(s);
 
 /** The number of a night as the family sees it: 1 on the night the elf arrives. */
 export const nightNumber = (s, day) => day - arrivalOf(s) + 1;
@@ -38,10 +44,10 @@ export const seasonOf = (s, now = new Date()) => (Number.isInteger(s?.season) ? 
 /** The date of a night of the season. */
 export const dayDate = (s, day, now = new Date()) => new Date(seasonOf(s, now), 11, day);
 
-/** The day key of a date (null outside 20 November – 24 December). */
+/** The day key of a date (null outside 20 November – 25 December). */
 export function dayKeyOf(date) {
   const d = date.getDate();
-  if (date.getMonth() === 11) return d <= LAST_NIGHT ? d : null;
+  if (date.getMonth() === 11) return d <= LATEST_NIGHT ? d : null;
   if (date.getMonth() === 10 && d - 30 >= FIRST_ARRIVAL) return d - 30;
   return null;
 }
@@ -54,8 +60,9 @@ export function dayKeyOf(date) {
 export function seasonInfo(s, now = new Date()) {
   const day = dayKeyOf(now);
   if (day === null || !inSeason(s, day)) return null;
-  const phase = day === arrivalOf(s) ? 'arrival' : day === LAST_NIGHT ? 'departure' : 'during';
-  return { day, n: nightNumber(s, day), total: nightCount(s), left: LAST_NIGHT - day, phase };
+  const phase = day === arrivalOf(s) ? 'arrival' : day === lastNight(s) ? 'departure' : 'during';
+  // left: the nights before Christmas (0 on Christmas Eve).
+  return { day, n: nightNumber(s, day), total: nightCount(s), left: Math.max(0, LAST_NIGHT - day), phase };
 }
 
 /** Tonight's day during the season, the night of the arrival otherwise. */

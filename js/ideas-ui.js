@@ -29,8 +29,10 @@ function seasonLine() {
       info.phase === 'arrival'
         ? t('season.arrival')
         : info.phase === 'departure'
-          ? t('season.departure')
-          : info.left === 1
+          ? t(info.day > 24 ? 'season.departure.morning' : 'season.departure')
+          : info.left === 0
+            ? t('season.eve', { day: info.n })
+            : info.left === 1
             ? t('season.last', { day: info.n })
             : t('season.during', { day: info.n, left: info.left });
     letter = { arrival: 'arrivee', departure: 'depart' }[info.phase] || null;

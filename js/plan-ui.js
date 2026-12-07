@@ -2,12 +2,12 @@
 // night, the shopping list it brings, and the prints (the next seven nights, the plan, the list).
 // Nights are kept by their day (see season.js); the family sees their number.
 import { t, locale } from './i18n.js';
-import { h, icon, onSync, toggle } from './dom.js';
+import { h, icon, onSync, segmented, toggle } from './dom.js';
 import { state, update } from './state.js';
 import { editButton } from './box-ui.js';
 import { badges, heartButton, ideaPickerDialog, printLinks } from './idea-parts.js';
 import { doneCount, fillPlan, otherIdeaFor, planIdea, plannedCount, shoppingList } from './plan.js';
-import { ARRIVAL_DAYS, LAST_NIGHT, MAX_NIGHTS, arrivalOf, dayDate, inSeason, nightNumber, planDay, seasonDays, seasonInfo, tonightDay } from './season.js';
+import { ARRIVAL_DAYS, DEPARTURES, FIRST_ARRIVAL, MAX_NIGHTS, arrivalOf, dayDate, inSeason, nightNumber, planDay, seasonDays, seasonInfo, tonightDay } from './season.js';
 import { batchStates } from './document.js';
 import { printBatch } from './output.js';
 import { goTo } from './nav.js';
@@ -43,12 +43,26 @@ function arrivalField() {
   return h('label', { class: 'field' }, h('span', { class: 'field-label' }, t('plan.arrival')), select, h('span', { class: 'hint' }, t('plan.arrival.hint')));
 }
 
+/** When the elf leaves: on the night of the 24th, or on the morning of the 25th (one more night). */
+function departureField() {
+  return h(
+    'div',
+    { class: 'field' },
+    h('span', { class: 'field-label' }, t('plan.departure')),
+    segmented(
+      DEPARTURES.map((day) => ({ value: day, label: t(`plan.departure.${day}`) })),
+      () => state.departure,
+      (day) => update({ departure: day, planNight: null }),
+    ),
+  );
+}
+
 /** The nights as buttons, numbered from the arrival: planned, done, and tonight marked. */
 function nightsGrid() {
   const grid = h('div', { class: 'plan-grid', role: 'group' });
   // A button for every night the elf may stay; those before the arrival are hidden.
   const cells = Array.from({ length: MAX_NIGHTS }, (_, i) => {
-    const day = LAST_NIGHT - MAX_NIGHTS + 1 + i;
+    const day = FIRST_ARRIVAL + i;
     const number = h('span', { class: 'plan-n' });
     const b = h('button', { type: 'button', class: 'plan-night', onclick: () => update({ planNight: day }) }, number, h('span', { class: 'plan-mark', 'aria-hidden': 'true' }));
     grid.append(b);
@@ -183,6 +197,7 @@ export function planPanel() {
     'div',
     { class: 'tool-panel' },
     arrivalField(),
+    departureField(),
     summary,
     nightsGrid(),
     h(

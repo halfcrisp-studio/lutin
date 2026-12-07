@@ -69,6 +69,8 @@ export const PALETTES = [
   { id: 'cinema', group: 'universe', colors: ['#B71C1C', '#212121', '#9C7A00', '#6A1B9A'] },
   { id: 'camping', group: 'universe', colors: ['#E65100', '#2E7D32', '#5D4037', '#1A237E'] },
   { id: 'spa', group: 'universe', colors: ['#00838F', '#00796B', '#7B1FA2', '#8D6E63'] },
+  { id: 'boulesneige', group: 'universe', colors: ['#1565C0', '#C62828', '#00838F', '#37474F'] },
+  { id: 'aviateur', group: 'universe', colors: ['#0D47A1', '#6D4C41', '#C62828', '#33691E'] },
   { id: 'coiffure', group: 'universe', colors: ['#C2185B', '#6A1B9A', '#00838F', '#212121'] },
 ];
 

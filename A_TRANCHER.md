@@ -2,33 +2,27 @@
 
 Ce qui demande un œil ou une décision. Le tranché est dans [DECISIONS.md](DECISIONS.md).
 
+## QCM du 07/12 et deux thèmes : choix provisoires à valider
+1. **Bataille de boules de neige rangée dans Noël** (à côté de « Neige ») et **Aviateurs et parachutistes dans Aventures** ; noms, couleurs et dessins choisis par moi.
+2. **Textes à relire** : les deux idées-kits nouvelles, les invitations anniversaire, fête déguisée et boum, et les papiers des 32 idées simples (écrits d’un jet, FR et EN).
+3. **« Tout imprimer »** : seulement quand le kit a deux papiers ou plus ; une seule impression enchaîne toutes les feuilles (à essayer sur un vrai téléphone : beaucoup de feuilles d’un coup).
+4. **Départ le 25** : le choix « La nuit du 24 / Le 25 au matin » est sous la date d’arrivée et vaut pour toutes les saisons suivantes.
+
 ## Sept thèmes, découpages et kits (07/12) : choix provisoires à valider
-1. **« Thème toi »** : j’ai lu « thème caca » (nom : « Caca et prout »). Dis-moi si c’était autre chose.
-2. **Kits à relire** : une quarantaine d’idées nouvelles (et une vingtaine étoffées) avec leurs textes FR et EN (blagues du lutin, affiches, cartons) écrites d’un jet, jamais relues par le joueur ; les rendus ont été regardés en navigateur de test seulement. À imprimer pour de vrai : dalles de lave (taille, tenue au sol), taches et crottes (découpe, collage au mur).
-3. **Kit en un clic** : chaque papier d’un kit s’ouvre séparément ; faut-il un bouton « tout imprimer » qui enchaîne les papiers du kit ?
-4. **Thème appliqué ou proposé** : un papier ouvert depuis une idée *propose* le thème (un toucher). Faut-il l’appliquer d’office ?
-5. **Idées sans kit** : les 51 idées simples (pêche dans l’évier, lait vert…) n’ont toujours pas de papier ; à compléter si tu veux.
-6. **Parcours automatisés** `dev/e2e/flows*.js` : ils cherchent encore l’ancienne navigation (`.mode-tools`, `.mode-invite`) et échouent avant les vérifications ; à remettre à jour (seuls `dev/tests.html` et `runtests.js` servent de garde pour l’instant).
+1. **Kits à relire** : une quarantaine d’idées nouvelles (et une vingtaine étoffées) avec leurs textes FR et EN (blagues du lutin, affiches, cartons) écrites d’un jet, jamais relues par le joueur ; les rendus ont été regardés en navigateur de test seulement. À imprimer pour de vrai : dalles de lave (taille, tenue au sol), taches et crottes (découpe, collage au mur).
+2. **Parcours automatisés** `dev/e2e/flows*.js` : ils cherchent encore l’ancienne navigation (`.mode-tools`, `.mode-invite`) et échouent avant les vérifications ; à remettre à jour (seuls `dev/tests.html` et `runtests.js` servent de garde pour l’instant).
 
 ## Catalogue rangé en familles (07/12) : choix provisoires à valider
-1. **Ce qui est regroupé** (voir DECISIONS.md) : faut-il séparer ou réunir autrement ? Par exemple Bons et défis, le rapport de mission dans les souvenirs, la liste de Noël laissée seule dans Noël plutôt que dans Listes.
-2. **Nom de la rangée de choix** : c'est le nom de la famille (« Lettres ») ; les modèles gardent leur nom complet.
-
-## Enveloppe à poster (06/12) : choix provisoires à valider
-1. **Rangée dans Noël** (à côté de la lettre au Père Noël, adresse d'exemple « Père Noël, Atelier des jouets, Pôle Nord ») plutôt que dans Pratique.
-2. **Intérieur décoré activé par défaut** (2 pages) ; le petit mot est imprimé deux fois, tête-bêche, sur la 2e page.
-3. **Expéditeur au dos** (sur le rabat du bas), pas en haut à gauche du devant.
-4. **Grand format** : en hauteur au départ (A4 entière, 21 × 29,7 cm) ; tampon « Fragile : lutin à l’intérieur » par défaut ; la classique reste le modèle proposé en premier.
+1. **Nom de la rangée de choix** : c'est le nom de la famille (« Lettres ») ; les modèles gardent leur nom complet.
 
 ## Saison et date d'arrivée (05/12) : choix provisoires à valider
-1. **Dates proposées** : arrivée du 20 novembre au 20 décembre (1er décembre par défaut), départ toujours la nuit du 24. Faut-il permettre un départ le 25 au matin ?
-2. **Noms qui suivent le nombre de soirs** : « Plan des 28 soirs », « Affiche des 28 nuits », « Les 28 nuits du lutin », « 28 cases à colorier » quand le lutin arrive le 27 novembre (24 par défaut, comme avant). Le calendrier à colorier suit aussi les soirs (une case par matin) au lieu de rester un calendrier de l'Avent à 24 cases.
-3. **Planning imprimé** : la case de chaque soir montre maintenant le jour de la semaine ET la date (« ven. 27 »), puisque le numéro du soir n'est plus forcément la date ; au-delà de 24 soirs, 5 colonnes de cases plus petites.
-4. **Nouvelle saison** : proposée une fois par an, à partir du 1er novembre ; « Plus tard » ne la redemande pas avant l'année suivante, mais l'album garde un bandeau « Commencer la saison … ». Les favoris, tes idées, l'historique, la photo du lutin et les looks ne changent pas d'une saison à l'autre.
+1. **Noms qui suivent le nombre de soirs** : « Plan des 28 soirs », « Affiche des 28 nuits », « Les 28 nuits du lutin », « 28 cases à colorier » quand le lutin arrive le 27 novembre (24 par défaut, comme avant). Le calendrier à colorier suit aussi les soirs (une case par matin) au lieu de rester un calendrier de l'Avent à 24 cases.
+2. **Planning imprimé** : la case de chaque soir montre maintenant le jour de la semaine ET la date (« ven. 27 »), puisque le numéro du soir n'est plus forcément la date ; au-delà de 24 soirs, 5 colonnes de cases plus petites.
+3. **Nouvelle saison** : proposée une fois par an, à partir du 1er novembre ; « Plus tard » ne la redemande pas avant l'année suivante, mais l'album garde un bandeau « Commencer la saison … ». Les favoris, tes idées, l'historique, la photo du lutin et les looks ne changent pas d'une saison à l'autre.
 
 ## Recentrage sur les lutins (02/12) : choix provisoires à valider
 Demandé par le joueur : « le site est exclusivement dédié aux lutins », le reste est mis de côté (peut-être ailleurs plus tard), les invitations restent mais ce sont les lutins qui invitent les enfants. Ce que j'ai choisi, à corriger si besoin :
-1. **Thèmes** : les 34 thèmes sont remis, avec leurs décors, leurs palettes et la carte de rétablissement ; confirmé par le joueur le 04/12 (« on reste sur les activités des lutins, mais de toutes leurs activités », anniversaire, Pâques et Halloween compris), plus les thèmes Fast-food, La grande course, Cuisine et Cache-cache : 38 thèmes. Les invitations de fête (anniversaire, pyjama, déguisée, boum) restent remplacées par celles des lutins : à trancher, faut-il les remettre ?
+1. **Thèmes** : les 34 thèmes sont remis, avec leurs décors, leurs palettes et la carte de rétablissement ; confirmé par le joueur le 04/12 (« on reste sur les activités des lutins, mais de toutes leurs activités », anniversaire, Pâques et Halloween compris), plus les thèmes Fast-food, La grande course, Cuisine et Cache-cache : 38 thèmes. Les invitations de fête sont revenues le 07/12, mais ce sont les lutins qui les organisent (voir DECISIONS.md).
 2. **Invitations des lutins** : six sorties, chacune avec son thème et ses exemples (« Les lutins vous invitent… au petit-déjeuner du Pôle Nord ! ») : petit-déjeuner du Pôle Nord, soirée cinéma, atelier biscuits, décorer le sapin, balade des illuminations, soirée pyjama. Signées par les lutins comme les mots, écrites pour un ou plusieurs lutins et enfants. **Une carte A5** (avant : A6, 4 par feuille), puisqu'on invite ses propres enfants. Plus de prénom ni d'âge : le parent écrit ce qu'il veut dans les champs.
 3. **Modèles** : la carte de rétablissement est mise de côté ; les étiquettes deviennent des étiquettes de lutin (« Pour… de la part des lutins », « Crottes de renne », « À ouvrir le 24 décembre ») au lieu des étiquettes d'école ; les chasses de Pâques et des pirates et la banderole « Joyeux anniversaire » sont retirées. L'ordonnance du Docteur Lutin et l'avis de recherche ne proposent plus de thème (ils prennent le look des mots).
 4. **Pour reprendre ce qui est encore mis de côté** (invitations de fête, banderole d'anniversaire, étiquettes d'école) : tout est dans l'historique Git, au repère `avant-recentrage-lutins`.
@@ -38,8 +32,7 @@ L'ordonnance et le ticket de cinéma ont leur vrai gabarit (voir DECISIONS.md). 
 
 ## Avis de recherche western (05/12) : choix provisoires à valider
 1. **Titre « WANTED » aussi en français** (au lieu de « AVIS DE RECHERCHE », toujours modifiable) ; tampon « Shérif du Pôle Nord ».
-2. **Fond beige sur toute la feuille** (le vieux papier) : il consomme de l'encre ; faut-il une option « sans fond » pour imprimer sur du papier kraft ou économiser l'encre ?
-3. **Encre brune quel que soit le thème** : seule l'étoile de shérif prend la couleur du thème.
+2. **Encre brune quel que soit le thème** : seule l'étoile de shérif prend la couleur du thème.
 
 ## Lettre au lutin et mini-lettre (05/12) : choix provisoires à valider
 Faits après « 2 oui », « 4 ok » (voir DECISIONS.md). Ce que j’ai choisi, à corriger si besoin :

@@ -3,7 +3,9 @@
 // allow them straight from the tap, without waiting in between.
 import { buildScene } from './render.js';
 import { getFont, isLoaded, loadFont } from './fonts.js';
-import { canShareFile, composePrintSheets, download, notePngBlob, prefersShare, printSheets, renderNoteCanvas, shareFiles } from './sheet.js';
+import { canShareFile, composePrintSheets, download, notePngBlob, pageScaleFor, prefersShare, printSheets, renderNoteCanvas, shareFiles } from './sheet.js';
+import { designFontsReady } from './designs.js';
+import { SHEET_CELLS } from './formats.js';
 
 const today = () => new Date().toISOString().slice(0, 10);
 
@@ -30,6 +32,29 @@ export function printBatch(states, format) {
     return false;
   }
   printStates(states, format, false);
+  return true;
+}
+
+/**
+ * Several documents in one print (the papers of a kit), each on its own sheets in its own format:
+ * `docs` = [{ states, format, fill }]. False while fonts are still being fetched (tap again).
+ */
+export function printDocs(docs) {
+  const missing = [...new Set(docs.flatMap((d) => d.states.map((s) => s.fontId)))].map(getFont).filter((f) => !isLoaded(f));
+  if (missing.length || !designFontsReady()) {
+    missing.forEach(loadFont);
+    return false;
+  }
+  const cellsOf = (format) => (SHEET_CELLS[format] || [1, 1]).reduce((a, b) => a * b);
+  const count = docs.reduce((n, d) => n + (d.fill ? 1 : Math.ceil(d.states.length / cellsOf(d.format))), 0);
+  const k = pageScaleFor(count);
+  const pages = docs.flatMap((d) => {
+    const notes = renderNotes(d.states);
+    const out = composePrintSheets(notes, d.format, d.fill, k);
+    for (const note of notes) note.width = 1;
+    return out;
+  });
+  printSheets(pages);
   return true;
 }
 

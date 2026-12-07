@@ -3,7 +3,7 @@
 // Nights are kept by their day (see season.js).
 import { allIdeas } from './toolbox.js';
 import { locale } from './i18n.js';
-import { LAST_NIGHT, arrivalOf, dayDate, nightNumber, seasonDays, tonightDay } from './season.js';
+import { arrivalOf, dayDate, lastNight, nightNumber, seasonDays, tonightDay } from './season.js';
 
 export const isWeekend = (date) => date.getDay() === 0 || date.getDay() === 6;
 
@@ -23,7 +23,7 @@ export function fillPlan(state, { smart = true, rng = Math.random, now = new Dat
   const plan = { ...state.plan };
   const used = new Set(Object.values(plan));
   const pool = allIdeas(state).filter((i) => !used.has(i.id) && !state.doneIdeas.includes(i.id));
-  for (let day = tonightDay(state, now); day <= LAST_NIGHT; day++) {
+  for (let day = tonightDay(state, now); day <= lastNight(state); day++) {
     if (plan[day]) continue;
     let candidates = smart && !isWeekend(dayDate(state, day, now)) ? pool.filter((i) => i.time <= 10 && i.mess <= 1) : pool;
     if (!candidates.length) candidates = pool;
@@ -46,7 +46,7 @@ export function otherIdeaFor(state, day, rng = Math.random) {
 /** What to buy for the nights still to come (from the day `from`): each item once, with the numbers of the nights that need it. */
 export function shoppingList(state, { from = arrivalOf(state) } = {}) {
   const map = new Map();
-  for (let day = Math.max(from, arrivalOf(state)); day <= LAST_NIGHT; day++) {
+  for (let day = Math.max(from, arrivalOf(state)); day <= lastNight(state); day++) {
     const idea = planIdea(state, day);
     if (!idea || state.doneIdeas.includes(idea.id)) continue;
     for (const item of idea.needs || []) {

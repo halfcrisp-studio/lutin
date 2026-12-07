@@ -56,6 +56,8 @@ ICONS = [
     "baby", "toilet", "wind", "flame", "stone",
     # movie night, camping, spa and hair salon themes
     "film", "clapperboard", "armchair", "camera", "projector", "tent", "bath", "scissors", "mirror-round",
+    # snowball fight and pilots themes
+    "cloud-snow", "plane", "helicopter",
 ]
 # our name -> (Iconify prefix, icon name, indexes of drawn elements to drop)
 ICONIFY = {
@@ -138,6 +140,17 @@ ICONIFY = {
     "hair-dryer": ("iconoven", "hair-dryer", []),
     "hair-spray": ("uix", "hair-spray", []),
     "barber-pole": ("iconoven", "barber-pole", []),
+    # snowball fight
+    "snowman": ("lucide-lab", "snowman", []),
+    "mitten": ("iconoven", "mitten", []),
+    "snow-fort": ("uix", "snow-fort", []),
+    "igloo": ("iconoven", "igloo", []),
+    "snow-angel": ("uix", "snow-angel", []),
+    # pilots and skydivers
+    "parachute": ("iconoven", "parachute", []),
+    "biplane": ("uix", "biplane", []),
+    "aviator-goggles": ("uix", "aviator-goggles", []),
+    "paper-plane-toy": ("iconoven", "paper-plane-toy", []),
 }
 CREDIT = {"iconoven": "IconOven, MIT", "lucide-lab": "Lucide Lab, ISC", "iconmind": "IconMind, MIT", "uix": "UIX Icons, MIT"}
 ROOT = pathlib.Path(__file__).resolve().parent.parent

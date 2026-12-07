@@ -1,15 +1,15 @@
 // Invitations from the elves: the elves invite the children of the house to a North Pole
-// breakfast, a Christmas movie night, a cookie workshop… (the site is about the elves only
-// since 02/12; birthday and party invitations were set aside). Fields -> text blocks for the
+// breakfast, a Christmas movie night, a cookie workshop, and to their parties too (a birthday,
+// a pajama party, a costume party, a dance party: the elves throw them). Fields -> text blocks for the
 // layout engine. The fields are never saved: they live in memory only and start from an
 // example (with the forms "one elf / several", "one child / several") on each visit.
 import { renderTemplate } from './templates.js';
 import { INVITE_EXAMPLES } from './content.js';
 
 export const INVITE_FIELDS = ['title', 'event', 'message', 'date', 'time', 'place', 'rsvp'];
-export const OCCASIONS = ['petitdej', 'cinema', 'biscuits', 'sapin', 'illuminations', 'pyjama'];
+export const OCCASIONS = ['petitdej', 'cinema', 'biscuits', 'sapin', 'illuminations', 'pyjama', 'anniversaire', 'deguisee', 'boum'];
 /** The elves' theme each invitation starts from. */
-export const OCCASION_THEME = { petitdej: 'lutins', cinema: 'perenoel', biscuits: 'painepices', sapin: 'lutins', illuminations: 'neige', pyjama: 'perenoel' };
+export const OCCASION_THEME = { petitdej: 'lutins', cinema: 'perenoel', biscuits: 'painepices', sapin: 'lutins', illuminations: 'neige', pyjama: 'perenoel', anniversaire: 'anniversaire', deguisee: 'deguisee', boum: 'boum' };
 
 /** The example of every field for one kind of invitation, written for so many elves and children. */
 export function exampleInvitation(occasion = 'petitdej', { signers = 1, recipients = 1 } = {}) {

@@ -443,16 +443,17 @@ check('season: during', day(11, 12)?.phase === 'during' && day(11, 12).left === 
 check('season: last night', day(11, 23)?.left === 1);
 check('season: departure on 24 December', day(11, 24)?.phase === 'departure' && day(11, 24).left === 0);
 check('season: none after Christmas', day(11, 25) === null);
+check('season: leaving on Christmas morning adds the night of the 24th (Christmas Eve) and the departure on the 25th', (() => { const s = { departure: 25 }; const eve = seasonInfo(s, new Date(2026, 11, 24)); const xmas = seasonInfo(s, new Date(2026, 11, 25)); return nightCount(s) === 25 && eve.phase === 'during' && eve.left === 0 && xmas.phase === 'departure' && xmas.n === 25 && remindersIcs({ hour: 21, now: new Date(2026, 11, 20), departure: 25, title: 'T', description: 'D' }).count === 6; })());
 
 
 // ---- The arrival day: nights kept by their day, numbered from the arrival ----
 {
   const nov27 = ideaState({ arrival: -3, season: 2026, plan: { '-3': 'frigo', 1: 'lave', '-12': 'x' } });
   check('arrival: on 27 November the elf stays 28 nights, the first one is night 1, 1 December is night 5', nightCount(nov27) === 28 && seasonDays(nov27)[0] === -3 && nightNumber(nov27, -3) === 1 && nightNumber(nov27, 1) === 5 && nightCount({}) === 24);
-  check('arrival: days of the end of November', dayKeyOf(new Date(2026, 10, 27)) === -3 && dayKeyOf(new Date(2026, 10, 30)) === 0 && dayKeyOf(new Date(2026, 10, 10)) === null && dayKeyOf(new Date(2026, 11, 25)) === null);
+  check('arrival: days of the end of November', dayKeyOf(new Date(2026, 10, 27)) === -3 && dayKeyOf(new Date(2026, 10, 30)) === 0 && dayKeyOf(new Date(2026, 10, 10)) === null && dayKeyOf(new Date(2026, 11, 25)) === 25 && dayKeyOf(new Date(2026, 11, 26)) === null);
   const plan = planText(nov27).split('\n');
   check('arrival: the printable plan starts on the night of the arrival', plan.length === 28 && plan[0] === `1. ${idea('frigo').title}` && plan[4] === `5. ${idea('lave').title}`);
-  check('arrival: a later arrival hides the nights before it without losing them', planText(ideaState({ arrival: 5, plan: { 1: 'frigo', 6: 'lave' } })).split('\n')[1] === `2. ${idea('lave').title}` && sanitizePlan({ '-3': 'frigo', '-12': 'x', 25: 'y', 1: 'lave' })['-3'] === 'frigo' && !('-12' in sanitizePlan({ '-12': 'x' })) && !('25' in sanitizePlan({ 25: 'y' })));
+  check('arrival: a later arrival hides the nights before it without losing them', planText(ideaState({ arrival: 5, plan: { 1: 'frigo', 6: 'lave' } })).split('\n')[1] === `2. ${idea('lave').title}` && sanitizePlan({ '-3': 'frigo', '-12': 'x', 26: 'y', 1: 'lave' })['-3'] === 'frigo' && !('-12' in sanitizePlan({ '-12': 'x' })) && !('26' in sanitizePlan({ 26: 'y' })));
   const filledEarly = fillPlan(ideaState({ arrival: -3, season: 2026 }), { rng: seeded(5), now: new Date(2026, 10, 20) });
   check('arrival: filling the plan before the season fills every night from the arrival', Object.keys(filledEarly).length === 28 && filledEarly[-3] && filledEarly[24]);
   check('arrival: the shopping list names the nights by their number', shoppingList(ideaState({ arrival: -3, plan: { 1: 'bataille-peluches' } })).find((x) => x.item === need('bataille-peluches')).nights.join() === '5');
