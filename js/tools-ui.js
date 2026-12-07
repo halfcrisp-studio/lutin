@@ -5,7 +5,7 @@ import { block, decorIcon, field, h, icon, onSync, segmented, showIf } from './d
 import { resetForm, setFormField, setFormFields, state, update } from './state.js';
 import { FORMS, FORM_FAMILIES, FORM_GROUPS, FORM_IDS, choiceList, editableFields, familyOf, fieldShown, formCount, formValue, getForm, isSet } from './forms.js';
 import { FORM_PRESETS } from './content.js';
-import { LETTERS, fold, remindersIcs, toolMessage } from './toolbox.js';
+import { KIT_THEME, LETTERS, fold, remindersIcs, toolMessage } from './toolbox.js';
 import { batchStates } from './document.js';
 import { SHEET_CELLS, localFormat } from './formats.js';
 import { download } from './sheet.js';
@@ -35,6 +35,8 @@ export const MODEL_ICONS = {
   coloriage: 'palette',
   banderole: 'flag-triangle-right',
   bandeau: 'construction',
+  dalles: 'footprints',
+  taches: 'droplets',
   album: 'images',
   souvenirs: 'book-image',
   affiche: 'presentation',
@@ -71,6 +73,7 @@ const FAMILY_ICONS = {
   coloriages: 'palette',
   souvenirs: 'images',
   listes: 'list-checks',
+  decoupages: 'scissors',
 };
 const tab = (name) => () => state.mode === 'tools' && state.toolsTab === name;
 const plural = (n, key) => t(`${key}.${n === 1 ? 'one' : 'many'}`, { n });
@@ -205,12 +208,13 @@ function familyChips() {
 }
 
 /** A template may suggest the theme that suits it: one tap to apply, never forced. */
+const wantedTheme = () => (KIT_THEME.form === state.formId && KIT_THEME.universe) || getForm(state.formId).suggest;
 function suggestion() {
   const text = h('span', { class: 'nudge-text' });
-  const apply = h('button', { type: 'button', class: 'btn', onclick: () => update(universePatch(getForm(state.formId).suggest)) }, t('tools.models.suggest.apply'));
+  const apply = h('button', { type: 'button', class: 'btn', onclick: () => update(universePatch(wantedTheme())) }, t('tools.models.suggest.apply'));
   const el = h('div', { class: 'nudge' }, icon('sparkles'), text, apply);
   onSync(() => {
-    const wanted = getForm(state.formId).suggest;
+    const wanted = wantedTheme();
     el.hidden = !wanted || state.universe === wanted;
     if (wanted) text.textContent = t('tools.models.suggest', { theme: t(`universe.${wanted}`) });
   });

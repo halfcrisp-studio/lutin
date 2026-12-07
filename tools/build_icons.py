@@ -52,6 +52,10 @@ ICONS = [
     "eye", "eye-closed", "binoculars", "door-open", "package-open", "circle-help", "sofa",
     # caution tape
     "triangle-alert", "biohazard", "radiation", "construction", "ban", "hand",
+    # babies, lava floor, toxic and poop themes
+    "baby", "toilet", "wind", "flame", "stone",
+    # movie night, camping, spa and hair salon themes
+    "film", "clapperboard", "armchair", "camera", "projector", "tent", "bath", "scissors", "mirror-round",
 ]
 # our name -> (Iconify prefix, icon name, indexes of drawn elements to drop)
 ICONIFY = {
@@ -101,6 +105,39 @@ ICONIFY = {
     "whisk": ("iconoven", "whisk", []),
     "rolling-pin": ("iconoven", "rolling-pin", []),
     "oven-mitt": ("iconoven", "oven-mitt", []),
+    # duck invasion
+    "duck": ("iconoven", "duck", []),
+    "rubber-duck": ("uix", "rubber-duck", []),
+    "duckling": ("uix", "duckling", []),
+    # spies
+    "spy-hat": ("iconoven", "spy-hat", []),
+    "laser-grid": ("iconoven", "laser-grid", []),
+    # balloons
+    "balloon-bunch": ("iconoven", "balloon-bunch", []),
+    "balloon-star": ("iconoven", "balloon-star", []),
+    "hot-air-balloon": ("iconoven", "hot-air-balloon", []),
+    # baby elves
+    "baby-bottle": ("iconoven", "baby-bottle", []),
+    "pacifier": ("iconoven", "pacifier", []),
+    "baby-cot": ("iconoven", "baby-cot", []),
+    "baby-bib": ("iconoven", "baby-bib", []),
+    "baby-shoes": ("iconoven", "baby-shoes", []),
+    # poop and toilets
+    "poop": ("iconoven", "poop", []),
+    "toilet-paper": ("iconoven", "toilet-paper", []),
+    # camping
+    "campfire": ("iconoven", "campfire", []),
+    # spa
+    "candle": ("iconoven", "candle-spa", []),
+    "towel-rolled": ("iconoven", "towel-rolled", []),
+    "cucumber": ("iconoven", "cucumber", []),
+    "lotus": ("iconoven", "lotus", []),
+    # hair salon
+    "comb": ("iconoven", "comb", []),
+    "hair-brush": ("iconoven", "hair-brush", []),
+    "hair-dryer": ("iconoven", "hair-dryer", []),
+    "hair-spray": ("uix", "hair-spray", []),
+    "barber-pole": ("iconoven", "barber-pole", []),
 }
 CREDIT = {"iconoven": "IconOven, MIT", "lucide-lab": "Lucide Lab, ISC", "iconmind": "IconMind, MIT", "uix": "UIX Icons, MIT"}
 ROOT = pathlib.Path(__file__).resolve().parent.parent

@@ -5,7 +5,8 @@
 // accent colours and the little elf drawing; the fonts and the layout belong to the design.
 import { effectiveWeight, fontString, getFont, isLoaded, loadFont } from './fonts.js';
 import { drawIcon, getDecorSet } from './decor.js';
-import { hexToRgb, mulberry32, rgbToHex } from './color.js';
+import { hexToRgb, mulberry32, relativeLuminance, rgbToHex } from './color.js';
+import { MM } from './formats.js';
 import { locale, t } from './i18n.js';
 import { formValue, labelNames } from './forms.js';
 import { keepNumbersTogether } from './invitation.js';
@@ -92,6 +93,10 @@ function sheet(page, refW, refH) {
       const points = [];
       for (let i = 0; i <= 48; i++) points.push([X(x + (w * i) / 48), Y(y + amp * Math.sin((Math.PI * 2 * periods * i) / 48))]);
       items.push({ t: 'poly', points, w: lw * k, color });
+    },
+    /** An open line through the points (units): a crack, a stink line. */
+    poly(points, lw, color, o = {}) {
+      items.push({ t: 'poly', points: points.map(([px, py]) => [X(px), Y(py)]), w: lw * k, color, alpha: o.alpha ?? 1 });
     },
     /** A closed shape through the points (units), filled and/or outlined. */
     shape(points, o = {}) {
@@ -1289,6 +1294,370 @@ function tape(state, page, ink, v) {
   return { items: s.items, overflow: false };
 }
 
+// ---------- Cut-outs: stones for the floor game, stains and little poops ----------
+// Shapes are cut out one by one: each lives alone in a cell of a grid inside the margin (about
+// 7 mm: home printers leave the edge blank), so they never touch each other nor the page edge.
+// Every shape is random but seeded by its place on the sheet: the same sheet every time.
+
+const mix = (a, b, share) => rgbToHex(hexToRgb(a).map((c, i) => c + (hexToRgb(b)[i] - c) * share));
+const shade = (hex, k) => rgbToHex(hexToRgb(hex).map((c) => c * k));
+const TAU = Math.PI * 2;
+
+/** The smallest width (mm) of a cell for each size: A4 upright holds 2, 6 or 24 of them. */
+const CUT_MM = { grand: 130, moyen: 85, petit: 46 };
+
+/** The grid of cells of a sheet of cut-outs, in units of a sheet 1000 wide (and as high as the page). */
+function cutGrid(page, size) {
+  const u = (1000 * MM) / page.w; // units in a millimetre
+  const refH = (1000 * page.h) / page.w;
+  const M = Math.min(7 * u, 50);
+  const w = 1000 - 2 * M;
+  const h = refH - 2 * M;
+  const target = (CUT_MM[size] || CUT_MM.moyen) * u;
+  const cols = Math.max(1, Math.floor(w / target + 1e-6));
+  const rows = Math.max(1, Math.floor(h / target + 1e-6));
+  return { refH, M, u, cols, rows, cw: w / cols, ch: h / rows, gap: 4 * u };
+}
+
+/** A closed polygon rounded off: every corner is cut (Chaikin), `times` times. */
+function rounded(points, times = 1, cut = 0.25) {
+  let pts = points;
+  for (let t = 0; t < times; t++) {
+    const out = [];
+    pts.forEach((p, i) => {
+      const q = pts[(i + 1) % pts.length];
+      out.push([p[0] + (q[0] - p[0]) * cut, p[1] + (q[1] - p[1]) * cut], [p[0] + (q[0] - p[0]) * (1 - cut), p[1] + (q[1] - p[1]) * (1 - cut)]);
+    });
+    pts = out;
+  }
+  return pts;
+}
+
+/** The points stretched so that their bounding box is exactly [-1, 1] on both axes. */
+function unitBox(points) {
+  const xs = points.map((p) => p[0]);
+  const ys = points.map((p) => p[1]);
+  const [x0, x1, y0, y1] = [Math.min(...xs), Math.max(...xs), Math.min(...ys), Math.max(...ys)];
+  return points.map(([x, y]) => [(2 * (x - x0)) / (x1 - x0 || 1) - 1, (2 * (y - y0)) / (y1 - y0 || 1) - 1]);
+}
+
+/** An ellipse (or a rounded box with `power` below 1) as a polygon. */
+function ellipse(cx, cy, rx, ry, rot = 0, power = 1, n = 40) {
+  const c = Math.cos(rot);
+  const s = Math.sin(rot);
+  return Array.from({ length: n }, (_, i) => {
+    const a = (i / n) * TAU;
+    const x = rx * Math.sign(Math.cos(a)) * Math.abs(Math.cos(a)) ** power;
+    const y = ry * Math.sign(Math.sin(a)) * Math.abs(Math.sin(a)) ** power;
+    return [cx + x * c - y * s, cy + x * s + y * c];
+  });
+}
+
+/** A rock: 7 to 10 corners at uneven distances, rounded off. */
+function rockShape(rng) {
+  const m = 7 + Math.floor(rng() * 4);
+  const pts = Array.from({ length: m }, (_, i) => {
+    const a = ((i + (rng() - 0.5) * 0.55) / m) * TAU;
+    const r = 0.7 + 0.3 * rng();
+    return [Math.cos(a) * r, Math.sin(a) * r];
+  });
+  return unitBox(rounded(rounded(pts, 1, 0.3), 1, 0.18));
+}
+
+/** A puddle: a round shape with a few soft lobes. */
+function puddleShape(rng) {
+  const lobes = [2, 3, 4, 5].map((k) => [k, (0.3 / k) * (0.6 + rng()), rng() * TAU]);
+  const n = 96;
+  return unitBox(Array.from({ length: n }, (_, i) => {
+    const a = (i / n) * TAU;
+    const r = lobes.reduce((sum, [k, amp, phase]) => sum + amp * Math.cos(k * a + phase), 1);
+    return [Math.cos(a) * r, Math.sin(a) * r];
+  }));
+}
+
+/** A cushion: a plump square, uneven. */
+function cushionShape(rng) {
+  const wob = [2, 3].map((k) => [k, 0.025 * rng(), rng() * TAU]);
+  const n = 64;
+  return unitBox(Array.from({ length: n }, (_, i) => {
+    const a = (i / n) * TAU;
+    const r = wob.reduce((sum, [k, amp, phase]) => sum + amp * Math.cos(k * a + phase), 1);
+    const x = Math.sign(Math.cos(a)) * Math.abs(Math.cos(a)) ** 0.62;
+    const y = Math.sign(Math.sin(a)) * Math.abs(Math.sin(a)) ** 0.62;
+    const pinch = 1 - 0.07 * Math.abs(Math.sin(2 * a)); // the corners are a little pulled in
+    return [x * r * pinch, y * r * pinch];
+  }));
+}
+
+const ROCKS = ['#a9a196', '#b9b1a4', '#978e81', '#b3a99b', '#a59880', '#9c9a99'];
+
+/** Text of the stones: as big as it can be on one or two lines inside the box. */
+function fitStoneText(s, text, font, maxW, maxH, start) {
+  for (let size = start; size > 4; size *= 0.92) {
+    const lines = s.wrap(text, size, font, maxW);
+    if (lines.length <= 2 && lines.length * size * 1.1 <= maxH) return { lines, size };
+  }
+  return { lines: [text], size: 4 };
+}
+
+/** Stones for the floor-is-lava game: rocks, puddles of lava or cushions, to cut out and lay on the floor. */
+function stones(state, page, ink, v) {
+  const g = cutGrid(page, v('size'));
+  const s = sheet(page, 1000, g.refH);
+  const kind = v('kind');
+  const light = v('paper') === 'clair';
+  const mark = v('mark');
+  const text = String(v('text') || '').trim().toLocaleUpperCase(locale);
+  const kindIndex = ['rochers', 'lave', 'coussins'].indexOf(kind);
+  const accents = ink.lines;
+  let n = 0;
+  for (let row = 0; row < g.rows; row++) {
+    for (let col = 0; col < g.cols; col++, n++) {
+      const rng = mulberry32(4001 + n * 7919 + kindIndex * 104729);
+      // The stone fills most of its cell: its own size and place vary a little.
+      const ax0 = g.cw / 2 - g.gap;
+      const ay0 = g.ch / 2 - g.gap;
+      const ax = ax0 * (0.8 + 0.2 * rng());
+      const ay = ay0 * (0.8 + 0.2 * rng());
+      const cx = g.M + (col + 0.5) * g.cw + (rng() - 0.5) * 2 * (ax0 - ax);
+      const cy = g.M + (row + 0.5) * g.ch + (rng() - 0.5) * 2 * (ay0 - ay);
+      const P = (pts) => pts.map(([x, y]) => [cx + x * ax, cy + y * ay]);
+      const small = Math.min(ax, ay);
+      const lw = Math.max(2.5, Math.min(6, small * 0.035));
+      let markColor = '#3b342d';
+      if (kind === 'lave') {
+        const outline = puddleShape(rng);
+        if (light) {
+          s.shape(P(outline), { stroke: '#c62d14', w: lw });
+          s.shape(P(outline.map(([x, y]) => [x * 0.76, y * 0.76])), { stroke: '#f08a1c', w: lw * 0.7 });
+          s.shape(P(outline.map(([x, y]) => [x * 0.42, y * 0.42])), { stroke: '#f6c026', w: lw * 0.6 });
+          markColor = '#c62d14';
+        } else {
+          s.shape(P(outline), { fill: '#e2431c', stroke: '#8f1d0c', w: lw });
+          s.shape(P(outline.map(([x, y]) => [x * 0.78 - 0.02, y * 0.78 - 0.03])), { fill: '#ff8a1f' });
+          s.shape(P(outline.map(([x, y]) => [x * 0.5 - 0.03, y * 0.5 - 0.04])), { fill: '#ffd23f' });
+          markColor = '#4a1006';
+        }
+        // bubbles of hot lava
+        for (let b = 0; b < 4; b++) {
+          const a = rng() * TAU;
+          const d = 0.42 + 0.28 * rng();
+          const r = small * (0.05 + 0.05 * rng());
+          const bx = cx + Math.cos(a) * d * ax * 0.85;
+          const by = cy + Math.sin(a) * d * ay * 0.85;
+          if (light) s.circle(bx, by, r, { stroke: '#f08a1c', w: lw * 0.6 });
+          else s.circle(bx, by, r, { fill: '#ffe680', alpha: 0.9 });
+        }
+      } else if (kind === 'coussins') {
+        const outline = cushionShape(rng);
+        const color = mix(accents[(n + Math.floor(rng() * accents.length)) % accents.length], WHITE, 0.2);
+        const dark = relativeLuminance(color) < 0.3;
+        if (light) {
+          s.shape(P(outline), { stroke: color, w: lw });
+          markColor = color;
+        } else {
+          s.shape(P(outline), { fill: color, stroke: shade(color, 0.6), w: lw });
+          markColor = dark ? WHITE : shade(color, 0.35);
+        }
+        // stitches all around, a little inside
+        const inner = P(outline.map(([x, y]) => [x * 0.86, y * 0.86]));
+        for (let i = 0; i < inner.length; i += 2) {
+          const [a, b] = [inner[i], inner[(i + 1) % inner.length]];
+          s.line(a[0], a[1], b[0], b[1], lw * 0.55, light ? color : dark ? mix(color, WHITE, 0.55) : shade(color, 0.6));
+        }
+        if (mark === 'rien' && !text) {
+          // a button in the middle, with its four tufts
+          const r = small * 0.07;
+          s.circle(cx, cy, r, { fill: light ? WHITE : shade(color, 0.6), stroke: light ? color : null, w: lw * 0.7 });
+          for (const [dx, dy] of [[1, 1], [-1, 1], [1, -1], [-1, -1]]) s.line(cx + dx * r * 1.3, cy + dy * r * 1.3, cx + dx * r * 4, cy + dy * r * 4, lw * 0.5, light ? color : shade(color, 0.6));
+        }
+      } else {
+        const outline = rockShape(rng);
+        const tone = ROCKS[Math.floor(rng() * ROCKS.length)];
+        if (light) {
+          s.shape(P(outline), { stroke: '#555a62', w: lw });
+          s.shape(P(outline.map(([x, y]) => [x * 0.8 - 0.03, y * 0.8 - 0.04])), { stroke: '#555a62', w: lw * 0.4, alpha: 0.45 });
+          markColor = '#555a62';
+        } else {
+          s.shape(P(outline), { fill: tone, stroke: shade(tone, 0.5), w: lw });
+          s.shape(P(outline.map(([x, y]) => [x * 0.8 - 0.03, y * 0.8 - 0.04])), { fill: mix(tone, WHITE, 0.35), alpha: 0.55 });
+          for (let b = 0; b < 6; b++) {
+            const a = rng() * TAU;
+            const d = 0.35 + 0.5 * rng();
+            s.circle(cx + Math.cos(a) * d * ax * 0.9, cy + Math.sin(a) * d * ay * 0.9, small * (0.012 + 0.02 * rng()), { fill: shade(tone, 0.45), alpha: 0.4 });
+          }
+        }
+        // cracks from the edge toward the middle, a shine on the upper left
+        const crackColor = light ? '#555a62' : shade(tone, 0.4);
+        for (let c = 0, count = text ? 0 : 1 + Math.floor(rng() * 3); c < count; c++) {
+          const a0 = rng() * TAU;
+          let x = Math.cos(a0) * 0.62;
+          let y = Math.sin(a0) * 0.62;
+          let a = a0 + Math.PI;
+          const path = [[x, y]];
+          for (let j = 0, steps = 4 + Math.floor(rng() * 2); j < steps; j++) {
+            a += (rng() - 0.5) * 1.3;
+            x += Math.cos(a) * 0.075;
+            y += Math.sin(a) * 0.075;
+            path.push([x, y]);
+          }
+          s.poly(P(path), lw * 0.75, crackColor);
+        }
+        const shine = Array.from({ length: 8 }, (_, i) => {
+          const a = -2.5 + (i / 7) * 0.7;
+          return [Math.cos(a) * 0.66, Math.sin(a) * 0.66];
+        });
+        s.poly(P(shine), lw * 1.1, light ? '#555a62' : WHITE, { alpha: light ? 0.5 : 0.7 });
+      }
+      // a word, a number or footprints in the middle
+      if (text) {
+        const { lines, size } = fitStoneText(s, text, 'bungee', ax * 1.3, ay * 1.1, small * 0.5);
+        lines.forEach((line, i) => s.text(line, cx, cy + (i - (lines.length - 1) / 2) * size * 1.1, size, 'bungee', { color: markColor, align: 'center', baseline: 'middle', maxW: ax * 1.5 }));
+      } else if (mark === 'numero') {
+        s.text(String(n + 1), cx, cy, small * 0.7, 'bungee', { color: markColor, align: 'center', baseline: 'middle', maxW: ax * 1.2, alpha: 0.9 });
+      } else if (mark === 'pas') {
+        s.icon('footprints', cx, cy, small * 0.8, markColor, { stroke: 2.2, rot: (rng() - 0.5) * 0.5, alpha: 0.85 });
+      }
+    }
+  }
+  return { items: s.items, overflow: false };
+}
+
+// The colours of the stains and the poops.
+const STAINS = {
+  marron: { main: '#7b4a22', dark: '#4a2a12', light: '#b27a45' },
+  vert: { main: '#7cc23a', dark: '#4a8a1a', light: '#c6ee8a' },
+  rouge: { main: '#d42a22', dark: '#8a130e', light: '#ff8272' },
+};
+
+/** A splash: a round body with long spikes, and drops beyond the tips. Fits in the unit circle. */
+function splashShape(rng) {
+  const soft = [2, 3, 4].map((k) => [k, 0.025 + 0.03 * rng(), rng() * TAU]);
+  const count = 7 + Math.floor(rng() * 5);
+  const spikes = Array.from({ length: count }, (_, i) => ({ a: ((i + rng() * 0.7) / count) * TAU, len: 0.2 + 0.3 * rng(), w: 0.14 + 0.1 * rng() }));
+  const body = (a) => soft.reduce((sum, [k, amp, phase]) => sum + amp * Math.cos(k * a + phase), 0.46);
+  const gap = (a, b) => ((((a - b + Math.PI) % TAU) + TAU) % TAU) - Math.PI;
+  const radius = (a) => spikes.reduce((sum, sp) => sum + sp.len * Math.exp(-(gap(a, sp.a) ** 2) / sp.w ** 2), body(a));
+  const n = 200;
+  const pts = Array.from({ length: n }, (_, i) => {
+    const a = (i / n) * TAU;
+    const r = radius(a);
+    return [Math.cos(a) * r, Math.sin(a) * r];
+  });
+  const drops = [];
+  const addDrop = (a, r, d) => {
+    const drop = [Math.cos(a) * d, Math.sin(a) * d, r];
+    if (drops.every(([x, y, q]) => Math.hypot(x - drop[0], y - drop[1]) > q + r + 0.03)) drops.push(drop);
+  };
+  for (const sp of spikes) {
+    if (rng() < 0.6) {
+      const r = 0.035 + 0.04 * rng();
+      addDrop(sp.a, r, radius(sp.a) + 0.05 + r);
+    }
+  }
+  for (let i = 0; i < 4; i++) {
+    const a = rng() * TAU;
+    const r = 0.02 + 0.03 * rng();
+    addDrop(a, r, radius(a) + 0.07 + r + 0.12 * rng());
+  }
+  const extent = Math.max(...pts.map(([x, y]) => Math.hypot(x, y)), ...drops.map(([x, y, r]) => Math.hypot(x, y) + r));
+  const minBody = Math.min(...Array.from({ length: 72 }, (_, i) => body((i / 72) * TAU)));
+  return { pts: pts.map(([x, y]) => [x / extent, y / extent]), drops: drops.map(([x, y, r]) => [x / extent, y / extent, r / extent]), eye: minBody / extent };
+}
+
+/** A fly: a dark body, two pale wings. */
+function drawFly(s, x, y, size, rot) {
+  for (const side of [-1, 1]) s.shape(ellipse(x + side * size * 0.28, y - size * 0.34, size * 0.38, size * 0.17, side * -0.9 + rot * 0.3), { fill: '#eaf2fb', stroke: '#4b5563', w: Math.max(1.5, size * 0.07) });
+  s.shape(ellipse(x, y, size * 0.34, size * 0.24, rot), { fill: '#2b2b2b' });
+  s.circle(x - Math.cos(rot) * size * 0.34, y - Math.sin(rot) * size * 0.34, size * 0.17, { fill: '#2b2b2b' });
+  s.circle(x - Math.cos(rot) * size * 0.4, y - Math.sin(rot) * size * 0.4 - size * 0.06, size * 0.06, { fill: '#e11d48' });
+}
+
+/** Stains and little poops to cut out and stick on walls: splashes of mud, slime or ketchup, cute poops with flies. */
+function stains(state, page, ink, v) {
+  const g = cutGrid(page, v('size'));
+  const s = sheet(page, 1000, g.refH);
+  const kind = v('kind');
+  const light = v('paper') === 'clair';
+  const faces = v('faces') !== 'non';
+  const main0 = ink.lines[0];
+  const col = STAINS[v('color')] || { main: main0, dark: shade(main0, 0.55), light: mix(main0, WHITE, 0.45) };
+  const line = light ? col.main : col.dark;
+  let n = 0;
+  for (let row = 0; row < g.rows; row++) {
+    for (let c = 0; c < g.cols; c++, n++) {
+      const rng = mulberry32(9001 + n * 7919 + ['taches', 'crottes', 'melange'].indexOf(kind) * 104729);
+      const cx = g.M + (c + 0.5) * g.cw;
+      const cy = g.M + (row + 0.5) * g.ch;
+      const S0 = Math.min(g.cw / 2 - g.gap, g.ch / 2 - g.gap); // radius of the biggest circle of the cell
+      const lw = Math.max(2.5, Math.min(6, S0 * 0.035));
+      const poop = kind === 'crottes' || (kind === 'melange' && (row + c) % 2 === 1);
+      if (!poop) {
+        const sp = splashShape(rng);
+        const R = S0 * (0.92 + 0.08 * rng());
+        const P = (pts) => pts.map(([x, y]) => [cx + x * R, cy + y * R]);
+        if (light) {
+          s.shape(P(sp.pts), { stroke: col.main, w: lw });
+          for (const [x, y, r] of sp.drops) s.circle(cx + x * R, cy + y * R, r * R, { stroke: col.main, w: lw * 0.8 });
+        } else {
+          s.shape(P(sp.pts), { fill: col.main, stroke: col.dark, w: lw * 0.7 });
+          s.shape(P(sp.pts.map(([x, y]) => [x * 0.5 - 0.03, y * 0.5 - 0.03])), { fill: col.dark, alpha: 0.22 });
+          s.shape(P(ellipse(-0.17, -0.2, 0.13, 0.06, -0.7, 1, 20)), { fill: WHITE, alpha: 0.4 });
+          for (const [x, y, r] of sp.drops) s.circle(cx + x * R, cy + y * R, r * R, { fill: col.main, stroke: col.dark, w: lw * 0.6 });
+        }
+        if (faces) {
+          // two googly eyes in the body
+          const e = sp.eye * R;
+          for (const side of [-1, 1]) {
+            const ex = cx + side * e * 0.5;
+            const ey = cy - e * 0.1;
+            s.circle(ex, ey, e * 0.42, { fill: WHITE, stroke: '#222', w: lw * 0.6 });
+            s.circle(ex - side * e * 0.06 + (rng() - 0.5) * e * 0.1, ey + e * 0.12, e * 0.2, { fill: '#222' });
+          }
+        }
+        continue;
+      }
+      // A cute poop: three swirls and a curl, drawn from the bottom up (a box of 2 x 2 around the middle).
+      const S = S0 * (0.9 + 0.05 * rng());
+      const flip = rng() < 0.5 ? -1 : 1; // the curl leans one way or the other
+      const P = (pts) => pts.map(([x, y]) => [cx + x * flip * S, cy + y * S]);
+      const tiers = [
+        ellipse(0, 0.62, 1, 0.38, 0, 0.75),
+        ellipse(0.02, 0.18, 0.74, 0.3, 0, 0.75),
+        ellipse(-0.02, -0.2, 0.5, 0.26, 0, 0.75),
+        rounded([[-0.34, -0.3], [-0.3, -0.55], [-0.14, -0.78], [0.14, -1], [0.16, -0.84], [0.32, -0.66], [0.34, -0.3]], 2, 0.25),
+      ];
+      const fills = [mix(col.main, col.dark, 0.3), col.main, mix(col.main, col.light, 0.25), mix(col.main, col.light, 0.4)];
+      tiers.forEach((pts, i) => s.shape(P(pts), { fill: light ? WHITE : fills[i], stroke: line, w: lw }));
+      if (!light) {
+        // a shine on each swirl
+        s.poly(P([[-0.8, 0.45], [-0.88, 0.55], [-0.9, 0.66], [-0.84, 0.78]]), lw * 0.9, WHITE, { alpha: 0.45 });
+        s.poly(P([[-0.2, -0.5], [-0.14, -0.62], [-0.06, -0.74]]), lw * 0.9, WHITE, { alpha: 0.5 });
+      }
+      if (faces) {
+        for (const side of [-1, 1]) {
+          s.circle(cx + side * 0.27 * S, cy + 0.1 * S, 0.15 * S, { fill: WHITE, stroke: '#222', w: lw * 0.7 });
+          s.circle(cx + (side * 0.27 + 0.03 * flip) * S, cy + 0.13 * S, 0.075 * S, { fill: '#222' });
+        }
+        const smile = Array.from({ length: 12 }, (_, i) => {
+          const a = 0.3 + (i / 11) * (Math.PI - 0.6);
+          return [Math.cos(a) * 0.17, 0.24 + Math.sin(a) * 0.14];
+        });
+        s.poly(P(smile), lw * 0.9, '#222');
+        if (!light) for (const side of [-1, 1]) s.circle(cx + side * 0.52 * S, cy + 0.28 * S, 0.07 * S, { fill: '#ff8fa3', alpha: 0.55 });
+      }
+      if (rng() < 0.65) drawFly(s, cx + 0.8 * flip * S, cy - 0.8 * S, 0.3 * S, 0.3 * flip);
+      if (rng() < 0.55) {
+        const x0 = cx - 0.7 * flip * S;
+        for (const [dx, y1, ph] of [[0, 0.45, 0], [-0.15, 0.35, 1.5]]) {
+          s.poly(Array.from({ length: 14 }, (_, i) => [x0 + dx * flip * S + Math.sin(i * 0.9 + ph) * 0.05 * S, cy - y1 * S - (i / 13) * 0.5 * S]), lw * 0.9, '#6aa84f', { alpha: 0.9 });
+        }
+      }
+    }
+  }
+  return { items: s.items, overflow: false };
+}
+
 function polaroid(state, page, ink, v) {
   const s = sheet(page, 1000, 1414);
   const accent = ink.lines[0];
@@ -2179,7 +2548,7 @@ function bigEnvelope(state, page, ink, v) {
   return { items: s.items, overflow: false };
 }
 
-const DESIGNS = { prescription, ticket, boarding, certificate, diploma, wanted, coupon, santaLetter, wishList, santaReply, menuCard, placeCard, giftTag, doorSign, clueCard, eventPoster, smallCard, planner, shopping, pennant, polaroid, challengeCard, newspaper, miniatures, missionReport, zine, tape, notepad, scoreboard, restaurantMenu, elfLetter, miniLetter, envelope, bigEnvelope };
+const DESIGNS = { prescription, ticket, boarding, certificate, diploma, wanted, coupon, santaLetter, wishList, santaReply, menuCard, placeCard, giftTag, doorSign, clueCard, eventPoster, smallCard, planner, shopping, pennant, polaroid, challengeCard, newspaper, miniatures, missionReport, zine, tape, stones, stains, notepad, scoreboard, restaurantMenu, elfLetter, miniLetter, envelope, bigEnvelope };
 
 /** The drawing items of a template with its own design (state.formId), in sheet pixels. */
 export function buildDesign(state, page, ink, kind) {

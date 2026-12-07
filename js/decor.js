@@ -47,6 +47,17 @@ export const DECOR_SETS = [
   { id: 'course', icons: ['trophy', 'sleigh', 'race-car', 'flag-checkered', 'go-kart', 'medal', 'sled', 'timer'] },
   { id: 'cuisine', icons: ['chef-hat', 'whisk', 'cooking-pot', 'rolling-pin', 'oven-mitt', 'utensils', 'egg-fried', 'croissant', 'soup'] },
   { id: 'cachecache', icons: ['binoculars', 'eye', 'door-open', 'footprints', 'package-open', 'flashlight', 'eye-closed', 'circle-help', 'sofa'] },
+  { id: 'canards', icons: ['rubber-duck', 'duck', 'duckling', 'droplets', 'waves', 'bird', 'egg', 'sparkles'] },
+  { id: 'espion', icons: ['spy-hat', 'laser-grid', 'search', 'fingerprint', 'binoculars', 'key-round', 'flashlight', 'eye', 'lock-open'] },
+  { id: 'ballons', icons: ['balloon', 'balloon-bunch', 'balloon-star', 'hot-air-balloon', 'party-popper', 'star', 'sparkles', 'heart'] },
+  { id: 'bebes', icons: ['baby', 'baby-bottle', 'pacifier', 'baby-cot', 'baby-bib', 'baby-shoes', 'teddy-bear', 'moon-star'] },
+  { id: 'lave', icons: ['volcano', 'flame', 'stone', 'footprints', 'thermometer', 'triangle-alert', 'sofa', 'skull'] },
+  { id: 'toxique', icons: ['biohazard', 'radiation', 'skull', 'wind', 'flask-round', 'triangle-alert', 'cloud', 'toilet'] },
+  { id: 'caca', icons: ['poop', 'toilet', 'toilet-paper', 'wind', 'bug', 'droplets', 'cloud', 'sparkles'] },
+  { id: 'cinema', icons: ['clapperboard', 'popcorn', 'ticket', 'film', 'armchair', 'camera', 'projector', 'star'] },
+  { id: 'camping', icons: ['tent', 'campfire', 'moon-star', 'tree-pine', 'backpack', 'compass', 'flashlight', 'footprints'] },
+  { id: 'spa', icons: ['bath', 'lotus', 'droplets', 'candle', 'towel-rolled', 'cucumber', 'leaf', 'sparkles'] },
+  { id: 'coiffure', icons: ['scissors', 'comb', 'hair-brush', 'hair-dryer', 'hair-spray', 'mirror-round', 'barber-pole', 'sparkles'] },
 ];
 export const FRAME_STYLES = ['candy', 'simple', 'double', 'dots', 'festive', 'damier', 'vichy', 'traces'];
 export const PLACEMENTS = ['corners', 'edges', 'scatter'];

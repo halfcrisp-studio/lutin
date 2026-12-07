@@ -3,13 +3,14 @@
 import { t } from './i18n.js';
 import { h, icon, onSync } from './dom.js';
 import { state, update } from './state.js';
-import { fold, searchIdeas } from './toolbox.js';
+import { IDEA_THEMES, KIT_THEME, fold, searchIdeas } from './toolbox.js';
 import { FORM_PRESETS } from './content.js';
 import { MODEL_ICONS } from './tools-ui.js';
 import { goTo } from './nav.js';
 
 /** Open a template (toolbox > Modèles) filled with one of its presets: the poster of a scene, its cards… */
-export function openPrintable(form, presetId) {
+export function openPrintable(form, presetId, universe = null) {
+  Object.assign(KIT_THEME, { form, universe });
   const preset = FORM_PRESETS[form]?.find((p) => p.id === presetId);
   const forms = preset ? { ...state.forms, [form]: { ...(state.forms[form] || {}), ...preset.values } } : state.forms;
   goTo({ mode: 'tools', toolsTab: 'models', formId: form, forms, card: 0 }, { scroll: true });
@@ -25,7 +26,16 @@ export function printLinks(idea) {
     'div',
     { class: 'idea-print' },
     h('span', { class: 'field-label small' }, t('ideas.print')),
-    h('div', { class: 'row wrap' }, ...idea.print.map(([form, preset]) => h('button', { type: 'button', class: 'btn', onclick: () => openPrintable(form, preset) }, icon(MODEL_ICONS[form] || 'printer'), t(`tools.form.${form}`)))),
+    h(
+      'div',
+      { class: 'row wrap' },
+      ...idea.print.map(([form, preset]) => {
+        // The same template twice (the stones: rocks and puddles): each button tells its preset.
+        const twice = preset && idea.print.filter(([f]) => f === form).length > 1 && FORM_PRESETS[form]?.some((p) => p.id === preset);
+        const label = twice ? `${t(`tools.form.${form}`)} · ${t(`tools.preset.${form}.${preset}`)}` : t(`tools.form.${form}`);
+        return h('button', { type: 'button', class: 'btn', onclick: () => openPrintable(form, preset, IDEA_THEMES[idea.id]) }, icon(MODEL_ICONS[form] || 'printer'), label);
+      }),
+    ),
   );
 }
 

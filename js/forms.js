@@ -40,7 +40,7 @@ import { mulberry32 } from './color.js';
 //  drawing to colour in (art: { field, share }) · "~grid" the photos of the nights
 //  (grid: { share }) · mirror: the whole card drawn as in a mirror.
 export const TAPE_COLORS = ['jaune', 'rouge', 'orange', 'vert', 'bleu', 'theme'];
-export const TAPE_DRAWINGS = ['triangle-alert', 'fingerprint', 'siren', 'biohazard', 'radiation', 'skull', 'construction', 'ban', 'hand', 'zap', 'thermometer'];
+export const TAPE_DRAWINGS = ['triangle-alert', 'fingerprint', 'siren', 'biohazard', 'radiation', 'skull', 'construction', 'ban', 'hand', 'zap', 'thermometer', 'rubber-duck', 'laser-grid', 'flame', 'volcano', 'wind', 'poop'];
 export const FORM_GROUPS = ['lutin', 'courrier', 'scene', 'noel', 'jeux', 'plans'];
 
 const MAX_CARDS = 48;
@@ -599,6 +599,36 @@ export const FORMS = {
     style: {},
     centered: [],
   },
+  // Stones for the floor-is-lava game: rocks, puddles of lava or cushions to cut out and lay flat on the floor.
+  dalles: {
+    group: 'jeux',
+    design: 'stones',
+    fields: ['kind', 'size', 'paper', 'mark', 'text'],
+    choices: { kind: ['rochers', 'lave', 'coussins'], size: ['grand', 'moyen', 'petit'], paper: ['plein', 'clair'], mark: ['numero', 'rien', 'pas'] },
+    multiline: [],
+    elves: false,
+    kids: false,
+    suggest: 'lave',
+    start: { format: 'a4', orientation: 'portrait', fillSheet: false },
+    fieldsHint: () => t('tools.form.dalles.hint'),
+    style: {},
+    centered: [],
+  },
+  // Stains and little poops to cut out and stick on walls, doors and the bathroom mirror.
+  taches: {
+    group: 'jeux',
+    design: 'stains',
+    fields: ['kind', 'color', 'faces', 'size', 'paper'],
+    choices: { kind: ['melange', 'taches', 'crottes'], color: ['marron', 'vert', 'rouge', 'theme'], faces: ['oui', 'non'], size: ['grand', 'moyen', 'petit'], paper: ['plein', 'clair'] },
+    multiline: [],
+    elves: false,
+    kids: false,
+    suggest: 'caca',
+    start: { format: 'a4', orientation: 'portrait', fillSheet: false },
+    fieldsHint: () => t('tools.form.taches.hint'),
+    style: {},
+    centered: [],
+  },
   album: {
     group: 'plans',
     fields: ['title', 'subtitle', '~grid'],
@@ -765,6 +795,7 @@ export const FORM_FAMILIES = {
   coloriages: ['coloriage', 'calendrier'],
   souvenirs: ['album', 'souvenirs', 'livret', 'rapport'],
   listes: ['liste', 'courses'],
+  decoupages: ['dalles', 'taches'],
 };
 
 /** The family of a template, or null. */

@@ -8,6 +8,23 @@ import { renderTemplate } from './templates.js';
 import { LAST_NIGHT, arrivalOf, dayKeyOf, planDay } from './season.js';
 
 export { EXCUSES, IDEAS, LETTERS, MATERIALS };
+// The theme that suits each idea's kit: its papers open with a one-tap offer to apply it (never forced).
+export const IDEA_THEMES = {
+  lave: 'lave', 'alerte-toxique': 'toxique', 'salle-de-bain-contaminee': 'toxique', 'crottes-invasion': 'caca', 'musee-caca': 'caca',
+  'invasion-canards': 'canards', 'lasers-espion': 'espion', 'ballons-partout': 'ballons', 'bebes-lutins': 'bebes',
+  cinema: 'cinema', camping: 'camping', spa: 'spa', coiffeur: 'coiffure', fastfood: 'fastfood', 'grande-course': 'course',
+  'atelier-cuisine': 'cuisine', 'cache-cache': 'cachecache', 'pirates-tresor': 'pirates', 'dino-fossiles': 'dino',
+  'mission-espace': 'espace', 'sirenes-lagon': 'sirenes', 'chevaliers-tournoi': 'chevaliers', 'ecole-magie': 'magie',
+  'bal-princesse': 'princesse', 'licorne-arc-en-ciel': 'licorne', 'ecole-super-heros': 'superheros', 'toile-araignee': 'araignee',
+  'ecole-chiots': 'chiots', 'cambriolage-lutin': 'voleurs', 'commissariat-lutin': 'police', 'hopital-doudous': 'medecin',
+  concert: 'idoles', 'maison-hantee': 'halloween', 'chasse-oeufs': 'paques', 'galette-lutin': 'galette',
+  'saint-valentin-lutin': 'amour', 'ecole-lutin': 'rentree', 'cirque-lutin': 'cirque', 'confiserie-lutin': 'gourmandises',
+  'petite-souris-lutin': 'souris', 'potager-lutin': 'jardin', 'jour-grognon': 'grognon', 'tempete-neige': 'neige',
+  'atelier-pere-noel': 'perenoel', 'boulangerie-pain-epices': 'painepices', 'anniversaire-lutin': 'anniversaire',
+  'soiree-pyjama-lutin': 'pyjama', 'journee-deguisements': 'deguisee', 'grosse-boum': 'boum', 'kit-bon-retablissement': 'retablissement',
+};
+// The theme offered for the template opened from an idea (set when a paper of a kit is opened).
+export const KIT_THEME = { form: null, universe: null };
 export const IDEAS_TABS = ['tonight', 'sos', 'plan', 'album', 'mine', 'reminders'];
 // Since 02/12 everything is made in "Créer": the letters are ready-made texts of the note, the
 // reminders are in the idea box; only the templates are left here (internal mode 'tools').

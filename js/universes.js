@@ -31,6 +31,9 @@ export const UNIVERSES = [
   u('fastfood', 'fete', 'fastfood', 'bungee', 'fastfood', 'edges', true, 'candy'),
   u('cuisine', 'fete', 'cuisine', 'pacifico', 'cuisine', 'edges', true, 'vichy'),
   u('cachecache', 'fete', 'cachecache', 'freckle', 'cachecache', 'corners', true, 'traces'),
+  u('canards', 'fete', 'canards', 'sniglet', 'canards', 'corners', true, 'dots'),
+  u('ballons', 'fete', 'ballons', 'chewy', 'ballons', 'scatter', true, 'festive'),
+  u('caca', 'fete', 'caca', 'freckle', 'caca', 'scatter', true, 'dots'),
 
   u('pirates', 'aventure', 'pirates', 'pirata', 'pirates', 'corners', true, 'dots'),
   u('dino', 'aventure', 'dino', 'sniglet', 'dino', 'edges', false, 'simple'),
@@ -41,6 +44,9 @@ export const UNIVERSES = [
   u('voleurs', 'aventure', 'voleurs', 'bungee', 'voleurs', 'corners', true, 'candy'),
   u('medecin', 'aventure', 'medecin', 'patrick', 'medecin', 'corners', true, 'simple'),
   u('course', 'aventure', 'course', 'bangers', 'course', 'edges', true, 'damier'),
+  u('espion', 'aventure', 'espion', 'elite', 'espion', 'corners', true, 'double'),
+  u('lave', 'aventure', 'lave', 'bungee', 'lave', 'edges', true, 'candy'),
+  u('toxique', 'aventure', 'toxique', 'bungee', 'toxique', 'corners', true, 'candy'),
 
   u('magie', 'heros', 'magie', 'hennypenny', 'magie', 'corners', true, 'double'),
   u('princesse', 'heros', 'princesse', 'yeseva', 'conte', 'corners', true, 'festive'),
@@ -53,6 +59,11 @@ export const UNIVERSES = [
   u('retablissement', 'attentions', 'arc', 'chewy', 'retablissement', 'corners', true, 'dots'),
   u('souris', 'attentions', 'souris', 'patrick', 'souris', 'corners', true, 'dots'),
   u('jardin', 'attentions', 'jardin', 'sniglet', 'jardin', 'corners', true, 'festive'),
+  u('bebes', 'attentions', 'bebes', 'chewy', 'bebes', 'corners', true, 'dots'),
+  u('cinema', 'fete', 'cinema', 'righteous', 'cinema', 'edges', true, 'double'),
+  u('coiffure', 'fete', 'coiffure', 'lobster', 'coiffure', 'corners', true, 'festive'),
+  u('camping', 'aventure', 'camping', 'rye', 'camping', 'corners', true, 'vichy'),
+  u('spa', 'attentions', 'spa', 'dancing', 'spa', 'scatter', true, 'dots'),
 ];
 
 export function getUniverse(id) {

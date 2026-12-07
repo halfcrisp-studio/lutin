@@ -108,6 +108,13 @@ Vérifié sans appareil : rendu des thèmes et des options (planches `dev/galler
 - Mini-lettre : imprimer en A4 (et en US Letter en anglais) ; découper la lettre, la plier en quatre ; découper l’enveloppe, plier les rabats vers l’arrière, coller : la lettre pliée entre dans l’enveloppe, l’adresse et le timbre sont devant, le cœur du rabat est à l’endroit derrière ; le texte de la lettre reste lisible.
 - Ma lettre au lutin : un enfant écrit facilement sur les lignes (A4 et A5) et dessine dans le cadre ; dans le mot des lutins, « Réponse à ta lettre » remplit le message.
 
+## Séance 16 : sept thèmes, découpages, kits (15 min, imprimante, ciseaux)
+- Thème : choisir tour à tour Invasion de canards, Espions, Ballons partout, Bébés lutins, Le sol c'est de la lave, Alerte toxique, Caca et prout ; les dessins se reconnaissent et le texte se lit bien.
+- Modèles > Découpages : imprimer les rochers (A4), les découper, les poser par terre ; imprimer les taches et crottes, les coller au mur avec de la pâte adhésive.
+- Idées > une idée de kit (ex. « Le sol est de la lave ! », « Les lasers du lutin ») : chaque bouton ouvre un papier déjà rempli, le bandeau propose le thème de l’idée, un toucher l’applique.
+- Bandeau « lasers » : le coller en travers d’une porte, effet voulu ?
+- Rien ne déborde sur les petits écrans (320 px) ni à l’impression.
+
 ## Séance 11 : souvenirs (10 min, deux téléphones)
 - Idées > Album > « Enregistrer mes souvenirs » : un fichier .json se télécharge ; sur l’autre téléphone, « Retrouver mes souvenirs » le recharge (plan, idées, photos) après confirmation.
 - Idées > Plan > « Envoyer le plan à l’autre parent » : le lien s’ouvre sur l’autre téléphone, demande confirmation, et le plan reçu s’affiche.

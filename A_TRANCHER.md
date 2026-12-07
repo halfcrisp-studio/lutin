@@ -2,6 +2,14 @@
 
 Ce qui demande un œil ou une décision. Le tranché est dans [DECISIONS.md](DECISIONS.md).
 
+## Sept thèmes, découpages et kits (07/12) : choix provisoires à valider
+1. **« Thème toi »** : j’ai lu « thème caca » (nom : « Caca et prout »). Dis-moi si c’était autre chose.
+2. **Kits à relire** : une quarantaine d’idées nouvelles (et une vingtaine étoffées) avec leurs textes FR et EN (blagues du lutin, affiches, cartons) écrites d’un jet, jamais relues par le joueur ; les rendus ont été regardés en navigateur de test seulement. À imprimer pour de vrai : dalles de lave (taille, tenue au sol), taches et crottes (découpe, collage au mur).
+3. **Kit en un clic** : chaque papier d’un kit s’ouvre séparément ; faut-il un bouton « tout imprimer » qui enchaîne les papiers du kit ?
+4. **Thème appliqué ou proposé** : un papier ouvert depuis une idée *propose* le thème (un toucher). Faut-il l’appliquer d’office ?
+5. **Idées sans kit** : les 51 idées simples (pêche dans l’évier, lait vert…) n’ont toujours pas de papier ; à compléter si tu veux.
+6. **Parcours automatisés** `dev/e2e/flows*.js` : ils cherchent encore l’ancienne navigation (`.mode-tools`, `.mode-invite`) et échouent avant les vérifications ; à remettre à jour (seuls `dev/tests.html` et `runtests.js` servent de garde pour l’instant).
+
 ## Catalogue rangé en familles (07/12) : choix provisoires à valider
 1. **Ce qui est regroupé** (voir DECISIONS.md) : faut-il séparer ou réunir autrement ? Par exemple Bons et défis, le rapport de mission dans les souvenirs, la liste de Noël laissée seule dans Noël plutôt que dans Listes.
 2. **Nom de la rangée de choix** : c'est le nom de la famille (« Lettres ») ; les modèles gardent leur nom complet.

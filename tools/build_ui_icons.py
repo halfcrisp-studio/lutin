@@ -33,6 +33,8 @@ ICONS = [
     "text-search", "route", "trophy", "utensils-crossed", "calendar-heart", "puzzle", "grid-3x3", "scale", "laugh",
     # an envelope to send
     "send",
+    # cut-outs: stones for the floor game, stains and poops, the family of cut-outs
+    "footprints", "droplets", "scissors",
     # tabs, chips and buttons: theme, format, help, actions, preview tools
     "palette", "ruler", "circle-help", "dices", "check", "sparkles", "printer",
     "image-down", "rotate-ccw", "chevron-left", "chevron-right", "maximize-2",

@@ -59,6 +59,17 @@ export const PALETTES = [
   { id: 'course', group: 'universe', colors: [INK_BLACK, '#C62828', '#1565C0', '#B26A00'] },
   { id: 'cuisine', group: 'universe', colors: ['#C62828', '#2E7D32', '#1565C0', '#6D4C41'] },
   { id: 'cachecache', group: 'universe', colors: ['#5E35B1', '#00897B', '#E65100', '#37474F'] },
+  { id: 'canards', group: 'universe', colors: ['#B26A00', '#0277BD', '#E65100', '#2E7D32'] },
+  { id: 'espion', group: 'universe', colors: ['#212121', '#C62828', '#455A64', '#1565C0'] },
+  { id: 'ballons', group: 'universe', colors: ['#D81B60', '#1565C0', '#E65100', '#2E7D32', '#6A1B9A'] },
+  { id: 'bebes', group: 'universe', colors: ['#0277BD', '#C2185B', '#00897B', '#B26A00'] },
+  { id: 'lave', group: 'universe', colors: ['#BF360C', '#E65100', '#B71C1C', '#3E2723'] },
+  { id: 'toxique', group: 'universe', colors: ['#2E7D32', '#33691E', '#212121', '#6A1B9A'] },
+  { id: 'caca', group: 'universe', colors: ['#5D4037', '#795548', '#33691E', '#BF360C'] },
+  { id: 'cinema', group: 'universe', colors: ['#B71C1C', '#212121', '#9C7A00', '#6A1B9A'] },
+  { id: 'camping', group: 'universe', colors: ['#E65100', '#2E7D32', '#5D4037', '#1A237E'] },
+  { id: 'spa', group: 'universe', colors: ['#00838F', '#00796B', '#7B1FA2', '#8D6E63'] },
+  { id: 'coiffure', group: 'universe', colors: ['#C2185B', '#6A1B9A', '#00838F', '#212121'] },
 ];
 
 export function getPalette(id) {

@@ -7,7 +7,7 @@ import { renderTemplate } from '../js/templates.js';
 import { EXCUSES, FORM_EXAMPLES, IDEAS, LETTERS } from '../js/content.js';
 import * as TOOLBOX_FR from '../js/toolbox-fr.js';
 import * as TOOLBOX_EN from '../js/toolbox-en.js';
-import { IDEAS_TABS, MATERIALS, TOOLS_TABS, filteredIdeas, fold, remindersIcs, searchIdeas } from '../js/toolbox.js';
+import { IDEAS_TABS, IDEA_THEMES, MATERIALS, TOOLS_TABS, filteredIdeas, fold, remindersIcs, searchIdeas } from '../js/toolbox.js';
 import { fillPlan, otherIdeaFor, planText, shoppingList, shoppingText } from '../js/plan.js';
 import { dayDate, dayKeyOf, hasSeasonData, newSeasonDue, nightCount, nightNumber, seasonDays, planDay, seasonInfo, swapPhotoKey, tonightDay } from '../js/season.js';
 import { fillText } from '../js/i18n.js';
@@ -122,6 +122,7 @@ check('patch split: look settings apart', (() => { const [look, rest] = splitLoo
 
 // ---- Ideas, search, plan, shopping list ----
 check('fold: accents and case do not matter', fold('Pâtes ÉTÉ') === 'pates ete');
+check('every theme of a kit exists and belongs to an idea', Object.entries(IDEA_THEMES).every(([id, u]) => IDEAS.some((i) => i.id === id) && UNIVERSES.some((x) => x.id === u)));
 check('every idea has its time, mess, material and needs', IDEAS.every((i) => [2, 10, 30].includes(i.time) && [0, 1, 2].includes(i.mess) && MATERIALS.includes(i.mat) && Array.isArray(i.needs)));
 const ideaState = (extra = {}) => ({ plan: {}, doneIdeas: [], myIdeas: [], favIdeas: [], favOnly: false, hideDone: false, ideaQuery: '', ideaFilters: { time: 'all', mess: 'all', mat: 'all' }, signers: ['A'], recipients: 2, ...extra });
 const WORDS = locale === 'en' ? { pasta: 'pasta', flour: 'flour' } : { pasta: 'pate', flour: 'farine' };
