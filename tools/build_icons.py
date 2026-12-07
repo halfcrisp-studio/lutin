@@ -111,6 +111,8 @@ ICONIFY = {
     "duck": ("iconoven", "duck", []),
     "rubber-duck": ("uix", "rubber-duck", []),
     "duckling": ("uix", "duckling", []),
+    "duck-sharp": ("iconoven", "duck-sharp", []),
+    "duck-pet": ("uix", "duck-pet", []),
     # spies
     "spy-hat": ("iconoven", "spy-hat", []),
     "laser-grid": ("iconoven", "laser-grid", []),

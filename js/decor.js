@@ -5,6 +5,7 @@ import { GLYPHS } from './glyphs.js';
 import { colorSequence, mulberry32 } from './color.js';
 import { MM } from './formats.js';
 
+// `spark`: the little drawing the papers scatter as sparkles (sparkles when absent).
 export const DECOR_SETS = [
   { id: 'lutins', icons: ['christmas-tree', 'sack', 'gift', 'star'] },
   { id: 'sapins', icons: ['tree-pine', 'star', 'sparkles'] },
@@ -47,7 +48,7 @@ export const DECOR_SETS = [
   { id: 'course', icons: ['trophy', 'sleigh', 'race-car', 'flag-checkered', 'go-kart', 'medal', 'sled', 'timer'] },
   { id: 'cuisine', icons: ['chef-hat', 'whisk', 'cooking-pot', 'rolling-pin', 'oven-mitt', 'utensils', 'egg-fried', 'croissant', 'soup'] },
   { id: 'cachecache', icons: ['binoculars', 'eye', 'door-open', 'footprints', 'package-open', 'flashlight', 'eye-closed', 'circle-help', 'sofa'] },
-  { id: 'canards', icons: ['rubber-duck', 'duck', 'duckling', 'droplets', 'waves', 'bird', 'egg', 'sparkles'] },
+  { id: 'canards', icons: ['rubber-duck', 'duck', 'duckling', 'duck-pet', 'duck-sharp'], spark: 'duckling' },
   { id: 'espion', icons: ['spy-hat', 'laser-grid', 'search', 'fingerprint', 'binoculars', 'key-round', 'flashlight', 'eye', 'lock-open'] },
   { id: 'ballons', icons: ['balloon', 'balloon-bunch', 'balloon-star', 'hot-air-balloon', 'party-popper', 'star', 'sparkles', 'heart'] },
   { id: 'bebes', icons: ['baby', 'baby-bottle', 'pacifier', 'baby-cot', 'baby-bib', 'baby-shoes', 'teddy-bear', 'moon-star'] },
@@ -62,7 +63,7 @@ export const DECOR_SETS = [
   { id: 'aviateur', icons: ['biplane', 'parachute', 'plane', 'aviator-goggles', 'cloud', 'paper-plane-toy', 'compass', 'helicopter'] },
 ];
 export const FRAME_STYLES = ['candy', 'simple', 'double', 'dots', 'festive', 'damier', 'vichy', 'traces'];
-export const PLACEMENTS = ['corners', 'edges', 'scatter'];
+export const PLACEMENTS = ['corners', 'edges', 'scatter', 'swarm'];
 
 const ICON_STROKE = 1.6; // line width inside the 24-unit icon box
 const DEG = Math.PI / 180;
@@ -249,6 +250,34 @@ export function buildDecor({ inner, short, set, placement, colors, seed }) {
     return { items, inset };
   }
 
+  if (placement === 'swarm') {
+    // A swarm: two rows of tiny drawings all around the text, each one tilted its own way, half of them turned around.
+    const sz = s * 0.34;
+    const cols = Math.max(5, Math.round(w / (sz * 1.3)));
+    const rows = Math.max(5, Math.round(h / (sz * 1.3)));
+    const cw = w / cols;
+    const ch = h / rows;
+    const depth = 2;
+    for (let r = 0; r < rows; r++) {
+      for (let c = 0; c < cols; c++) {
+        if (r >= depth && r < rows - depth && c >= depth && c < cols - depth) continue;
+        items.push({
+          type: 'icon',
+          icon: set.icons[Math.floor(rng() * set.icons.length)],
+          x: x + cw * (c + 0.5) + (rng() - 0.5) * cw * 0.25,
+          y: y + ch * (r + 0.5) + (rng() - 0.5) * ch * 0.25,
+          size: sz * (0.8 + rng() * 0.3),
+          rot: (rng() - 0.5) * 50 * DEG,
+          flip: rng() < 0.5,
+          color: next(),
+        });
+      }
+    }
+    inset.top = inset.bottom = ch * depth;
+    inset.left = inset.right = cw * depth;
+    return { items, inset };
+  }
+
   // corners (default): main icon on one diagonal, the others on the second one
   const c = s * 0.62;
   const spots = [
@@ -286,6 +315,7 @@ export function drawIcon(ctx, item) {
   }
   ctx.translate(item.x, item.y);
   if (item.rot) ctx.rotate(item.rot);
+  if (item.flip) ctx.scale(-1, 1);
   const [left, top, w, h] = ICON_BOX[item.icon] || [0, 0, 24, 24];
   const k = item.size / Math.max(w, h);
   ctx.scale(k, k);

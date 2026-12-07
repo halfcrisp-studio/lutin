@@ -2,6 +2,10 @@
 
 Ce qui demande un œil ou une décision. Le tranché est dans [DECISIONS.md](DECISIONS.md).
 
+## Invasion de mini canards (07/12) : choix provisoires à valider
+1. **Densité** : deux rangs de mini canards (environ 150 sur une feuille A4) ; plus, moins, ou des canards qui s’aventurent aussi dans le texte ?
+2. **« Nuée » pour tous les thèmes** : le choix apparaît dans Habillage > Placement pour n’importe quel thème (flocons, étoiles…).
+
 ## QCM du 07/12 et deux thèmes : choix provisoires à valider
 1. **Bataille de boules de neige rangée dans Noël** (à côté de « Neige ») et **Aviateurs et parachutistes dans Aventures** ; noms, couleurs et dessins choisis par moi.
 2. **Textes à relire** : les deux idées-kits nouvelles, les invitations anniversaire, fête déguisée et boum, et les papiers des 32 idées simples (écrits d’un jet, FR et EN).

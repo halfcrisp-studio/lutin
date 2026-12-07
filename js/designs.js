@@ -179,6 +179,9 @@ function sheet(page, refW, refH) {
 
 // ---------- The designs ----------
 
+// The theme's little sparkle: mini ducks for the duck invasion, sparkles everywhere else.
+const sparkOf = (state) => getDecorSet(state.decorSet).spark || 'sparkles';
+
 /** "Name : detail" (or "Name: detail") -> [name, detail]. */
 const split = (line) => {
   const m = String(line).match(/^(.+?)\s*:\s+(.+)$/u);
@@ -207,7 +210,7 @@ function prescription(state, page, ink, v) {
   s.circle(858, 148, 74, { stroke: accent, w: 5 });
   s.circle(858, 148, 62, { stroke: accent, w: 2 });
   s.icon('stethoscope', 858, 148, 72, accent, { stroke: 2 });
-  s.icon('sparkles', 935, 78, 38, accent2, { stroke: 2 });
+  s.icon(sparkOf(state), 935, 78, 38, accent2, { stroke: 2 });
   const y0 = Math.max(300, y + 30);
   s.text(v('date'), R, y0, 28, 'andika', { align: 'right', maxW: 420 });
   s.line(L, y0 + 30, R, y0 + 30, 3, accent);
@@ -349,7 +352,7 @@ function ticket(state, page, ink, v) {
   });
   s.bars(805, 440, 160, 66, Number(number.replace(/\D/g, '')) || 1, DARK);
   s.text(number, 885, 536, 17, 'elite', { color: DARK, align: 'center' });
-  s.icon('sparkles', 952, 40, 26, accent2, { stroke: 2 });
+  s.icon(sparkOf(state), 952, 40, 26, accent2, { stroke: 2 });
   return { items: s.items, overflow: false };
 }
 
@@ -371,7 +374,7 @@ function boarding(state, page, ink, v) {
   s.text(v('from'), 40, 232, 82, 'bungee', { color: DARK, maxW: 200 });
   s.text(v('fromCity'), 40, 264, 21, 'andika', { color: GRAY, maxW: 210 });
   s.arrow(262, 428, 200, 4, accent);
-  s.icon('sparkles', 345, 172, 34, accent2, { stroke: 2 });
+  s.icon(sparkOf(state), 345, 172, 34, accent2, { stroke: 2 });
   s.text(v('to'), 452, 232, 82, 'bungee', { color: DARK, maxW: 240 });
   s.text(v('toCity'), 452, 264, 21, 'andika', { color: GRAY, maxW: 250 });
 
@@ -592,7 +595,7 @@ function coupon(state, page, ink, v) {
   s.wrap(v('fine'), 16, 'andika', 620).slice(0, 2).forEach((line, i) => s.text(line, 52, 490 + i * 21, 16, 'andika', { color: GRAY }));
   s.text(`${t('design.ticket.number')} ${ticketNumber(v('number'), n)}`, 845, 110, 30, 'elite', { color: DARK, align: 'center' });
   s.icon(elf, 845, 270, 150, accent, { stroke: 1.8 });
-  s.icon('sparkles', 935, 175, 40, accent2, { stroke: 2 });
+  s.icon(sparkOf(state), 935, 175, 40, accent2, { stroke: 2 });
   const signer = state.signers?.[0];
   if (signer) s.text(signer, 845, 450, 38, 'dancing', { weight: 700, color: PEN, align: 'center', maxW: 240, rot: -0.06 });
   return { items: s.items, overflow: false };
@@ -727,7 +730,7 @@ function santaReply(state, page, ink, v) {
   s.text(v('signer'), 690, 1170, 76, 'dancing', { weight: 700, color: accent, align: 'center', rot: -0.08, maxW: 420 });
   s.circle(250, 1200, 78, { stroke: accent2, w: 4, alpha: 0.7 });
   s.ring(`${t('design.reply.approved')} ✦ `, 250, 1200, 60, 16, 'andika', accent2, { rot: -0.4, alpha: 0.75 });
-  s.icon('sparkles', 250, 1200, 48, accent2, { stroke: 2, alpha: 0.75 });
+  s.icon(sparkOf(state), 250, 1200, 48, accent2, { stroke: 2, alpha: 0.75 });
   s.wrap(v('ps'), 26, 'patrick', 760).slice(0, 2).forEach((line, i) => s.text(line, 120, 1300 + i * 34, 26, 'patrick', { color: PEN }));
   s.line(120, 1362, 880, 1362, 1, accent, { alpha: 0.5 });
   s.text(t('design.reply.address'), 500, 1390, 18, 'andika', { color: GRAY, align: 'center' });
@@ -803,7 +806,7 @@ function giftTag(state, page, ink, v) {
   if (!name) s.line(370, 360, 850, 360, 1.6, '#9aa3ad'); // a blank label: a line to write the name by hand
   s.text(v('bottom'), 610, 450, 30, 'dancing', { weight: 700, color: PEN, align: 'center', maxW: 600 });
   s.icon(elf, 880, 110, 50, accent2, { stroke: 2 });
-  s.icon('sparkles', 330, 470, 36, accent2, { stroke: 2 });
+  s.icon(sparkOf(state), 330, 470, 36, accent2, { stroke: 2 });
   return { items: s.items, overflow: false };
 }
 
@@ -837,7 +840,7 @@ function doorSign(state, page, ink, v) {
   }
   sub.forEach((line, i) => s.text(line, 500, y + 18 + i * 52, 40, 'andika', { color: GRAY, align: 'center' }));
   s.stripes(92, 1090, 816, 100, accent);
-  s.icon('sparkles', 830, 260, 48, accent2, { stroke: 2 });
+  s.icon(sparkOf(state), 830, 260, 48, accent2, { stroke: 2 });
   return { items: s.items, overflow: false };
 }
 
@@ -889,7 +892,7 @@ function eventPoster(state, page, ink, v) {
   s.text(v('sub'), 500, y + 80, 58, 'dancing', { weight: 700, color: accent2, align: 'center', maxW: 860 });
   s.circle(500, y + 300, 160, { stroke: accent, w: 8 });
   s.icon(elf, 500, y + 300, 190, accent, { stroke: 1.8 });
-  for (const [dx, dy] of [[-210, -110], [210, -90], [-190, 130], [200, 120]]) s.icon('sparkles', 500 + dx, y + 300 + dy, 50, accent2, { stroke: 2 });
+  for (const [dx, dy] of [[-210, -110], [210, -90], [-190, 130], [200, 120]]) s.icon(sparkOf(state), 500 + dx, y + 300 + dy, 50, accent2, { stroke: 2 });
   y += 540;
   for (const line of v('details').split('\n').map((l) => l.trim()).filter(Boolean).slice(0, 5)) {
     const lines = s.wrap(line, 40, 'andika', 720).slice(0, 2);
@@ -913,7 +916,7 @@ function smallCard(state, page, ink, v) {
   const items = v('items').split('\n').map((l) => l.trim()).filter(Boolean);
   const n = Math.max(0, state.card || 0);
   const [name, detail] = split(items[Math.min(n, items.length - 1)] || '');
-  const card = { s, accent: ink.lines[0], accent2: ink.lines[1] || ink.lines[0], elf: getDecorSet(state.decorSet).icons[0] || 'star', font: state.fontId, n, number: String(n + 1).padStart(3, '0'), name, detail, top: v('top'), bottom: v('bottom') };
+  const card = { s, accent: ink.lines[0], accent2: ink.lines[1] || ink.lines[0], elf: getDecorSet(state.decorSet).icons[0] || 'star', spark: sparkOf(state), font: state.fontId, n, number: String(n + 1).padStart(3, '0'), name, detail, top: v('top'), bottom: v('bottom') };
   (SMALL_CARDS[v('kind')] || plainCard)(card);
   return { items: s.items, overflow: false };
 }
@@ -979,7 +982,7 @@ function museumCard({ s, accent, elf, number, name, detail, top, bottom }) {
 }
 
 /** An admission ticket, like the movie ticket: the band, the name in big, a stub with "admit one", the number and a barcode. */
-function admissionCard({ s, accent, accent2, elf, font, n, number, name, detail, top, bottom }) {
+function admissionCard({ s, accent, accent2, elf, spark, font, n, number, name, detail, top, bottom }) {
   const tear = 760;
   s.ticket(10, 10, 980, 555, 34, tear, 26, accent, 5);
   s.line(tear, 44, tear, 531, 3, accent, { dash: [10, 9], alpha: 0.7 });
@@ -996,7 +999,7 @@ function admissionCard({ s, accent, accent2, elf, font, n, number, name, detail,
   s.icon(elf, 902, 262, 78, accent2, { stroke: 2 });
   s.bars(836, 372, 132, 86, n + 1, DARK);
   s.text(number, 902, 498, 18, 'elite', { color: DARK, align: 'center' });
-  s.icon('sparkles', 952, 40, 26, accent2, { stroke: 2 });
+  s.icon(spark, 952, 40, 26, accent2, { stroke: 2 });
 }
 
 /** A banknote: fine waves on a light tint, the value in the four corners, a medallion with the elf drawing and the bank around it, a serial number. */
@@ -1066,7 +1069,7 @@ function raceBibCard({ s, accent, accent2, font, n, name, detail, top, bottom })
 }
 
 /** A jar label: a scalloped oval, the shop in small capitals, the magic name in script, the real ingredient on a ribbon. */
-function jarCard({ s, accent, accent2, elf, name, detail, top, bottom }) {
+function jarCard({ s, accent, accent2, elf, spark, name, detail, top, bottom }) {
   const oval = (rx, ry, bump = 0) =>
     Array.from({ length: 216 }, (_, i) => {
       const a = (i / 216) * Math.PI * 2;
@@ -1084,8 +1087,8 @@ function jarCard({ s, accent, accent2, elf, name, detail, top, bottom }) {
     s.text(detail, 500, 364, 28, 'andika', { color: WHITE, align: 'center', maxW: w - 40 });
   }
   s.text(bottom.toLocaleUpperCase(locale), 500, 434, 20, 'cinzel', { color: GRAY, align: 'center', spacing: 2, maxW: 480 });
-  s.icon('sparkles', 140, 287, 40, accent2, { stroke: 2 });
-  s.icon('sparkles', 860, 287, 40, accent2, { stroke: 2 });
+  s.icon(spark, 140, 287, 40, accent2, { stroke: 2 });
+  s.icon(spark, 860, 287, 40, accent2, { stroke: 2 });
 }
 
 /** A speech bubble: the elf of the theme says the line in big, the detail beside it. */
@@ -1932,7 +1935,7 @@ function zine(state, page, ink, v) {
     } else if (number === 8) {
       text(v('back'), W / 2, 230, 34, 'dancing', { weight: 700, color: accent, align: 'center', maxW: W - 40 });
       const [cx, cy] = P(W / 2, 320);
-      s.icon('sparkles', cx, cy, 60, accent2, { stroke: 2, rot });
+      s.icon(sparkOf(state), cx, cy, 60, accent2, { stroke: 2, rot });
     } else {
       const night = nights[number - 2];
       const [bx, by, bw, bh] = box(30, 40, W - 60, 300);
@@ -2204,7 +2207,7 @@ function miniLetter(state, page, ink, v) {
     s.line(x1, y1, x2, y2, 2, accent2, FOLD);
   }
   s.icon(elf, LX + LW / 2, LY + 78, 62, accent2, { stroke: 2 });
-  s.icon('sparkles', LX + LW / 2 + 52, LY + 50, 26, accent, { stroke: 2 });
+  s.icon(sparkOf(state), LX + LW / 2 + 52, LY + 50, 26, accent, { stroke: 2 });
   const signer = state.showSignature ? formatNames(state.signers || [], t('signature.and')) : '';
   const signLine = signer ? `${t('signature.prefix')} ${signer}` : '';
   const textTop = LY + 140;
@@ -2256,7 +2259,7 @@ function miniLetter(state, page, ink, v) {
   for (const [x1, y1, x2, y2] of [[px, py, px + PW, py], [px + PW, py, px + PW, py + PH], [px, py + PH, px + PW, py + PH], [px, py, px, py + PH]]) s.line(x1, y1, x2, y2, 2, accent2, FOLD);
   scissors(s, px - SF, py + 120, 32, GRAY, Math.PI / 2);
   s.icon(elf, 880, 1210, 120, accent2, { stroke: 2, alpha: 0.35 });
-  s.icon('sparkles', 935, 1120, 40, accent, { stroke: 2, alpha: 0.5 });
+  s.icon(sparkOf(state), 935, 1120, 40, accent, { stroke: 2, alpha: 0.5 });
   // Where the glue goes: the side flaps, under the bottom flap.
   for (const x of [px - SF / 2, px + PW + SF / 2]) s.text(t('design.miniletter.glue'), x, py + PH - 70, 18, 'andika', { color: GRAY, align: 'center', rot: -Math.PI / 2, baseline: 'middle' });
   // The seal on the closing flap: drawn upside down, it is the right way up once the flap is folded back.
@@ -2410,7 +2413,7 @@ function envelope(state, page, ink, v) {
   const label = v('mention').toLocaleUpperCase(locale);
   if (label) airmailLabel(s, label, px + 52, py + 56, 24, accent, elf, 400);
   s.icon(elf, px + 165, py + 300, 160, accent2, { stroke: 2, alpha: 0.2 });
-  s.icon('sparkles', px + 255, py + 222, 44, accent, { stroke: 2, alpha: 0.35 });
+  s.icon(sparkOf(state), px + 255, py + 222, 44, accent, { stroke: 2, alpha: 0.35 });
   // The address, bottom right, above the strip the post keeps for its codes; blank lines to write on.
   const ax = px + 330;
   const aw = W - 330 - 56;
@@ -2533,7 +2536,7 @@ function bigEnvelope(state, page, ink, v) {
   }
   if (tall) {
     s.icon(elf, 230, H * 0.71, 250, accent2, { stroke: 2, alpha: 0.18 });
-    s.icon('sparkles', 370, H * 0.71 - 120, 60, accent, { stroke: 2, alpha: 0.35 });
+    s.icon(sparkOf(state), 370, H * 0.71 - 120, 60, accent, { stroke: 2, alpha: 0.35 });
   }
   // The address, bottom right, above the strip the post keeps for its codes.
   const to = lines(v('to'), 5);

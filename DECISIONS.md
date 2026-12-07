@@ -10,6 +10,11 @@ Questions ouvertes : voir [A_TRANCHER.md](A_TRANCHER.md).
 - Univers : Lutins de Noël d'abord ; les cinq autres existent déjà sous forme de configuration (palette, police, décor, cadre), avec des noms génériques, sans marque ni personnage protégé.
 - Formats : ils s'adaptent à chaque fonction (règle du 26/11, élargie le 01/12 : tous les formats pour tous les documents, voir « Organisation de l'app »). Mots des lutins : A4, A5 et A6 (A6 ajouté le 01/12 à la demande du joueur, la règle « jamais plus petit que A5 » est levée). Invitations : carte A6 (4 par feuille), A5 ou A4. L'impression part toujours sur une feuille A4 (US Letter en anglais) découpée en cases, avec l'option « Remplir la feuille » et des traits de coupe.
 
+## Une vraie invasion de mini canards (07/12, demande du joueur : « habillage que canard, c'est vraiment une invasion de minis canards »)
+- **Que des canards** dans l’habillage du thème Invasion de canards : canard en plastique, canard, caneton, canard qui nage, canard pointu (gouttes, vagues, oiseau, œuf et étincelles retirés).
+- **Placement « Nuée »** (nouveau, proposé pour tous les thèmes, choisi d’office pour les canards) : deux rangs serrés de mini dessins tout autour du texte, chacun penché à sa façon, la moitié tournés dans l’autre sens.
+- **Sur les papiers**, les étincelles semées autour des dessins (affiche, panneau, tickets, cartons…) deviennent des mini canards avec ce thème ; les autres thèmes gardent leurs étincelles.
+
 ## Réponses au QCM du 07/12 et deux thèmes de plus (07/12, choix du joueur)
 - **Kits** : les papiers s’ouvrent toujours un par un, et un bouton « Tout imprimer (N papiers) » sous la liste imprime tout le kit d’un coup (chaque papier sur ses feuilles, dans son format, avec son départ tout prêt) ; « les 2 ».
 - **Thème d’une idée appliqué d’office** : un papier ouvert depuis une idée prend le thème de l’idée ; s’il est changé ensuite, la proposition revient (un toucher). « Tout imprimer » imprime aussi dans le thème de l’idée.
