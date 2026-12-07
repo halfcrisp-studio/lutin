@@ -12,7 +12,7 @@ Questions ouvertes : voir [A_TRANCHER.md](A_TRANCHER.md).
 
 ## Recherche de thèmes, décors par famille (07/12, demande du joueur)
 - **Recherche dans l’onglet Thème**, comme pour les documents : elle garde les thèmes dont le nom, la famille, les dessins ou les couleurs contiennent tous les mots tapés (sans tenir compte des accents ni des majuscules) ; « Aucun thème ne correspond. » sinon.
-- **Dessins de l’Habillage rangés par famille**, les mêmes que les thèmes (Noël, Au fil de l’année, Fêtes, Aventures, Héros et magie, Petites attentions) : chaque jeu de dessins suit le thème qui l’utilise ; les trois qu’aucun thème n’utilise sont rangés à la main (sapins et pas de lutin dans Noël, fleurs dans Petites attentions).
+- **Dessins de l’Habillage rangés par familles à eux** (choix du joueur), selon ce qu’ils montrent : Noël et neige, Fêtes, Au fil de l’année, Gourmandises, Animaux et nature, Aventures, Magie et héros, Soins et douceur, Farces. Pas de recherche dans les dessins pour l’instant (choix du joueur).
 
 ## Une vraie invasion de mini canards (07/12, demande du joueur : « habillage que canard, c'est vraiment une invasion de minis canards »)
 - **Que des canards** dans l’habillage du thème Invasion de canards : canard en plastique, canard, caneton, canard qui nage, canard pointu (gouttes, vagues, oiseau, œuf et étincelles retirés).

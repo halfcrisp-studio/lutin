@@ -12,9 +12,9 @@ import { fillPlan, otherIdeaFor, planText, shoppingList, shoppingText } from '..
 import { dayDate, dayKeyOf, hasSeasonData, newSeasonDue, nightCount, nightNumber, seasonDays, planDay, seasonInfo, swapPhotoKey, tonightDay } from '../js/season.js';
 import { fillText } from '../js/i18n.js';
 import { LOOK_KEYS, SLOTS, pickLook, slotOf, splitLook, startLook } from '../js/looks.js';
-import { UNIVERSES, UNIVERSE_GROUPS, decorGroupOf, universePatch } from '../js/universes.js';
+import { UNIVERSES, UNIVERSE_GROUPS, universePatch } from '../js/universes.js';
 import { ALL_FORMATS, FORMATS, SHEET_CELLS, SHEET_FORMAT, SHEET_MM, localFormat, noteSizePx } from '../js/formats.js';
-import { DECOR_SETS } from '../js/decor.js';
+import { DECOR_GROUPS, DECOR_SETS } from '../js/decor.js';
 import { FONTS, loadAllFonts } from '../js/fonts.js';
 import { FORMS, FORM_FAMILIES, FORM_GROUPS, FORM_IDS, choiceList, editableFields, familyOf, fieldShown, formBlocks, formCount, formValue, isSet } from '../js/forms.js';
 import { CODE_MODES, MORSE, atbashText, encode, hasKey, keyPairs, morseText, numberText, pigpenText, reverseWords, scrambleWord, scrambleWords, shiftText, vowelsEaten } from '../js/cipher.js';
@@ -426,7 +426,7 @@ check('every universe has its palette, font, drawings and names', UNIVERSES.ever
   const p = universePatch(u.id);
   return PALETTES.some((x) => x.id === p.paletteId) && FONTS.some((f) => f.id === p.fontId) && DECOR_SETS.some((d) => d.id === p.decorSet) && fr[`universe.${u.id}`] && en[`universe.${u.id}`] && UNIVERSE_GROUPS.includes(u.group);
 }));
-check('every set of drawings has a family', DECOR_SETS.every((d) => UNIVERSE_GROUPS.includes(decorGroupOf(d))));
+check('every set of drawings has a family, every family a name and members', DECOR_SETS.every((d) => DECOR_GROUPS.includes(d.group)) && DECOR_GROUPS.every((g) => fr[`decor.group.${g}`] && en[`decor.group.${g}`] && DECOR_SETS.some((d) => d.group === g)));
 check('every universe group has a name and members', UNIVERSE_GROUPS.every((g) => fr[`universe.group.${g}`] && en[`universe.group.${g}`] && UNIVERSES.some((u) => u.group === g)));
 check('universe ids are unique', new Set(UNIVERSES.map((u) => u.id)).size === UNIVERSES.length);
 check('each invitation has an elves theme', OCCASIONS.every((o) => UNIVERSES.some((u) => u.id === OCCASION_THEME[o])));

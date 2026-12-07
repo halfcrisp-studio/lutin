@@ -2,10 +2,6 @@
 
 Ce qui demande un œil ou une décision. Le tranché est dans [DECISIONS.md](DECISIONS.md).
 
-## Recherche de thèmes et décors par famille (07/12) : choix provisoires à valider
-1. **Familles des dessins** : reprises des thèmes, donc quelques rangements discutables (Stéthoscope dans Aventures avec les médecins, Pattes et gamelle dans Héros et magie avec les chiots, Bonbons dans Noël avec le pain d’épices). Des familles à part pour les dessins ?
-2. **Pas de recherche dans les dessins** (54 jeux, rangés par famille) : à ajouter si la liste reste longue à parcourir.
-
 ## Invasion de mini canards (07/12) : choix provisoires à valider
 1. **Densité** : deux rangs de mini canards (environ 150 sur une feuille A4) ; plus, moins, ou des canards qui s’aventurent aussi dans le texte ?
 2. **« Nuée » pour tous les thèmes** : le choix apparaît dans Habillage > Placement pour n’importe quel thème (flocons, étoiles…).
