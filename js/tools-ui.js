@@ -14,7 +14,7 @@ import { universePatch } from './universes.js';
 import { goTo } from './nav.js';
 
 export const MODEL_ICONS = {
-  billet: 'ticket',
+  billet: 'plane',
   adoption: 'award',
   recherche: 'search',
   panneau: 'signpost',
@@ -43,6 +43,7 @@ export const MODEL_ICONS = {
   cartons: 'tickets',
   ticket: 'film',
   billettrain: 'train-front',
+  ticketmanege: 'ferris-wheel',
   rapport: 'clipboard-pen-line',
   livret: 'book-image',
   defis: 'heart',

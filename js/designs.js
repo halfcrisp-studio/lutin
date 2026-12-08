@@ -2774,7 +2774,43 @@ function popcornBucket(state, page, ink, v) {
   return { items: s.items, overflow: false };
 }
 
-const DESIGNS = { popcornBucket, prescription, ticket, trainTicket, boarding, certificate, diploma, wanted, coupon, santaLetter, wishList, santaReply, menuCard, placeCard, giftTag, doorSign, clueCard, eventPoster, smallCard, planner, shopping, pennant, polaroid, challengeCard, newspaper, miniatures, missionReport, zine, tape, stones, stains, notepad, scoreboard, restaurantMenu, elfLetter, miniLetter, envelope, bigEnvelope };
+/** A fairground ticket, as torn off a roll: punched ends with the number, a ring of bulbs, what it is good for in big letters, the ride, the price. */
+function rideTicket(state, page, ink, v) {
+  const s = sheet(page, 1000, 575);
+  const accent = ink.lines[0];
+  const accent2 = ink.lines[1] || accent;
+  const elf = getDecorSet(state.decorSet).icons[0] || 'star';
+  const number = ticketNumber(v('number'), Math.max(0, state.card || 0));
+  s.rect(14, 14, 972, 547, { r: 26, fill: tint(accent, 0.1), stroke: accent, w: 5 });
+  // The punched ends: half holes bitten out of both short edges, as on a roll of tickets.
+  for (let y = 62; y < 540; y += 50) for (const x of [14, 986]) s.circle(x, y, 15, { fill: WHITE });
+  // Both ends: the drawing of the theme and the number, turned along the tear line.
+  for (const x of [180, 820]) s.line(x, 34, x, 541, 3, accent, { dash: [10, 9], alpha: 0.7 });
+  for (const [x, rot] of [[108, -Math.PI / 2], [892, Math.PI / 2]]) {
+    s.circle(x, 108, 46, { fill: WHITE, stroke: accent, w: 4 });
+    s.icon(elf, x, 108, 52, accent, { stroke: 2.2 });
+    s.text(`${t('design.ticket.number')} ${number}`, x, 350, 34, 'elite', { color: DARK, align: 'center', rot, baseline: 'middle', maxW: 330 });
+  }
+  // The bulbs: a ring of dots around the middle, one in two of each colour.
+  const [x0, x1, y0, y1] = [222, 778, 52, 523];
+  for (let i = 0; i <= 12; i++) for (const y of [y0, y1]) s.circle(x0 + ((x1 - x0) * i) / 12, y, 7, { fill: i % 2 ? accent : accent2 });
+  for (let i = 1; i < 10; i++) for (const x of [x0, x1]) s.circle(x, y0 + ((y1 - y0) * i) / 10, 7, { fill: i % 2 ? accent2 : accent });
+  // The middle: the fair, what the ticket is good for, the ride, the price, the small print.
+  s.text(v('fair').toLocaleUpperCase(locale), 500, 118, 24, 'andika', { color: DARK, align: 'center', spacing: 3, maxW: 420 });
+  s.line(340, 142, 660, 142, 2, accent, { alpha: 0.5 });
+  // Two lines at most: long words get smaller letters instead of losing their end.
+  const offer = v('offer').toLocaleUpperCase(locale);
+  const size = [74, 60, 50, 42, 36].find((sz) => s.wrap(offer, sz, 'bungee', 480).length <= 2) || 36;
+  const big = s.wrap(offer, size, 'bungee', 480).slice(0, 2);
+  big.forEach((line, i) => s.text(line, 500, (big.length === 1 ? 262 : 262 - size * 0.54) + i * size * 1.08, size, 'bungee', { color: accent, align: 'center', maxW: 480 }));
+  s.text(v('ride'), 500, 384, 46, state.fontId, { color: DARK, align: 'center', maxW: 480 });
+  s.text(t('design.ticket.priceLine', { price: v('price') }), 500, 440, 26, 'elite', { color: DARK, align: 'center', maxW: 470 });
+  s.text(v('note'), 500, 486, 18, 'andika', { color: GRAY, align: 'center', maxW: 470 });
+  for (const x of [262, 738]) s.icon(sparkOf(state), x, 110, 26, accent2, { stroke: 2 });
+  return { items: s.items, overflow: false };
+}
+
+const DESIGNS = { popcornBucket, rideTicket, prescription, ticket, trainTicket, boarding, certificate, diploma, wanted, coupon, santaLetter, wishList, santaReply, menuCard, placeCard, giftTag, doorSign, clueCard, eventPoster, smallCard, planner, shopping, pennant, polaroid, challengeCard, newspaper, miniatures, missionReport, zine, tape, stones, stains, notepad, scoreboard, restaurantMenu, elfLetter, miniLetter, envelope, bigEnvelope };
 
 /** The drawing items of a template with its own design (state.formId), in sheet pixels. */
 export function buildDesign(state, page, ink, kind) {

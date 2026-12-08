@@ -121,19 +121,6 @@ const nightsGrid = (n, landscape) => {
 };
 
 export const FORMS = {
-  billet: {
-    group: 'lutin',
-    design: 'boarding',
-    fields: ['airline', 'from', 'fromCity', 'to', 'toCity', 'passenger', 'flight', 'date', 'boarding', 'gate', 'seat', 'travelClass', 'mission'],
-    multiline: ['mission'],
-    elves: false,
-    kids: true,
-    suggest: 'perenoel',
-    start: { format: 'a5', orientation: 'landscape', fillSheet: false },
-    dynamic: { passenger: (state) => state.signers?.[0] || '' },
-    style: {},
-    centered: [],
-  },
   adoption: {
     group: 'lutin',
     design: 'certificate',
@@ -272,6 +259,36 @@ export const FORMS = {
     style: {},
     centered: [],
     set: { hint: 'tickets', cards: (v) => Array.from({ length: Number(v.count) || 1 }, () => []) },
+  },
+  // A fairground ticket as torn off a roll: what it is good for in big letters, the ride, a
+  // number at both ends that goes up with each ticket.
+  ticketmanege: {
+    group: 'scene',
+    design: 'rideTicket',
+    fields: ['count', 'fair', 'ride', 'offer', 'price', 'number', 'note'],
+    choices: { count: ['1', '2', '4', '6', '8', '10', '20'] },
+    multiline: [],
+    elves: false,
+    kids: false,
+    suggest: 'manege',
+    start: { format: 'etiquette', orientation: 'landscape', fillSheet: false },
+    style: {},
+    centered: [],
+    set: { hint: 'rideTickets', cards: (v) => Array.from({ length: Number(v.count) || 1 }, () => []) },
+  },
+  // The boarding pass: the elf's arrival ticket (the passenger is the first elf), or any flight.
+  billet: {
+    group: 'scene',
+    design: 'boarding',
+    fields: ['airline', 'from', 'fromCity', 'to', 'toCity', 'passenger', 'flight', 'date', 'boarding', 'gate', 'seat', 'travelClass', 'mission'],
+    multiline: ['mission'],
+    elves: false,
+    kids: true,
+    suggest: 'perenoel',
+    start: { format: 'a5', orientation: 'landscape', fillSheet: false },
+    dynamic: { passenger: (state) => state.signers?.[0] || '' },
+    style: {},
+    centered: [],
   },
   // A train ticket as wide as the page (two per sheet): the railway, the route, platform, car and
   // seat, a stub to punch. One per ticket asked: the seat and the number go up.
@@ -822,7 +839,7 @@ export const FORM_FAMILIES = {
   certificats: ['adoption', 'diplome'],
   lettres: ['lettrepn', 'reponsepn', 'lettrelutin', 'minilettre'],
   affiches: ['affiche', 'recherche', 'panneau', 'bandeau'],
-  tickets: ['ticket', 'billettrain', 'cartons'],
+  tickets: ['ticket', 'billettrain', 'billet', 'ticketmanege', 'cartons'],
   menus: ['menu', 'carte'],
   enigmes: ['code', 'rebus', 'motsmeles', 'labyrinthe'],
   cartesjeu: ['tupreferes', 'blagues'],
