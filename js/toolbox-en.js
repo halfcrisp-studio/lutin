@@ -159,8 +159,8 @@ export const IDEAS = [
   { id: 'ballons', title: 'Surprise party', time: 10, mess: 1, mat: 'deco', needs: ['Balloons'], print: [['cartons', 'ballons']],
     how: 'A few blown-up balloons around the elf.',
     msg: 'Surprise party! {s:I|We} blew up balloons all night. {s:My|Our} cheeks are still puffed up!' },
-  { id: 'cinema', title: 'Movie night', time: 10, mess: 0, mat: 'cuisine', needs: ['Popcorn'], print: [['affiche', 'cinema'], ['ticket', 'cinema'], ['menu', 'cinema'], ['panneau', 'cinema'], ['etiquette', 'popcorn']],
-    how: 'The elf in front of the TV (turned off) or a tablet, a bowl of popcorn nearby.',
+  { id: 'cinema', title: 'Movie night', time: 10, mess: 0, mat: 'cuisine', needs: ['Popcorn'], print: [['affiche', 'cinema'], ['ticket', 'cinema'], ['menu', 'cinema'], ['panneau', 'cinema'], ['etiquette', 'popcorn'], ['seau', 'cinema']],
+    how: 'The elf in front of the TV (turned off) or a tablet, a bucket of popcorn nearby (the fold-up bucket: big for the kids, small for the elf).',
     msg: "Movie night last night! There's a little popcorn left… if you want some." },
   { id: 'bowling', title: 'Toilet paper bowling', time: 10, mess: 1, mat: 'papier-toilette', needs: ['Toilet paper rolls (6)', 'Mandarins or clementines'], print: [['scores']],
     how: 'Toilet paper rolls as pins, a mandarin or clementine as the ball.',
@@ -707,6 +707,11 @@ export const FORM_EXAMPLES = {
     inside: 'yes',
     note: 'Merry Christmas!',
   },
+  seau: {
+    size: 'grand',
+    text: 'POPCORN',
+    look: 'plein',
+  },
 };
 
 // One tap fills fields: the label's top line, the sign's text, a whole treasure hunt.
@@ -827,6 +832,10 @@ export const FORM_PRESETS = {
     { id: 'painepices', values: { kind: 'simple', top: 'Gingerbread recipe', items: '1. Mix: the flour, honey and spices\n2. Knead: with an egg, very gently\n3. Cut: gingerbread men from the rolled dough\n4. Bake: 10 minutes, with a grown-up\n5. Decorate: icing sugar and candy\n6. Taste: once cooled', bottom: 'A grown-up for the oven' } },
     { id: 'deguisement', values: { kind: 'dossard', top: 'Costume parade', items: 'Contestant #1: the pirate teddy\nContestant #2: the fairy doll\nContestant #3: the magician bunny\nContestant #4: the knight bear\nContestant #5: the astronaut giraffe\nContestant #6: the mystery elf', bottom: 'Official costume' } },
     { id: 'decontamination', values: { kind: 'dossard', top: 'Decontamination team', items: 'Team leader: the elf\nAgent #1: the sponge\nAgent #2: the broom\nAgent #3: the magic spray\nAgent #4: the gloves\nAgent #5: the sniffing teddy', bottom: 'Mission: clean everything' } },
+  ],
+  seau: [
+    { id: 'cinema', values: { size: 'grand', text: 'POPCORN' } },
+    { id: 'lutin', values: { size: 'petit', text: 'POPCORN' } },
   ],
   menu: [
     { id: 'noel', values: { title: 'CHRISTMAS MENU', subtitle: 'Christmas Eve dinner', starter: 'Appetizer: North Pole toast bites', main: 'Main course: turkey with chestnuts', dessert: 'Dessert: Yule log cake', drinks: "Drinks: the elves' hot chocolate", chef: 'Cooked with love by the elves' } },

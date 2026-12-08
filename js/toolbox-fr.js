@@ -157,8 +157,8 @@ export const IDEAS = [
   { id: 'ballons', title: 'Fête surprise', time: 10, mess: 1, mat: 'deco', needs: ['Ballons de baudruche'], print: [['cartons', 'ballons']],
     how: 'Quelques ballons gonflés autour du lutin.',
     msg: 'Fête surprise ! {s:J’ai|Nous avons} gonflé des ballons toute la nuit. {s:J’ai|Nous avons} encore les joues toutes rondes !' },
-  { id: 'cinema', title: 'Soirée cinéma', time: 10, mess: 0, mat: 'cuisine', needs: ['Pop-corn'], print: [['affiche', 'cinema'], ['ticket', 'cinema'], ['menu', 'cinema'], ['panneau', 'cinema'], ['etiquette', 'popcorn']],
-    how: 'Le lutin devant la télé éteinte ou une tablette, un bol de pop-corn à côté.',
+  { id: 'cinema', title: 'Soirée cinéma', time: 10, mess: 0, mat: 'cuisine', needs: ['Pop-corn'], print: [['affiche', 'cinema'], ['ticket', 'cinema'], ['menu', 'cinema'], ['panneau', 'cinema'], ['etiquette', 'popcorn'], ['seau', 'cinema']],
+    how: 'Le lutin devant la télé éteinte ou une tablette, un seau de pop-corn à côté (le seau à plier : en grand pour les enfants, en petit pour lui).',
     msg: 'Soirée cinéma cette nuit ! Il reste un peu de pop-corn… si {d:tu en veux|vous en voulez}.' },
   { id: 'bowling', title: 'Bowling de rouleaux', time: 10, mess: 1, mat: 'papier-toilette', needs: ['Rouleaux de papier toilette (6)', 'Mandarines'], print: [['scores']],
     how: 'Des rouleaux de papier toilette en quilles, une mandarine en boule.',
@@ -705,6 +705,11 @@ export const FORM_EXAMPLES = {
     inside: 'yes',
     note: 'Joyeux Noël !',
   },
+  seau: {
+    size: 'grand',
+    text: 'POP-CORN',
+    look: 'plein',
+  },
 };
 
 // One tap fills fields: the label's top line, the sign's text, a whole treasure hunt.
@@ -825,6 +830,10 @@ export const FORM_PRESETS = {
     { id: 'painepices', values: { kind: 'simple', top: 'Recette du pain d’épices', items: '1. Mélanger : la farine, le miel et les épices\n2. Pétrir : avec un œuf, tout doucement\n3. Découper : des bonshommes dans la pâte étalée\n4. Cuire : 10 minutes, avec un adulte\n5. Décorer : sucre glace et bonbons\n6. Goûter : une fois refroidi', bottom: 'Un adulte pour le four' } },
     { id: 'deguisement', values: { kind: 'dossard', top: 'Défilé des déguisements', items: 'Candidat n°1 : le doudou pirate\nCandidat n°2 : la poupée fée\nCandidat n°3 : le lapin magicien\nCandidat n°4 : l’ours chevalier\nCandidat n°5 : la girafe astronaute\nCandidat n°6 : le lutin mystère', bottom: 'Costume officiel' } },
     { id: 'decontamination', values: { kind: 'dossard', top: 'Équipe de décontamination', items: 'Chef d’équipe : le lutin\nAgent n°1 : l’éponge\nAgent n°2 : le balai\nAgent n°3 : le spray magique\nAgent n°4 : les gants\nAgent n°5 : le doudou renifleur', bottom: 'Mission : tout nettoyer' } },
+  ],
+  seau: [
+    { id: 'cinema', values: { size: 'grand', text: 'POP-CORN' } },
+    { id: 'lutin', values: { size: 'petit', text: 'POP-CORN' } },
   ],
   menu: [
     { id: 'noel', values: { title: 'MENU DE NOËL', subtitle: 'Réveillon du 24 décembre', starter: 'Entrée : toasts du Pôle Nord', main: 'Plat : dinde aux marrons', dessert: 'Dessert : bûche de Noël', drinks: 'Boissons : chocolat chaud des lutins', chef: 'Cuisiné avec amour par les lutins' } },

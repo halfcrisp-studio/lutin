@@ -41,6 +41,8 @@ ICONS = [
     "share-2", "link", "copy", "history", "camera", "image-plus", "x",
     # install, language, offline
     "download", "smartphone", "languages", "wifi-off",
+    # more templates: popcorn bucket, train ticket
+    "popcorn", "train-front",
 ]
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 OUT = ROOT / "js" / "ui-icons.js"

@@ -60,6 +60,7 @@ export const MODEL_ICONS = {
   lettrelutin: 'pencil-line',
   minilettre: 'mail',
   enveloppe: 'send',
+  seau: 'popcorn',
 };
 const FAMILY_ICONS = {
   certificats: 'award',

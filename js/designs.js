@@ -2555,7 +2555,113 @@ function bigEnvelope(state, page, ink, v) {
   return { items: s.items, overflow: false };
 }
 
-const DESIGNS = { prescription, ticket, boarding, certificate, diploma, wanted, coupon, santaLetter, wishList, santaReply, menuCard, placeCard, giftTag, doorSign, clueCard, eventPoster, smallCard, planner, shopping, pennant, polaroid, challengeCard, newspaper, miniatures, missionReport, zine, tape, stones, stains, notepad, scoreboard, restaurantMenu, elfLetter, miniLetter, envelope, bigEnvelope };
+/**
+ * A popcorn bucket to cut out, fold and glue, from one sheet: its four flared sides side by side (a
+ * fan around the point where their edges would meet), a glue tab along the last one, the square
+ * bottom under the second one with its three tabs. Big: one bucket, about 7 cm wide at the top and
+ * 10 cm high on an A4 sheet; small: two elf-sized ones (0.6 of it), the steps beside them.
+ */
+function popcornBucket(state, page, ink, v) {
+  const s = sheet(page, 1414, 1000);
+  const accent = ink.lines[0];
+  const accent2 = ink.lines[1] || accent;
+  const small = v('size') === 'petit';
+  const solid = v('look') !== 'trait';
+  const label = v('text');
+  // A side is TOP wide at the top, BOTTOM at the bottom and SIDE high; its edges lean by `lean`.
+  // The four sides fan around the apex: their top corners are RT away from it, the bottom ones RB.
+  const TOP = 320;
+  const BOTTOM = 230;
+  const SIDE = 470;
+  const lean = Math.atan((TOP - BOTTOM) / 2 / SIDE);
+  const RT = TOP / 2 / Math.sin(lean);
+  const RB = BOTTOM / 2 / Math.sin(lean);
+  const TAB = 44; // the glue tab of the side
+  const FLAP = 38; // the glue tabs of the bottom
+  const CUT = 26; // how much the ends of a tab are cut back
+
+  const net = (cx, top, k) => {
+    const ay = top + RT * k;
+    const ray = (j) => (j - 2) * 2 * lean; // the five edges of the sides, from left to right
+    const mid = (i) => ray(i) + lean; // the axis of side i
+    const at = (r, b) => [cx + k * r * Math.sin(b), ay - k * r * Math.cos(b)];
+    // A point of the straight top (r = RT) or bottom (RB) edge of side i, in the direction b.
+    const edge = (r, i, b) => at((r * Math.cos(lean)) / Math.cos(b - mid(i)), b);
+    const move = ([x, y], [dx, dy], n) => [x + dx * n * k, y + dy * n * k];
+    const T = [0, 1, 2, 3, 4].map((j) => at(RT, ray(j)));
+    const Bo = [0, 1, 2, 3, 4].map((j) => at(RB, ray(j)));
+    const paper = tint(accent2, 0.2);
+
+    // The stripes: six per side, one in two coloured (or only their lines, to colour in).
+    for (let i = 0; i < 4; i++) {
+      for (let m = 0; m < 6; m++) {
+        const b0 = ray(i) + (m * lean) / 3;
+        const b1 = b0 + lean / 3;
+        if (solid && m % 2 === 0) s.shape([edge(RB, i, b0), edge(RT, i, b0), edge(RT, i, b1), edge(RB, i, b1)], { fill: accent });
+        if (!solid && m) s.line(...edge(RB, i, b0), ...edge(RT, i, b0), 1.6 * k, accent);
+      }
+    }
+
+    // The glue tab along the last side.
+    const out = [Math.sin(ray(4)), -Math.cos(ray(4))];
+    const across = [Math.cos(ray(4)), Math.sin(ray(4))];
+    const tab = [T[4], move(move(T[4], across, TAB), out, -CUT), move(move(Bo[4], across, TAB), out, CUT), Bo[4]];
+    s.shape(tab, { fill: paper });
+    const [gx, gy] = move(move(Bo[4], out, SIDE / 2), across, TAB / 2);
+    s.text(t('design.envelope.glue'), gx, gy, Math.max(13, 17 * k), 'andika', { color: GRAY, align: 'center', rot: ray(4) - Math.PI / 2, baseline: 'middle' });
+
+    // The bottom, a square under the second side, and its three tabs.
+    const down = [Math.sin(lean), Math.cos(lean)];
+    const along = [Math.cos(lean), -Math.sin(lean)];
+    const [P1, P2] = [Bo[1], Bo[2]];
+    const P3 = move(P2, down, BOTTOM);
+    const P4 = move(P1, down, BOTTOM);
+    const right = [P2, move(move(P2, down, CUT), along, FLAP), move(move(P3, down, -CUT), along, FLAP), P3];
+    const under = [P3, move(move(P3, along, -CUT), down, FLAP), move(move(P4, along, CUT), down, FLAP), P4];
+    const left = [P4, move(move(P4, down, -CUT), along, -FLAP), move(move(P1, down, CUT), along, -FLAP), P1];
+    for (const flap of [right, under, left]) s.shape(flap, { fill: paper });
+    const [bx, by] = move(move(P1, along, BOTTOM / 2), down, BOTTOM / 2);
+    s.text(t('design.bucket.base'), bx, by, Math.max(14, 22 * k), 'andika', { color: GRAY, align: 'center', rot: -lean, baseline: 'middle', alpha: 0.8 });
+
+    // Cut along the dashes, fold back along the dots.
+    const outline = [T[0], T[1], T[2], T[3], T[4], tab[1], tab[2], Bo[4], Bo[3], P2, right[1], right[2], P3, under[1], under[2], P4, left[1], left[2], P1, Bo[0], T[0]];
+    for (let i = 1; i < outline.length; i++) s.line(...outline[i - 1], ...outline[i], 2, GRAY, { dash: [12, 9] });
+    for (const [a, b] of [[Bo[1], T[1]], [Bo[2], T[2]], [Bo[3], T[3]], [Bo[4], T[4]], [P1, P2], [P2, P3], [P3, P4], [P4, P1]]) s.line(...a, ...b, 2, accent2, { dash: [2, 9] });
+    const [sx, sy] = move(Bo[0], [Math.sin(ray(0)), -Math.cos(ray(0))], SIDE * 0.42);
+    scissors(s, sx, sy, Math.max(22, 30 * k), GRAY, Math.PI / 2 + ray(0));
+
+    // The front (the side above the bottom): the words in a round label; the side opposite it: popcorn.
+    const centre = (i) => at(((RT + RB) / 2) * Math.cos(lean), mid(i));
+    const [lx, ly] = centre(1);
+    s.circle(lx, ly, 116 * k, { fill: WHITE, stroke: accent, w: 5 * k });
+    s.circle(lx, ly, 104 * k, { stroke: accent2, w: 1.6 * k });
+    const size = 50 * k;
+    const words = s.wrap(label, size, state.fontId, 190 * k).slice(0, 3);
+    const rot = mid(1);
+    words.forEach((line, i) => {
+      const off = (i - (words.length - 1) / 2) * size * 1.08 + size * 0.34;
+      s.text(line, lx - Math.sin(rot) * off, ly + Math.cos(rot) * off, size, state.fontId, { color: accent, align: 'center', rot, maxW: 190 * k });
+    });
+    const [ix, iy] = centre(3);
+    s.circle(ix, iy, 88 * k, { fill: WHITE, stroke: accent, w: 5 * k });
+    s.icon('popcorn', ix, iy, 112 * k, accent, { stroke: 1.8, rot: mid(3) });
+  };
+
+  // One big bucket with its steps under it, or two small ones with the steps beside them.
+  const steps = [1, 2, 3, 4].map((i) => t(`design.bucket.step${i}`));
+  const places = small ? steps.map((_, i) => [885, 150 + i * 190, 470]) : [[60, 668, 330], [60, 818, 330], [800, 668, 520], [800, 818, 520]];
+  if (small) for (const top of [36, 507]) net(435, top, 0.6);
+  else net(685, 40, 1);
+  steps.forEach((text, i) => {
+    const [x, y, w] = places[i];
+    s.circle(x + 15, y + 13, 15, { fill: accent2 });
+    s.text(String(i + 1), x + 15, y + 20, 17, 'bungee', { color: WHITE, align: 'center' });
+    s.wrap(text, 21, 'andika', w - 45).forEach((line, n) => s.text(line, x + 42, y + 21 + n * 27, 21, 'andika', { color: DARK }));
+  });
+  return { items: s.items, overflow: false };
+}
+
+const DESIGNS = { popcornBucket, prescription, ticket, boarding, certificate, diploma, wanted, coupon, santaLetter, wishList, santaReply, menuCard, placeCard, giftTag, doorSign, clueCard, eventPoster, smallCard, planner, shopping, pennant, polaroid, challengeCard, newspaper, miniatures, missionReport, zine, tape, stones, stains, notepad, scoreboard, restaurantMenu, elfLetter, miniLetter, envelope, bigEnvelope };
 
 /** The drawing items of a template with its own design (state.formId), in sheet pixels. */
 export function buildDesign(state, page, ink, kind) {
