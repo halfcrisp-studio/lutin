@@ -356,6 +356,77 @@ function ticket(state, page, ink, v) {
   return { items: s.items, overflow: false };
 }
 
+/** A train ticket: the railway band with its locomotive, the route from one station to the other, date, time, platform, car and seat, the class and the fare, a stub with three circles to punch. */
+function trainTicket(state, page, ink, v) {
+  const s = sheet(page, 1000, 575);
+  const accent = ink.lines[0];
+  const accent2 = ink.lines[1] || accent;
+  const n = Math.max(0, state.card || 0);
+  const tear = 735;
+  s.ticket(10, 10, 980, 555, 34, tear, 26, accent, 5);
+  s.line(tear, 44, tear, 531, 3, accent, { dash: [10, 9], alpha: 0.7 });
+
+  // The main part: the band with the railway and its locomotive, the route, the boxes of the trip, the class, the fare and the number.
+  s.rect(32, 32, 682, 88, { r: 18, fill: accent });
+  s.text(v('company').toLocaleUpperCase(locale), 58, 92, 44, 'bungee', { color: WHITE, maxW: 540 });
+  s.icon('steam-locomotive', 668, 76, 58, WHITE, { stroke: 2.2 });
+  // The route: each station centred in its half, the arrow between them.
+  const stations = [
+    ['design.train.from', v('from'), 191],
+    ['design.train.to', v('to'), 574],
+  ];
+  for (const [label, name, cx] of stations) {
+    s.text(t(label), cx, 165, 19, 'andika', { color: GRAY, align: 'center', spacing: 3 });
+    s.text(name, cx, 250, 58, state.fontId, { color: DARK, align: 'center', maxW: 285 });
+  }
+  s.arrow(352, 414, 230, 5, accent);
+
+  const seat = ticketSeat(v('seat'), n);
+  const cells = [
+    ['design.train.date', v('date')],
+    ['design.train.time', v('time')],
+    ['design.train.platform', v('platform')],
+    ['design.train.coach', v('coach')],
+    ['design.train.seat', seat],
+  ];
+  const cw = 675 / cells.length;
+  s.line(40, 330, 715, 330, 2, accent, { alpha: 0.5 });
+  s.line(40, 448, 715, 448, 2, accent, { alpha: 0.5 });
+  cells.forEach(([label, value], i) => {
+    const cx = 40 + cw * i + cw / 2;
+    if (i) s.line(40 + cw * i, 345, 40 + cw * i, 433, 1.5, accent, { alpha: 0.4 });
+    s.text(t(label), cx, 370, 17, 'andika', { color: GRAY, align: 'center', spacing: 2 });
+    s.text(value, cx, 425, 38, 'bungee', { color: i === 4 ? accent : DARK, align: 'center', maxW: cw - 16 });
+  });
+  // The class, then the fare on the same line, and the number at the right end.
+  const classLine = v('travelClass') ? t('design.train.classLine', { travelClass: v('travelClass') }) : '';
+  const classW = classLine ? Math.min(210, s.width(classLine, 26, 'elite')) : 0;
+  if (classLine) s.text(classLine, 50, 492, 26, 'elite', { color: DARK, maxW: 210 });
+  const priceX = classLine ? 50 + classW + 28 : 50;
+  s.text(t('design.ticket.priceLine', { price: v('price') }), priceX, 492, 26, 'elite', { color: DARK, maxW: 545 - priceX });
+  const number = ticketNumber(v('number'), n);
+  s.text(`${t('design.ticket.number')} ${number}`, 712, 492, 24, 'elite', { color: DARK, align: 'right' });
+  s.wrap(v('note'), 16, 'andika', 660).slice(0, 2).forEach((line, i) => s.text(line, 50, 524 + i * 21, 16, 'andika', { color: GRAY }));
+
+  // The stub: the conductor's word along the edge, the trip again, three circles to punch and the number.
+  s.text(t('design.train.stub'), 778, 287, 30, 'bungee', { color: accent, align: 'center', rot: -Math.PI / 2, baseline: 'middle', maxW: 470 });
+  const stub = [
+    [t('design.train.date'), v('date')],
+    [t('design.train.time'), v('time')],
+    [`${t('design.train.coach')} · ${t('design.train.seat')}`, `${v('coach')} · ${seat}`],
+  ];
+  stub.forEach(([label, value], i) => {
+    s.text(label, 885, 80 + i * 92, 15, 'andika', { color: GRAY, align: 'center', spacing: 2, maxW: 165 });
+    s.text(value, 885, 115 + i * 92, 28, 'bungee', { color: i === 2 ? accent : DARK, align: 'center', maxW: 160 });
+  });
+  s.text(t('design.train.punch'), 885, 378, 14, 'andika', { color: GRAY, align: 'center', spacing: 2, maxW: 165 });
+  // A rounded square whose corners are half its side: a dashed circle.
+  for (const cx of [829, 885, 941]) s.rect(cx - 24, 414, 48, 48, { r: 24, stroke: GRAY, w: 2, dash: [6, 6] });
+  s.text(number, 885, 530, 17, 'elite', { color: DARK, align: 'center' });
+  s.icon(sparkOf(state), 952, 40, 26, accent2, { stroke: 2 });
+  return { items: s.items, overflow: false };
+}
+
 /** A boarding pass from the North Pole: airline band, route with airport codes, passenger, flight, gate, seat, a stub with a code. */
 function boarding(state, page, ink, v) {
   const s = sheet(page, 1000, 520);
@@ -2556,16 +2627,20 @@ function bigEnvelope(state, page, ink, v) {
 }
 
 /**
- * A popcorn bucket to cut out, fold and glue, from one sheet: its four flared sides side by side (a
- * fan around the point where their edges would meet), a glue tab along the last one, the square
- * bottom under the second one with its three tabs. Big: one bucket, about 7 cm wide at the top and
- * 10 cm high on an A4 sheet; small: two elf-sized ones (0.6 of it), the steps beside them.
+ * A popcorn bucket to cut out, fold and glue: its flared sides side by side (a fan around the point
+ * where their edges would meet), a glue tab along the last one, the square bottom under the second
+ * one with its three tabs. Big: one bucket on one sheet, as large as the four sides in a row allow
+ * (about 7 cm wide at the top and 10 cm high on an A4 sheet); small: two elf-sized ones (0.6 of
+ * it); giant: two sheets, half of the bucket on each (two sides, lying across the sheet, standing
+ * on an upright one), glued to each other by their tabs: 9 cm wide and 13 cm high.
  */
 function popcornBucket(state, page, ink, v) {
-  const s = sheet(page, 1414, 1000);
+  const giant = v('size') === 'geant';
+  const small = v('size') === 'petit';
+  const upright = giant && page.h > page.w;
+  const s = upright ? sheet(page, 1000, 1414) : sheet(page, 1414, 1000);
   const accent = ink.lines[0];
   const accent2 = ink.lines[1] || accent;
-  const small = v('size') === 'petit';
   const solid = v('look') !== 'trait';
   const label = v('text');
   // A side is TOP wide at the top, BOTTOM at the bottom and SIDE high; its edges lean by `lean`.
@@ -2580,11 +2655,13 @@ function popcornBucket(state, page, ink, v) {
   const FLAP = 38; // the glue tabs of the bottom
   const CUT = 26; // how much the ends of a tab are cut back
 
-  const net = (cx, top, k) => {
-    const ay = top + RT * k;
-    const ray = (j) => (j - 2) * 2 * lean; // the five edges of the sides, from left to right
+  // A net around its apex (ax, ay), k times the reference size, turned by `turn`: the sides `from`
+  // to `to` (of 0 to 3), with or without the bottom, the words (front) and the drawing (on side back).
+  const net = (ax, ay, k, { turn = 0, from = 0, to = 3, bottom = true, front = true, back = 3 } = {}) => {
+    const end = to + 1;
+    const ray = (j) => (j - 2) * 2 * lean + turn; // the five edges of the sides, from left to right
     const mid = (i) => ray(i) + lean; // the axis of side i
-    const at = (r, b) => [cx + k * r * Math.sin(b), ay - k * r * Math.cos(b)];
+    const at = (r, b) => [ax + k * r * Math.sin(b), ay - k * r * Math.cos(b)];
     // A point of the straight top (r = RT) or bottom (RB) edge of side i, in the direction b.
     const edge = (r, i, b) => at((r * Math.cos(lean)) / Math.cos(b - mid(i)), b);
     const move = ([x, y], [dx, dy], n) => [x + dx * n * k, y + dy * n * k];
@@ -2593,7 +2670,7 @@ function popcornBucket(state, page, ink, v) {
     const paper = tint(accent2, 0.2);
 
     // The stripes: six per side, one in two coloured (or only their lines, to colour in).
-    for (let i = 0; i < 4; i++) {
+    for (let i = from; i <= to; i++) {
       for (let m = 0; m < 6; m++) {
         const b0 = ray(i) + (m * lean) / 3;
         const b1 = b0 + lean / 3;
@@ -2603,65 +2680,101 @@ function popcornBucket(state, page, ink, v) {
     }
 
     // The glue tab along the last side.
-    const out = [Math.sin(ray(4)), -Math.cos(ray(4))];
-    const across = [Math.cos(ray(4)), Math.sin(ray(4))];
-    const tab = [T[4], move(move(T[4], across, TAB), out, -CUT), move(move(Bo[4], across, TAB), out, CUT), Bo[4]];
+    const out = [Math.sin(ray(end)), -Math.cos(ray(end))];
+    const across = [Math.cos(ray(end)), Math.sin(ray(end))];
+    const tab = [T[end], move(move(T[end], across, TAB), out, -CUT), move(move(Bo[end], across, TAB), out, CUT), Bo[end]];
     s.shape(tab, { fill: paper });
-    const [gx, gy] = move(move(Bo[4], out, SIDE / 2), across, TAB / 2);
-    s.text(t('design.envelope.glue'), gx, gy, Math.max(13, 17 * k), 'andika', { color: GRAY, align: 'center', rot: ray(4) - Math.PI / 2, baseline: 'middle' });
+    const [gx, gy] = move(move(Bo[end], out, SIDE / 2), across, TAB / 2);
+    s.text(t('design.envelope.glue'), gx, gy, Math.max(13, 17 * k), 'andika', { color: GRAY, align: 'center', rot: ray(end) - Math.PI / 2, baseline: 'middle' });
 
     // The bottom, a square under the second side, and its three tabs.
-    const down = [Math.sin(lean), Math.cos(lean)];
-    const along = [Math.cos(lean), -Math.sin(lean)];
+    const down = [-Math.sin(mid(1)), Math.cos(mid(1))];
+    const along = [Math.cos(mid(1)), Math.sin(mid(1))];
     const [P1, P2] = [Bo[1], Bo[2]];
     const P3 = move(P2, down, BOTTOM);
     const P4 = move(P1, down, BOTTOM);
     const right = [P2, move(move(P2, down, CUT), along, FLAP), move(move(P3, down, -CUT), along, FLAP), P3];
     const under = [P3, move(move(P3, along, -CUT), down, FLAP), move(move(P4, along, CUT), down, FLAP), P4];
     const left = [P4, move(move(P4, down, -CUT), along, -FLAP), move(move(P1, down, CUT), along, -FLAP), P1];
-    for (const flap of [right, under, left]) s.shape(flap, { fill: paper });
-    const [bx, by] = move(move(P1, along, BOTTOM / 2), down, BOTTOM / 2);
-    s.text(t('design.bucket.base'), bx, by, Math.max(14, 22 * k), 'andika', { color: GRAY, align: 'center', rot: -lean, baseline: 'middle', alpha: 0.8 });
+    if (bottom) {
+      for (const flap of [right, under, left]) s.shape(flap, { fill: paper });
+      const [bx, by] = move(move(P1, along, BOTTOM / 2), down, BOTTOM / 2);
+      s.text(t('design.bucket.base'), bx, by, Math.max(14, 22 * k), 'andika', { color: GRAY, align: 'center', rot: mid(1), baseline: 'middle', alpha: 0.8 });
+    }
 
     // Cut along the dashes, fold back along the dots.
-    const outline = [T[0], T[1], T[2], T[3], T[4], tab[1], tab[2], Bo[4], Bo[3], P2, right[1], right[2], P3, under[1], under[2], P4, left[1], left[2], P1, Bo[0], T[0]];
+    const outline = [];
+    for (let j = from; j <= end; j++) outline.push(T[j]);
+    outline.push(tab[1], tab[2]);
+    for (let j = end; j >= from; j--) {
+      outline.push(Bo[j]);
+      if (bottom && j === 2) outline.push(right[1], right[2], P3, under[1], under[2], P4, left[1], left[2]);
+    }
+    outline.push(T[from]);
     for (let i = 1; i < outline.length; i++) s.line(...outline[i - 1], ...outline[i], 2, GRAY, { dash: [12, 9] });
-    for (const [a, b] of [[Bo[1], T[1]], [Bo[2], T[2]], [Bo[3], T[3]], [Bo[4], T[4]], [P1, P2], [P2, P3], [P3, P4], [P4, P1]]) s.line(...a, ...b, 2, accent2, { dash: [2, 9] });
-    const [sx, sy] = move(Bo[0], [Math.sin(ray(0)), -Math.cos(ray(0))], SIDE * 0.42);
-    scissors(s, sx, sy, Math.max(22, 30 * k), GRAY, Math.PI / 2 + ray(0));
+    const folds = [];
+    for (let j = from + 1; j <= end; j++) folds.push([Bo[j], T[j]]);
+    if (bottom) folds.push([P1, P2], [P2, P3], [P3, P4], [P4, P1]);
+    for (const [a, b] of folds) s.line(...a, ...b, 2, accent2, { dash: [2, 9] });
+    const [sx, sy] = move(Bo[from], [Math.sin(ray(from)), -Math.cos(ray(from))], SIDE * 0.42);
+    scissors(s, sx, sy, Math.max(22, 30 * k), GRAY, Math.PI / 2 + ray(from));
 
     // The front (the side above the bottom): the words in a round label; the side opposite it: popcorn.
     const centre = (i) => at(((RT + RB) / 2) * Math.cos(lean), mid(i));
-    const [lx, ly] = centre(1);
-    s.circle(lx, ly, 116 * k, { fill: WHITE, stroke: accent, w: 5 * k });
-    s.circle(lx, ly, 104 * k, { stroke: accent2, w: 1.6 * k });
-    const size = 50 * k;
-    const words = s.wrap(label, size, state.fontId, 190 * k).slice(0, 3);
-    const rot = mid(1);
-    words.forEach((line, i) => {
-      const off = (i - (words.length - 1) / 2) * size * 1.08 + size * 0.34;
-      s.text(line, lx - Math.sin(rot) * off, ly + Math.cos(rot) * off, size, state.fontId, { color: accent, align: 'center', rot, maxW: 190 * k });
-    });
-    const [ix, iy] = centre(3);
-    s.circle(ix, iy, 88 * k, { fill: WHITE, stroke: accent, w: 5 * k });
-    s.icon('popcorn', ix, iy, 112 * k, accent, { stroke: 1.8, rot: mid(3) });
+    if (front) {
+      const [lx, ly] = centre(1);
+      s.circle(lx, ly, 116 * k, { fill: WHITE, stroke: accent, w: 5 * k });
+      s.circle(lx, ly, 104 * k, { stroke: accent2, w: 1.6 * k });
+      const size = 50 * k;
+      const words = s.wrap(label, size, state.fontId, 190 * k).slice(0, 3);
+      const rot = mid(1);
+      words.forEach((line, i) => {
+        const off = (i - (words.length - 1) / 2) * size * 1.08 + size * 0.34;
+        s.text(line, lx - Math.sin(rot) * off, ly + Math.cos(rot) * off, size, state.fontId, { color: accent, align: 'center', rot, maxW: 190 * k });
+      });
+    }
+    if (back !== null) {
+      const [ix, iy] = centre(back);
+      s.circle(ix, iy, 88 * k, { fill: WHITE, stroke: accent, w: 5 * k });
+      s.icon('popcorn', ix, iy, 112 * k, accent, { stroke: 1.8, rot: mid(back) });
+    }
   };
 
-  // One big bucket with its steps under it, or two small ones with the steps beside them.
+  // The notes: [words, x, y, width, number or 0].
   const steps = [1, 2, 3, 4].map((i) => t(`design.bucket.step${i}`));
-  const places = small ? steps.map((_, i) => [885, 150 + i * 190, 470]) : [[60, 668, 330], [60, 818, 330], [800, 668, 520], [800, 818, 520]];
-  if (small) for (const top of [36, 507]) net(435, top, 0.6);
-  else net(685, 40, 1);
-  steps.forEach((text, i) => {
-    const [x, y, w] = places[i];
-    s.circle(x + 15, y + 13, 15, { fill: accent2 });
-    s.text(String(i + 1), x + 15, y + 20, 17, 'bungee', { color: WHITE, align: 'center' });
-    s.wrap(text, 21, 'andika', w - 45).forEach((line, n) => s.text(line, x + 42, y + 21 + n * 27, 21, 'andika', { color: DARK }));
-  });
+  let notes;
+  if (giant) {
+    // Half of the bucket on each sheet: the front and the bottom on the first one, the back on the second one.
+    const K = 1.35;
+    const second = (state.card || 0) === 1;
+    const half = { from: 1, to: 2, bottom: !second, front: !second, back: second ? 1 : null };
+    if (upright) net(471, 40 + RT * K, K, half);
+    else net(1374 - RT * K, 471, K, { ...half, turn: Math.PI / 2 });
+    steps[2] = t('design.bucket.glueHalves');
+    const [x, y, w, gap] = upright ? [60, second ? 800 : 1090, 880, 58] : [60, second ? 400 : 600, 580, 72];
+    s.text(t('design.bucket.half', { i: second ? 2 : 1 }), x, y + 26, 30, 'bungee', { color: accent });
+    notes = second ? [[t('design.bucket.half2'), x, y + 56, w, 0]] : steps.map((text, i) => [text, x, y + 56 + i * gap, w, i + 1]);
+  } else if (small) {
+    // Two small ones, the steps beside them.
+    for (const top of [36, 507]) net(435, top + RT * 0.6, 0.6);
+    notes = steps.map((text, i) => [text, 885, 230 + i * 150, 470, i + 1]);
+  } else {
+    // One big one, as wide as the sheet, the steps in the corners under it.
+    net(691, 36 + RT * 1.045, 1.045);
+    notes = steps.map((text, i) => [text, i < 2 ? 60 : 800, 700 + (i % 2) * 110, i < 2 ? 330 : 520, i + 1]);
+  }
+  for (const [text, x, y, w, number] of notes) {
+    if (number) {
+      s.circle(x + 15, y + 13, 15, { fill: accent2 });
+      s.text(String(number), x + 15, y + 20, 17, 'bungee', { color: WHITE, align: 'center' });
+    }
+    const left = number ? x + 42 : x;
+    s.wrap(text, 21, 'andika', x + w - left).forEach((line, n) => s.text(line, left, y + 21 + n * 27, 21, 'andika', { color: DARK }));
+  }
   return { items: s.items, overflow: false };
 }
 
-const DESIGNS = { popcornBucket, prescription, ticket, boarding, certificate, diploma, wanted, coupon, santaLetter, wishList, santaReply, menuCard, placeCard, giftTag, doorSign, clueCard, eventPoster, smallCard, planner, shopping, pennant, polaroid, challengeCard, newspaper, miniatures, missionReport, zine, tape, stones, stains, notepad, scoreboard, restaurantMenu, elfLetter, miniLetter, envelope, bigEnvelope };
+const DESIGNS = { popcornBucket, prescription, ticket, trainTicket, boarding, certificate, diploma, wanted, coupon, santaLetter, wishList, santaReply, menuCard, placeCard, giftTag, doorSign, clueCard, eventPoster, smallCard, planner, shopping, pennant, polaroid, challengeCard, newspaper, miniatures, missionReport, zine, tape, stones, stains, notepad, scoreboard, restaurantMenu, elfLetter, miniLetter, envelope, bigEnvelope };
 
 /** The drawing items of a template with its own design (state.formId), in sheet pixels. */
 export function buildDesign(state, page, ink, kind) {

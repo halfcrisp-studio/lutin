@@ -273,6 +273,22 @@ export const FORMS = {
     centered: [],
     set: { hint: 'tickets', cards: (v) => Array.from({ length: Number(v.count) || 1 }, () => []) },
   },
+  // A train ticket as wide as the page (two per sheet): the railway, the route, platform, car and
+  // seat, a stub to punch. One per ticket asked: the seat and the number go up.
+  billettrain: {
+    group: 'scene',
+    design: 'trainTicket',
+    fields: ['count', 'company', 'from', 'to', 'date', 'time', 'platform', 'coach', 'seat', 'travelClass', 'price', 'number', 'note'],
+    choices: { count: ['1', '2', '4', '6', '8', '10'] },
+    multiline: ['note'],
+    elves: false,
+    kids: false,
+    suggest: 'cowboy',
+    start: { format: 'a5', orientation: 'landscape', fillSheet: false },
+    style: {},
+    centered: [],
+    set: { hint: 'trainTickets', cards: (v) => Array.from({ length: Number(v.count) || 1 }, () => []) },
+  },
   affiche: {
     group: 'scene',
     design: 'eventPoster',
@@ -310,7 +326,7 @@ export const FORMS = {
     group: 'scene',
     design: 'popcornBucket',
     fields: ['size', 'text', 'look'],
-    choices: { size: ['grand', 'petit'], look: ['plein', 'trait'] },
+    choices: { size: ['geant', 'grand', 'petit'], look: ['plein', 'trait'] },
     multiline: [],
     elves: false,
     kids: false,
@@ -318,6 +334,7 @@ export const FORMS = {
     start: { format: 'a4', orientation: 'landscape', fillSheet: false },
     style: {},
     centered: [],
+    set: { hint: 'bucket', cards: (v) => (v.size === 'geant' ? [[], []] : [[]]) },
   },
   lettrepn: {
     group: 'courrier',
@@ -805,7 +822,7 @@ export const FORM_FAMILIES = {
   certificats: ['adoption', 'diplome'],
   lettres: ['lettrepn', 'reponsepn', 'lettrelutin', 'minilettre'],
   affiches: ['affiche', 'recherche', 'panneau', 'bandeau'],
-  tickets: ['ticket', 'cartons'],
+  tickets: ['ticket', 'billettrain', 'cartons'],
   menus: ['menu', 'carte'],
   enigmes: ['code', 'rebus', 'motsmeles', 'labyrinthe'],
   cartesjeu: ['tupreferes', 'blagues'],

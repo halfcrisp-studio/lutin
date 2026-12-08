@@ -310,7 +310,7 @@ export const IDEAS = [
   { id: 'fete-foraine', title: 'The elves’ carnival', time: 30, mess: 0, mat: 'jouets', needs: ['Two paper plates', 'Four straws (or pencils)', 'Small figurines or stuffed animals'], print: [['affiche', 'manege'], ['ticket', 'manege'], ['panneau', 'manege'], ['banderole', 'manege']],
     how: 'A carousel made from an upside-down paper plate for the roof, four straws for the poles and another plate for the platform; the figurines and small stuffed animals riding on it, the elf at the ticket booth with a stack of tickets. Around it, the booths: a duck pond in a salad bowl, a can toss made of cups, cotton candy made of cotton balls. The banner overhead, the poster on the wall, the tickets next to the elf and the sign in front of the carousel.',
     msg: 'Step right up! Last night {s:I|we} set up a carnival in the living room: a carousel, a duck pond and a can toss. Grab your ticket: the first ride is free!' },
-  { id: 'attaque-train', title: 'The Wild West train holdup', time: 10, mess: 0, mat: 'jouets', needs: ['A toy train (or boxes lined up)', 'Chocolate coins or candy', 'A bandana'], print: [['affiche', 'cowboy'], ['recherche', 'cowboy'], ['ticket', 'train'], ['panneau', 'saloon'], ['diplome', 'sherif']],
+  { id: 'attaque-train', title: 'The Wild West train holdup', time: 10, mess: 0, mat: 'jouets', needs: ['A toy train (or boxes lined up)', 'Chocolate coins or candy', 'A bandana'], print: [['affiche', 'cowboy'], ['recherche', 'cowboy'], ['billettrain', 'farwest'], ['panneau', 'saloon'], ['diplome', 'sherif']],
     how: 'A toy train (or shoeboxes lined up) loaded with chocolate coins, stuffed-animal bandits with a bandana over their nose hiding behind a cushion boulder, the elf as sheriff with a paper hat and a star, riding a horse (a stuffed animal or a cardboard tube). The poster and the wanted poster on the wall, the train tickets next to the locomotive, the saloon sign on the kitchen door and the deputy sheriff star for whoever finds the loot.',
     msg: 'Yee-haw! Last night bandits held up the North Pole train and stole all the chocolate gold! {s:I’m|We’re} on their trail, but {s:I need|we need} a deputy. Find the loot and the star is yours!' },
   { id: 'atelier-pere-noel', title: 'Santa’s workshop', time: 10, mess: 1, mat: 'jouets', needs: ['Wrapping paper', 'Ribbon'], print: [['affiche', 'atelier'], ['cartons', 'atelier'], ['billet', 'atelier'], ['diplome', 'atelier']],
@@ -469,6 +469,21 @@ export const FORM_EXAMPLES = {
     price: '1 hug',
     number: '000247',
     validity: 'Valid only for the show printed on it. Popcorn not included… except at the elves’.',
+  },
+  billettrain: {
+    count: '2',
+    company: 'North Pole Railways',
+    from: 'North Pole',
+    to: 'Living room',
+    date: '12/24',
+    time: '8:30 p.m.',
+    platform: '1',
+    coach: '3',
+    seat: '12',
+    travelClass: '1st',
+    price: '1 smile',
+    number: '000247',
+    note: 'Have this ticket punched by the elf conductor. Next stop: the Christmas tree.',
   },
   lettrepn: {
     title: 'Letter to Santa',
@@ -719,7 +734,6 @@ export const FORM_EXAMPLES = {
 export const FORM_PRESETS = {
   ticket: [
     { id: 'manege', values: { cinema: 'North Pole Carnival', film: 'One carousel ride', room: 'Carousel', row: 'Horse #3', price: '1 kiss', validity: 'Good for one ride. Hold on tight: it spins!' } },
-    { id: 'train', values: { cinema: 'Wild West Railroad Co.', film: 'North Pole - Elf Town', room: 'Platform 1', row: 'Car 3', price: '1 nugget', validity: 'Good for a one-way trip. Hold on to your hat: it gets windy!' } },
     { id: 'avion', values: { cinema: 'North Pole Airport', film: 'Flight North Pole - Living Room', room: 'Gate 24', row: 'Runway', price: '1 smile', validity: 'Seat belts required. Landing scheduled on the couch.' } },
     { id: 'cinema', values: { cinema: 'North Pole Cinema', film: 'The Elf and the Magic Night', room: '3', row: 'G', price: '1 hug', validity: 'Valid only for the show printed on it. Popcorn not included… except at the elves’.' } },
     { id: 'concert', values: { cinema: 'North Pole Hall', film: 'The Elf’s Big Concert', room: 'Stage', row: 'Pit', price: '1 kiss', validity: 'Clapping required. Encore guaranteed.' } },
@@ -732,6 +746,10 @@ export const FORM_PRESETS = {
     { id: 'anniversaire', values: { cinema: 'Birthday Party', film: 'The Elf’s Birthday', room: 'Living room', row: 'Table', price: '1 gift (a drawing will do)', validity: 'Invitation good for one slice of cake and one wish. Party hat required.' } },
     { id: 'pyjama', values: { cinema: 'Elf Pajama Party', film: 'Stories Under the Blanket', room: 'Living room', row: 'Cushion', price: '1 story', validity: 'Good for one night of giggles, one pillow and one teddy. Sleeping is optional.' } },
     { id: 'boum', values: { cinema: 'North Pole Dance Party', film: 'The Elf’s Big Dance Party', room: 'Dance floor', row: 'Front', price: '1 dance', validity: 'Good all night. Dancing is required, even on one foot.' } },
+  ],
+  billettrain: [
+    { id: 'polenord', values: { company: 'North Pole Railways', from: 'North Pole', to: 'Living room', price: '1 smile', note: 'Have this ticket punched by the elf conductor. Next stop: the Christmas tree.' } },
+    { id: 'farwest', values: { company: 'Wild West Railroad Co.', from: 'North Pole', to: 'Elf Town', platform: '1', coach: '3', travelClass: 'Cowboy', price: '1 nugget', note: 'One-way trip. Hold on to your hat: it gets windy!' } },
   ],
   affiche: [
     { id: 'manege', values: { title: 'ELF CARNIVAL', sub: 'Tonight, in the living room', details: 'Stuffed animal carousel\nDuck pond\nCan toss\nCotton ball cotton candy', bottom: 'First ride is free' } },
@@ -834,6 +852,7 @@ export const FORM_PRESETS = {
     { id: 'decontamination', values: { kind: 'dossard', top: 'Decontamination team', items: 'Team leader: the elf\nAgent #1: the sponge\nAgent #2: the broom\nAgent #3: the magic spray\nAgent #4: the gloves\nAgent #5: the sniffing teddy', bottom: 'Mission: clean everything' } },
   ],
   seau: [
+    { id: 'geant', values: { size: 'geant', text: 'POPCORN' } },
     { id: 'cinema', values: { size: 'grand', text: 'POPCORN' } },
     { id: 'lutin', values: { size: 'petit', text: 'POPCORN' } },
   ],

@@ -308,7 +308,7 @@ export const IDEAS = [
   { id: 'fete-foraine', title: 'La fête foraine des lutins', time: 30, mess: 0, mat: 'jouets', needs: ['Deux assiettes en carton', 'Quatre pailles (ou des crayons)', 'Petites figurines ou peluches'], print: [['affiche', 'manege'], ['ticket', 'manege'], ['panneau', 'manege'], ['banderole', 'manege']],
     how: 'Un manège fabriqué avec une assiette en carton retournée pour le toit, quatre pailles pour les poteaux et une autre assiette pour le plateau ; les figurines et les petites peluches installées dessus, le lutin au guichet avec sa pile de tickets. Autour, les stands : une pêche aux canards dans un saladier, un chamboule-tout de gobelets, de la barbe à papa en coton. La banderole au-dessus, l’affiche au mur, les tickets près du lutin et le panneau devant le manège.',
     msg: 'Roulez jeunesse ! Cette nuit, {s:j’ai|nous avons} monté une fête foraine dans le salon : un manège, une pêche aux canards et un chamboule-tout. {d:Prends ton ticket|Prenez vos tickets} : le premier tour est offert !' },
-  { id: 'attaque-train', title: 'L’attaque du train du Far West', time: 10, mess: 0, mat: 'jouets', needs: ['Un train en jouet (ou des boîtes à la queue leu leu)', 'Pièces en chocolat ou bonbons', 'Un foulard'], print: [['affiche', 'cowboy'], ['recherche', 'cowboy'], ['ticket', 'train'], ['panneau', 'saloon'], ['diplome', 'sherif']],
+  { id: 'attaque-train', title: 'L’attaque du train du Far West', time: 10, mess: 0, mat: 'jouets', needs: ['Un train en jouet (ou des boîtes à la queue leu leu)', 'Pièces en chocolat ou bonbons', 'Un foulard'], print: [['affiche', 'cowboy'], ['recherche', 'cowboy'], ['billettrain', 'farwest'], ['panneau', 'saloon'], ['diplome', 'sherif']],
     how: 'Un train en jouet (ou des boîtes à chaussures à la queue leu leu) chargé de pièces en chocolat, des peluches bandits avec un foulard sur le museau cachées derrière un coussin-rocher, le lutin en shérif avec un chapeau de papier et une étoile, monté sur son cheval (une peluche ou un rouleau de carton). L’affiche et l’avis de recherche au mur, les billets de train près de la locomotive, le panneau du saloon sur la porte de la cuisine et l’étoile de shérif adjoint pour qui retrouvera le butin.',
     msg: 'Yee-haw ! Cette nuit, des bandits ont attaqué le train du Pôle Nord et volé tout l’or en chocolat ! {s:Je suis|Nous sommes} sur leurs traces, mais {s:j’ai|nous avons} besoin d’un shérif adjoint. {d:Retrouve|Retrouvez} le butin, et l’étoile est à {d:toi|vous} !' },
   { id: 'atelier-pere-noel', title: 'L’atelier du Père Noël', time: 10, mess: 1, mat: 'jouets', needs: ['Papier cadeau', 'Rubans'], print: [['affiche', 'atelier'], ['cartons', 'atelier'], ['billet', 'atelier'], ['diplome', 'atelier']],
@@ -467,6 +467,21 @@ export const FORM_EXAMPLES = {
     price: '1 câlin',
     number: '000247',
     validity: 'Valable uniquement pour la séance indiquée. Pop-corn non compris… sauf chez les lutins.',
+  },
+  billettrain: {
+    count: '2',
+    company: 'Chemins de fer du Pôle Nord',
+    from: 'Pôle Nord',
+    to: 'Le salon',
+    date: '24/12',
+    time: '20 h 30',
+    platform: '1',
+    coach: '3',
+    seat: '12',
+    travelClass: '1re',
+    price: '1 sourire',
+    number: '000247',
+    note: 'Billet à faire poinçonner par le contrôleur lutin. Prochain arrêt : le sapin.',
   },
   lettrepn: {
     title: 'Lettre au Père Noël',
@@ -717,7 +732,6 @@ export const FORM_EXAMPLES = {
 export const FORM_PRESETS = {
   ticket: [
     { id: 'manege', values: { cinema: 'Fête foraine du Pôle Nord', film: 'Un tour de manège', room: 'Manège', row: 'Cheval n°3', price: '1 bisou', validity: 'Valable pour un tour. Tenez-vous bien : ça tourne !' } },
-    { id: 'train', values: { cinema: 'Compagnie des trains du Far West', film: 'Pôle Nord - Ville des lutins', room: 'Quai 1', row: 'Wagon 3', price: '1 pépite', validity: 'Valable pour un aller simple. Tenez votre chapeau : ça souffle fort !' } },
     { id: 'avion', values: { cinema: 'Aéroport du Pôle Nord', film: 'Vol Pôle Nord - Salon', room: 'Porte 24', row: 'Piste', price: '1 sourire', validity: 'Ceinture obligatoire. Atterrissage prévu sur le canapé.' } },
     { id: 'cinema', values: { cinema: 'Ciné Pôle Nord', film: 'Le Lutin et la Nuit magique', room: '3', row: 'G', price: '1 câlin', validity: 'Valable uniquement pour la séance indiquée. Pop-corn non compris… sauf chez les lutins.' } },
     { id: 'concert', values: { cinema: 'Salle des fêtes du Pôle Nord', film: 'Le grand concert du lutin', room: 'Scène', row: 'Fosse', price: '1 bisou', validity: 'Applaudissements obligatoires. Rappel garanti.' } },
@@ -730,6 +744,10 @@ export const FORM_PRESETS = {
     { id: 'anniversaire', values: { cinema: 'Fête d’anniversaire', film: 'L’anniversaire du lutin', room: 'Salon', row: 'Table', price: '1 cadeau (un dessin suffit)', validity: 'Invitation valable pour une part de gâteau et un vœu. Bonnet de fête obligatoire.' } },
     { id: 'pyjama', values: { cinema: 'Soirée pyjama du lutin', film: 'Histoires sous la couverture', room: 'Salon', row: 'Coussin', price: '1 histoire', validity: 'Valable pour une nuit de fous rires, un oreiller et un doudou. Dormir est facultatif.' } },
     { id: 'boum', values: { cinema: 'Boum du Pôle Nord', film: 'La grosse boum du lutin', room: 'Piste', row: 'Devant', price: '1 danse', validity: 'Valable toute la soirée. Danser est obligatoire, même sur un pied.' } },
+  ],
+  billettrain: [
+    { id: 'polenord', values: { company: 'Chemins de fer du Pôle Nord', from: 'Pôle Nord', to: 'Le salon', price: '1 sourire', note: 'Billet à faire poinçonner par le contrôleur lutin. Prochain arrêt : le sapin.' } },
+    { id: 'farwest', values: { company: 'Compagnie des trains du Far West', from: 'Pôle Nord', to: 'Ville des lutins', platform: '1', coach: '3', travelClass: 'Cow-boy', price: '1 pépite', note: 'Aller simple. Tenez votre chapeau : ça souffle fort !' } },
   ],
   affiche: [
     { id: 'manege', values: { title: 'FÊTE FORAINE', sub: 'Ce soir, dans le salon', details: 'Manège des peluches\nPêche aux canards\nChamboule-tout\nBarbe à papa en coton', bottom: 'Premier tour offert' } },
@@ -832,6 +850,7 @@ export const FORM_PRESETS = {
     { id: 'decontamination', values: { kind: 'dossard', top: 'Équipe de décontamination', items: 'Chef d’équipe : le lutin\nAgent n°1 : l’éponge\nAgent n°2 : le balai\nAgent n°3 : le spray magique\nAgent n°4 : les gants\nAgent n°5 : le doudou renifleur', bottom: 'Mission : tout nettoyer' } },
   ],
   seau: [
+    { id: 'geant', values: { size: 'geant', text: 'POP-CORN' } },
     { id: 'cinema', values: { size: 'grand', text: 'POP-CORN' } },
     { id: 'lutin', values: { size: 'petit', text: 'POP-CORN' } },
   ],

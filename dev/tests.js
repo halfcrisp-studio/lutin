@@ -162,9 +162,10 @@ check('sets: coupons, place cards, treasure hunt', isSet('bons') && isSet('marqu
 check('sets: one card per line, a final card for the hunt', formCount(setState('chasse', { chasse: { clues: 'a\nb\nc', final: '' } })) === 3 && formCount(setState('chasse', { chasse: { clues: 'a\nb\nc', final: 'Bravo' } })) === 4 && formCount(setState('bons', { bons: { items: '' } })) === 1);
 check('sets: each clue card has its own text and the right number, the last one is the treasure', (() => { const texts = (card) => buildScene(slotState('chasse', 'lutins', { card })).design.filter((it) => it.t === 'text').map((it) => it.text); const clues = FORM_EXAMPLES.chasse.clues.split('\n'); return texts(0).includes(`${FORM_EXAMPLES.chasse.step}1`) && texts(2).includes(`${FORM_EXAMPLES.chasse.step}3`) && texts(clues.length).join(' ').includes(FORM_EXAMPLES.chasse.final.split(' ')[0]); })());
 check('sets: the treasure hunt carries no signature', !formBlocks(setState('chasse'), { signature: ['Signé A'] }).some((b) => b.signature));
-check('popcorn bucket: one big net or two small ones, each with its words', (() => {
-  const words = (forms) => buildScene(slotState('seau', 'cinema', { forms })).design.filter((it) => it.t === 'text' && it.text === FORM_EXAMPLES.seau.text).length;
-  return words({}) === 1 && words({ seau: { size: 'petit' } }) === 2;
+check('popcorn bucket: one big net, two small ones or a giant one in two halves, the words on each front', (() => {
+  const words = (forms, card = 0) => buildScene(slotState('seau', 'cinema', { forms, card })).design.filter((it) => it.t === 'text' && it.text === FORM_EXAMPLES.seau.text).length;
+  const giant = { seau: { size: 'geant' } };
+  return words({}) === 1 && words({ seau: { size: 'petit' } }) === 2 && formCount(setState('seau', giant)) === 2 && formCount(setState('seau')) === 1 && words(giant) === 1 && words(giant, 1) === 0;
 })());
 check('templates that frame the elf photo offer to choose it', ['adoption', 'recherche', 'gazette'].every((id) => FORMS[id].photo));
 check('templates: lines and photo are not fields', FORM_IDS.every((id) => editableFields(FORMS[id]).every((k) => !k.startsWith('~'))));

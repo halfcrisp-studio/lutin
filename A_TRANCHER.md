@@ -2,10 +2,15 @@
 
 Ce qui demande un œil ou une décision. Le tranché est dans [DECISIONS.md](DECISIONS.md).
 
+## Seau à pop-corn et billet de train (08/12) : choix provisoires à valider
+1. **Seau à imprimer et à monter pour de vrai** : le patron est calculé, pas encore plié en vrai. À essayer (papier un peu épais conseillé) : les languettes tombent-elles bien, la taille convient-elle ?
+2. **Trois tailles** (géant 13 cm sur 2 feuilles, grand 10 cm, petit 6 cm par deux) et un dessin de pop-corn fixe sur le côté opposé au texte. Un seau « taille cinéma » (18 cm de haut, sur 3 feuilles) est possible si le géant ne suffit pas.
+3. **Billet de train** : champs, libellés et talon « à poinçonner » choisis par moi ; rangé avec les tickets en attendant la refonte.
+
 ## Manèges et cow-boys (07/12) : choix provisoires à valider
 1. **Noms, couleurs, polices et dessins** des deux thèmes choisis par moi ; « Manèges et fête foraine » plutôt que « Manège » seul.
 2. **Textes des deux kits** écrits d’un jet (FR et EN) : à relire.
-3. **Billets de train et de manège** : ils reprennent le ticket de cinéma, donc ses petites étiquettes (« Film », « Séance », « Salle », « Rang »), comme le billet d’avion ; faut-il des étiquettes au choix ?
+3. **Ticket de manège** : il reprend encore le ticket de cinéma (étiquettes « Film », « Séance », « Salle », « Rang ») ; à traiter dans la refonte des tickets (un modèle par type).
 
 ## Invasion de mini canards (07/12) : choix provisoires à valider
 1. **Densité** : deux rangs de mini canards (environ 150 sur une feuille A4) ; plus, moins, ou des canards qui s’aventurent aussi dans le texte ?

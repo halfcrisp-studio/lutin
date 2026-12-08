@@ -42,6 +42,7 @@ export const MODEL_ICONS = {
   affiche: 'presentation',
   cartons: 'tickets',
   ticket: 'film',
+  billettrain: 'train-front',
   rapport: 'clipboard-pen-line',
   livret: 'book-image',
   defis: 'heart',
