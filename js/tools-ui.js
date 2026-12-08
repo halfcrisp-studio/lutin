@@ -44,6 +44,8 @@ export const MODEL_ICONS = {
   ticket: 'film',
   billettrain: 'train-front',
   ticketmanege: 'ferris-wheel',
+  spectacle: 'drama',
+  contravention: 'siren',
   rapport: 'clipboard-pen-line',
   livret: 'book-image',
   defis: 'heart',

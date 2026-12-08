@@ -2,15 +2,23 @@
 
 Ce qui demande un œil ou une décision. Le tranché est dans [DECISIONS.md](DECISIONS.md).
 
+## Tickets, un modèle par type (08/12) : choix provisoires à valider
+1. **Les six types retenus** : cinéma, train, avion, spectacle, manège, contravention. La course a un billet de tribune (modèle spectacle) ; en faut-il d’autres (musée, zoo, bus, loto…) ?
+2. **Anniversaire et camping n’ont plus de ticket**, comme la soirée pyjama et la boum : à confirmer (tu n’avais cité que ces deux-là).
+3. **« Billet d’arrivée » devenu « Billet d’avion »** et rangé avec les tickets : il n’est plus dans « Le lutin ». À remettre là-bas si tu préfères.
+4. **Petits cartons laissés tels quels** (un modèle avec neuf looks : cartel de musée, ticket, billet de banque, commande, dossard, bocal, bulle, scellé, simple). Faut-il aussi un modèle par look ?
+5. **Tailles de départ** : cinéma et manège 10 par feuille, spectacle et contravention 4 par feuille, train et avion 2 par feuille (tout reste modifiable dans Format).
+6. **Dessins, champs et textes** des nouveaux modèles faits d’un jet (FR et EN) : à relire.
+
 ## Seau à pop-corn et billet de train (08/12) : choix provisoires à valider
 1. **Seau à imprimer et à monter pour de vrai** : le patron est calculé, pas encore plié en vrai. À essayer (papier un peu épais conseillé) : les languettes tombent-elles bien, la taille convient-elle ?
 2. **Trois tailles** (géant 13 cm sur 2 feuilles, grand 10 cm, petit 6 cm par deux) et un dessin de pop-corn fixe sur le côté opposé au texte. Un seau « taille cinéma » (18 cm de haut, sur 3 feuilles) est possible si le géant ne suffit pas.
-3. **Billet de train** : champs, libellés et talon « à poinçonner » choisis par moi ; rangé avec les tickets en attendant la refonte.
+3. **Billet de train** : champs, libellés et talon « à poinçonner » choisis par moi.
 
 ## Manèges et cow-boys (07/12) : choix provisoires à valider
 1. **Noms, couleurs, polices et dessins** des deux thèmes choisis par moi ; « Manèges et fête foraine » plutôt que « Manège » seul.
 2. **Textes des deux kits** écrits d’un jet (FR et EN) : à relire.
-3. **Ticket de manège** : il reprend encore le ticket de cinéma (étiquettes « Film », « Séance », « Salle », « Rang ») ; à traiter dans la refonte des tickets (un modèle par type).
+3. **Ticket de manège** : réglé le 08/12, il a son propre modèle.
 
 ## Invasion de mini canards (07/12) : choix provisoires à valider
 1. **Densité** : deux rangs de mini canards (environ 150 sur une feuille A4) ; plus, moins, ou des canards qui s’aventurent aussi dans le texte ?

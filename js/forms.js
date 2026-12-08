@@ -306,6 +306,22 @@ export const FORMS = {
     centered: [],
     set: { hint: 'trainTickets', cards: (v) => Array.from({ length: Number(v.count) || 1 }, () => []) },
   },
+  // A show ticket (concert, circus, race), long like a concert ticket, four per sheet: the stub
+  // on the left with zone, row and seat. One per ticket asked: the seat and the number go up.
+  spectacle: {
+    group: 'scene',
+    design: 'showTicket',
+    fields: ['count', 'venue', 'show', 'tagline', 'date', 'time', 'zone', 'row', 'seat', 'price', 'number', 'note'],
+    choices: { count: ['1', '2', '4', '6', '8', '10'] },
+    multiline: ['note'],
+    elves: false,
+    kids: false,
+    suggest: 'cirque',
+    start: { format: 'a6', orientation: 'landscape', fillSheet: false },
+    style: {},
+    centered: [],
+    set: { hint: 'showTickets', cards: (v) => Array.from({ length: Number(v.count) || 1 }, () => []) },
+  },
   affiche: {
     group: 'scene',
     design: 'eventPoster',
@@ -338,6 +354,24 @@ export const FORMS = {
           return [para(v.top, 0.45), para(name, 0.95, { gapBefore: 0.15 }), para(detail, 0.5, { gapBefore: 0.15 }), para(v.bottom, 0.4, { gapBefore: 0.25 })].filter(filled);
         }),
     },
+  },
+  // The fine slip of the elf police, to leave under the wiper of a toy car or on a badly parked cuddly
+  // toy: the offence ticked among other boxes, the fine, the agent's signature and a stamp. One per
+  // copy asked: the number goes up.
+  contravention: {
+    group: 'scene',
+    design: 'fineNotice',
+    fields: ['count', 'authority', 'title', 'offender', 'place', 'date', 'time', 'reason', 'others', 'fine', 'agent', 'number', 'note'],
+    choices: { count: ['1', '2', '4'] },
+    multiline: ['reason', 'others', 'note'],
+    elves: false,
+    kids: false,
+    suggest: 'police',
+    start: { format: 'a6', orientation: 'portrait', fillSheet: false },
+    dynamic: { agent: (state) => state.signers?.[0] || '' },
+    style: {},
+    centered: [],
+    set: { hint: 'fines', cards: (v) => Array.from({ length: Number(v.count) || 1 }, () => []) },
   },
   seau: {
     group: 'scene',
@@ -839,7 +873,7 @@ export const FORM_FAMILIES = {
   certificats: ['adoption', 'diplome'],
   lettres: ['lettrepn', 'reponsepn', 'lettrelutin', 'minilettre'],
   affiches: ['affiche', 'recherche', 'panneau', 'bandeau'],
-  tickets: ['ticket', 'billettrain', 'billet', 'ticketmanege', 'cartons'],
+  tickets: ['ticket', 'billettrain', 'billet', 'spectacle', 'ticketmanege', 'contravention', 'cartons'],
   menus: ['menu', 'carte'],
   enigmes: ['code', 'rebus', 'motsmeles', 'labyrinthe'],
   cartesjeu: ['tupreferes', 'blagues'],

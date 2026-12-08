@@ -4,7 +4,7 @@ import { formatNames, signatureUnits } from '../js/signature.js';
 import { PALETTES, linesOf } from '../js/palettes.js';
 import { colorSequence, contrastWithWhite, ensureContrast } from '../js/color.js';
 import { renderTemplate } from '../js/templates.js';
-import { EXCUSES, FORM_EXAMPLES, IDEAS, LETTERS } from '../js/content.js';
+import { EXCUSES, FORM_EXAMPLES, FORM_PRESETS, IDEAS, LETTERS } from '../js/content.js';
 import * as TOOLBOX_FR from '../js/toolbox-fr.js';
 import * as TOOLBOX_EN from '../js/toolbox-en.js';
 import { IDEAS_TABS, IDEA_THEMES, MATERIALS, TOOLS_TABS, filteredIdeas, fold, remindersIcs, searchIdeas } from '../js/toolbox.js';
@@ -166,6 +166,10 @@ check('popcorn bucket: one big net, two small ones or a giant one in two halves,
   const words = (forms, card = 0) => buildScene(slotState('seau', 'cinema', { forms, card })).design.filter((it) => it.t === 'text' && it.text === FORM_EXAMPLES.seau.text).length;
   const giant = { seau: { size: 'geant' } };
   return words({}) === 1 && words({ seau: { size: 'petit' } }) === 2 && formCount(setState('seau', giant)) === 2 && formCount(setState('seau')) === 1 && words(giant) === 1 && words(giant, 1) === 0;
+})());
+check('tickets: one template per kind of ticket, each drawn by its own design; the cinema ticket keeps cinema presets only', (() => {
+  const ids = ['ticket', 'billettrain', 'billet', 'spectacle', 'ticketmanege', 'contravention'];
+  return new Set(ids.map((id) => FORMS[id].design)).size === ids.length && ids.every((id) => buildScene(slotState(id, 'lutins')).design?.length > 10) && FORM_PRESETS.ticket.map((p) => p.id).join() === 'cinema,doudous,noel';
 })());
 check('templates that frame the elf photo offer to choose it', ['adoption', 'recherche', 'gazette'].every((id) => FORMS[id].photo));
 check('templates: lines and photo are not fields', FORM_IDS.every((id) => editableFields(FORMS[id]).every((k) => !k.startsWith('~'))));
@@ -563,6 +567,7 @@ for (const [name, dict] of [['fr', fr], ['en', en]]) for (const key of Object.ke
     for (const idea of content.IDEAS) for (const [form, preset] of idea.print || []) if (!FORMS[form] || (preset && !content.FORM_PRESETS[form]?.some((p) => p.id === preset))) failures.push(`idea ${idea.id} (${name}) prints ${form} / ${preset}: not found`);
     for (const [form, list] of Object.entries(content.FORM_PRESETS)) for (const p of list) if (!FORMS[form] || Object.keys(p.values).some((k) => !editableFields(FORMS[form]).includes(k)) || !fr[`tools.preset.${form}.${p.id}`] || !en[`tools.preset.${form}.${p.id}`]) failures.push(`preset ${form}.${p.id} (${name}): unknown template, field or label`);
   }
+  for (const group of Object.keys(FR.FORM_PRESETS)) if (!fr[`tools.preset.label.${group}`] || !en[`tools.preset.label.${group}`]) failures.push(`presets of ${group}: no label above them`);
   for (const group of Object.keys(FR.FORM_PRESETS)) same(FR.FORM_PRESETS[group].map((x) => [x.id, Object.keys(x.values)]), EN.FORM_PRESETS[group].map((x) => [x.id, Object.keys(x.values)]), `presets of ${group}`);
   const everyText = (value, where, fn) => (typeof value === 'string' ? fn(value, where) : Array.isArray(value) ? value.forEach((x, i) => everyText(x, `${where}[${i}]`, fn)) : value && typeof value === 'object' ? Object.entries(value).forEach(([k, v]) => everyText(v, `${where}.${k}`, fn)) : null);
   for (const [name, content] of [['fr', FR], ['en', EN]]) {

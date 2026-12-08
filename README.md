@@ -46,7 +46,7 @@ Puis ouvrir http://127.0.0.1:8793/ (ajouter `?lang=en` pour voir la version angl
 | `js/toolbox.js`, `js/plan.js` | Logique des boîtes : recherche, filtres, rappels agenda ; plan, remplissage intelligent, liste de courses |
 | `js/season.js`, `js/season-archive.js` | La saison : date d'arrivée du lutin, soirs rangés par leur jour, année du décembre ; nouvelle saison (l'ancienne est rangée sur l'appareil) et saisons passées à rouvrir |
 | `js/toolbox-fr.js`, `js/toolbox-en.js`, `js/content.js` | Contenu des boîtes dans chaque langue (idées, excuses, lettres, exemples des modèles) ; `content.js` choisit selon la langue |
-| `js/forms.js` | Les 48 modèles à champs (champs, choix, lignes pour écrire, photo, dessin à colorier, grille de photos, jeux, ensembles, groupes) |
+| `js/forms.js` | Les 51 modèles à champs (champs, choix, lignes pour écrire, photo, dessin à colorier, grille de photos, jeux, ensembles, groupes) |
 | `js/puzzles.js`, `js/glyphs.js` | Jeux faits par l'appli (mots mêlés, labyrinthe) et lettres du code des pirates |
 | `js/cipher.js` | Les codes du mot codé : alphabet décalé ou à l'envers (avec leur clé), mots à l'envers, lettres mélangées |
 | `js/invitation.js` | Invitation des lutins (petit-déjeuner du Pôle Nord, cinéma…) : champs → blocs de texte (rien n'est mémorisé) |

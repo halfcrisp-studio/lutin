@@ -285,6 +285,73 @@ function prescription(state, page, ink, v) {
   return { items: s.items, overflow };
 }
 
+/** A fine slip from the elf police: the band of the authority, the title and the number, the offender, place, date and time filled in by hand, the offence ticked among other boxes, the fine in a frame, the agent's signature and a stamp. */
+function fineNotice(state, page, ink, v) {
+  const s = sheet(page, 700, 990);
+  const accent = ink.lines[0];
+  const accent2 = ink.lines[1] || accent;
+  const elf = getDecorSet(state.decorSet).icons[0] || 'star';
+  const n = Math.max(0, state.card || 0);
+  const L = 46;
+  const R = 654;
+  const list = (text) => text.split('\n').map((l) => l.trim()).filter(Boolean);
+
+  // The slip: a frame, the band of the authority with its siren, the title and the number over a double rule.
+  s.rect(16, 16, 668, 958, { r: 14, stroke: accent, w: 3 });
+  s.rect(36, 36, 628, 96, { r: 10, fill: accent });
+  s.text(v('authority').toLocaleUpperCase(locale), 58, 98, 36, 'bungee', { color: WHITE, maxW: 480 });
+  s.icon('siren', 608, 84, 60, WHITE, { stroke: 2.2 });
+  s.text(v('title').toLocaleUpperCase(locale), 350, 186, 40, 'bungee', { color: DARK, align: 'center', maxW: 600 });
+  s.text(`${t('design.ticket.number')} ${ticketNumber(v('number'), n)}`, 350, 222, 24, 'elite', { color: accent, align: 'center' });
+  s.line(L, 242, R, 242, 2.5, accent);
+  s.line(L, 249, R, 249, 1, accent, { alpha: 0.6 });
+
+  // Who, where and when: a printed label, the answer written by hand on a dotted rule.
+  const filled = (label, value, x, y, end) => {
+    const lw = s.width(label, 18, 'andika');
+    s.text(label, x, y, 18, 'andika', { color: GRAY });
+    s.line(x + lw + 8, y + 8, end, y + 8, 1.5, GRAY, { dash: [2, 7], alpha: 0.7 });
+    s.text(value, x + lw + 14, y, 32, 'patrick', { color: PEN, maxW: end - x - lw - 18 });
+  };
+  filled(t('design.fine.offender'), v('offender'), L + 4, 298, R);
+  filled(t('design.fine.place'), v('place'), L + 4, 350, R);
+  filled(t('design.fine.date'), v('date'), L + 4, 402, 340);
+  filled(t('design.fine.time'), v('time'), 366, 402, R);
+
+  // The offences: the ones noted, ticked, then the other boxes of the pad, left empty; six lines at most.
+  s.text(t('design.fine.offences'), L + 4, 454, 20, 'bungee', { color: accent, maxW: R - L - 8 });
+  const boxes = [...list(v('reason')).map((text) => [text, true]), ...list(v('others')).map((text) => [text, false])].slice(0, 6);
+  const step = Math.min(62, 296 / Math.max(1, boxes.length));
+  const B = 28;
+  boxes.forEach(([text, ticked], i) => {
+    const y = 474 + i * step;
+    if (ticked) s.checkbox(L + 4, y, B, DARK, PEN);
+    else s.rect(L + 4, y, B, B, { r: B * 0.15, stroke: DARK, w: B * 0.09 });
+    s.text(text, L + 46, y + 23, 25, 'andika', { color: DARK, alpha: ticked ? 1 : 0.7, maxW: R - L - 50 });
+  });
+
+  // The fine in its frame (on two lines when it is long); beside it the stamp, slightly turned.
+  s.rect(L, 782, 400, 96, { r: 10, stroke: accent, w: 3 });
+  s.text(t('design.fine.toPay'), L + 16, 807, 15, 'andika', { color: GRAY, spacing: 2 });
+  const fine = v('fine');
+  if (s.width(fine, 40, 'bungee') <= 368) s.text(fine, L + 200, 860, 40, 'bungee', { color: accent, align: 'center' });
+  else s.wrap(fine, 27, 'bungee', 368).slice(0, 2).forEach((line, i, all) => s.text(line, L + 200, (all.length === 1 ? 856 : 842) + i * 30, 27, 'bungee', { color: accent, align: 'center', maxW: 368 }));
+  const ring = `${v('authority').toLocaleUpperCase(locale)} ✦ `;
+  s.circle(566, 838, 70, { stroke: accent2, w: 4, alpha: 0.8 });
+  s.circle(566, 838, 46, { stroke: accent2, w: 1.6, alpha: 0.8 });
+  s.ring(ring, 566, 838, 58, Math.min(14, (2 * Math.PI * 58) / [...ring].length / 0.68), 'andika', accent2, { rot: -0.2, alpha: 0.85 });
+  s.icon(elf, 566, 838, 46, accent2, { stroke: 2, alpha: 0.85, rot: -0.2 });
+
+  // The agent signs under the fine; the small print at the very bottom.
+  const agent = t('design.fine.agent');
+  const aw = s.width(agent, 18, 'andika');
+  s.text(agent, L + 4, 912, 18, 'andika', { color: GRAY });
+  s.line(L + aw + 12, 920, 446, 920, 1.5, GRAY, { dash: [2, 7], alpha: 0.7 });
+  s.text(v('agent'), L + aw + 20, 916, 30, 'dancing', { weight: 700, color: PEN, maxW: 446 - L - aw - 24 });
+  s.wrap(v('note'), 15, 'andika', 600).slice(0, 2).forEach((line, i) => s.text(line, 350, 942 + i * 18, 15, 'andika', { color: GRAY, align: 'center' }));
+  return { items: s.items, overflow: false };
+}
+
 /** The seat on the n-th ticket: a number goes up (12, 13…), a letter stays. */
 export function ticketSeat(seat, n) {
   const m = String(seat).match(/^(\D*)(\d+)(\D*)$/u);
@@ -424,6 +491,95 @@ function trainTicket(state, page, ink, v) {
   for (const cx of [829, 885, 941]) s.rect(cx - 24, 414, 48, 48, { r: 24, stroke: GRAY, w: 2, dash: [6, 6] });
   s.text(number, 885, 530, 17, 'elite', { color: DARK, align: 'center' });
   s.icon(sparkOf(state), 952, 40, 26, accent2, { stroke: 2 });
+  return { items: s.items, overflow: false };
+}
+
+/** A show ticket (concert, circus, race), long like a concert ticket: the stub on the left with zone, row and seat, two rows of marquee bulbs, the venue between two stars, the show in big letters, the facts in a row, a medallion with the theme's drawing. */
+function showTicket(state, page, ink, v) {
+  const s = sheet(page, 1000, 460);
+  const accent = ink.lines[0];
+  const accent2 = ink.lines[1] || accent;
+  const elf = getDecorSet(state.decorSet).icons[0] || 'star';
+  const n = Math.max(0, state.card || 0);
+  const tear = 200;
+  const seat = ticketSeat(v('seat'), n);
+  const number = ticketNumber(v('number'), n);
+  s.ticket(10, 10, 980, 440, 30, tear, 24, accent, 5);
+  s.line(tear, 42, tear, 418, 3, accent, { dash: [10, 9], alpha: 0.7 });
+
+  // The stub: the word along the edge, then zone, row and seat one above the other, the barcode of the number.
+  s.text(t('design.show.stub'), 48, 230, 26, 'bungee', { color: accent, align: 'center', rot: -Math.PI / 2, baseline: 'middle', maxW: 360 });
+  const stub = [
+    ['design.show.zone', v('zone')],
+    ['design.show.row', v('row')],
+    ['design.show.seat', seat],
+  ];
+  stub.forEach(([label, value], i) => {
+    s.text(t(label), 130, 76 + i * 76, 14, 'andika', { color: GRAY, align: 'center', spacing: 2 });
+    s.text(value, 130, 108 + i * 76, 26, 'bungee', { color: i === 2 ? accent : DARK, align: 'center', maxW: 108 });
+  });
+  s.bars(82, 296, 96, 60, Number(number.replace(/\D/g, '')) || 1, DARK);
+  s.text(number, 130, 386, 15, 'elite', { color: DARK, align: 'center', maxW: 108 });
+
+  // The main part, between two rows of marquee bulbs.
+  for (let i = 0; i < 28; i++) {
+    s.circle(236 + i * 27, 40, 5, { fill: i % 2 ? accent : accent2 });
+    s.circle(236 + i * 27, 420, 5, { fill: i % 2 ? accent2 : accent });
+  }
+  // The venue between two stars, the show in big letters (on two even lines when it is long), its tagline.
+  const x0 = 236;
+  const W = 560;
+  const cx = x0 + W / 2;
+  const venue = v('venue').toLocaleUpperCase(locale);
+  if (venue) {
+    const size = s.text(venue, cx, 92, 20, 'andika', { color: accent, align: 'center', spacing: 4, maxW: 430 });
+    const half = s.width(venue, size, 'andika', null, 4) / 2 + 26;
+    for (const dx of [-half, half]) s.icon('star', cx + dx, 85, 20, accent2, { stroke: 2 });
+  }
+  // French spaced punctuation stays with its word ("Bravo !" never leaves "!" alone on a line).
+  const show = v('show').trim().replace(/ ([!?:;»…])/gu, ' $1').replace(/« /gu, '« ');
+  const words = show.split(/[ \t\n]+/).filter(Boolean);
+  if (words.length < 2 || s.width(show, 64, state.fontId) <= (W - 12) * 1.2) {
+    s.text(words.join(' '), cx, 178, 64, state.fontId, { color: DARK, align: 'center', maxW: W - 12 });
+  } else {
+    let lines = [show, ''];
+    let widest = Infinity;
+    for (let i = 1; i < words.length; i++) {
+      const pair = [words.slice(0, i).join(' '), words.slice(i).join(' ')];
+      const w = Math.max(...pair.map((line) => s.width(line, 46, state.fontId)));
+      if (w < widest) [lines, widest] = [pair, w];
+    }
+    lines.forEach((line, i) => s.text(line, cx, 150 + i * 48, 46, state.fontId, { color: DARK, align: 'center', maxW: W - 12 }));
+  }
+  s.text(v('tagline'), cx, 228, 20, 'andika', { color: GRAY, align: 'center', maxW: W - 12 });
+
+  // The facts in a row, thin rules between them.
+  const cells = [
+    ['design.show.date', v('date')],
+    ['design.show.time', v('time')],
+    ['design.show.zone', v('zone')],
+    ['design.show.row', v('row')],
+    ['design.show.seat', seat],
+  ];
+  const cw = W / cells.length;
+  s.line(x0, 248, x0 + W, 248, 2, accent, { alpha: 0.5 });
+  s.line(x0, 332, x0 + W, 332, 2, accent, { alpha: 0.5 });
+  cells.forEach(([label, value], i) => {
+    const mx = x0 + cw * i + cw / 2;
+    if (i) s.line(x0 + cw * i, 260, x0 + cw * i, 320, 1.5, accent, { alpha: 0.4 });
+    s.text(t(label), mx, 272, 14, 'andika', { color: GRAY, align: 'center', spacing: 2 });
+    s.text(value, mx, 316, 30, 'bungee', { color: i === 4 ? accent : DARK, align: 'center', maxW: cw - 14 });
+  });
+  // The price and the number, the fine print.
+  s.text(t('design.show.priceLine', { price: v('price') }), x0 + 6, 366, 22, 'elite', { color: DARK, maxW: 370 });
+  s.text(`${t('design.show.number')} ${number}`, x0 + W - 6, 366, 22, 'elite', { color: DARK, align: 'right' });
+  s.wrap(v('note'), 14, 'andika', W - 12).slice(0, 2).forEach((line, i) => s.text(line, x0 + 6, 388 + i * 17, 14, 'andika', { color: GRAY }));
+
+  // The medallion at the right end: the theme's drawing, a sparkle above and under it.
+  s.circle(884, 230, 72, { fill: accent });
+  s.circle(884, 230, 61, { stroke: WHITE, w: 2 });
+  s.icon(elf, 884, 230, 68, WHITE, { stroke: 2.2 });
+  for (const y of [116, 344]) s.icon(sparkOf(state), 884, y, 26, accent2, { stroke: 2 });
   return { items: s.items, overflow: false };
 }
 
@@ -2810,7 +2966,7 @@ function rideTicket(state, page, ink, v) {
   return { items: s.items, overflow: false };
 }
 
-const DESIGNS = { popcornBucket, rideTicket, prescription, ticket, trainTicket, boarding, certificate, diploma, wanted, coupon, santaLetter, wishList, santaReply, menuCard, placeCard, giftTag, doorSign, clueCard, eventPoster, smallCard, planner, shopping, pennant, polaroid, challengeCard, newspaper, miniatures, missionReport, zine, tape, stones, stains, notepad, scoreboard, restaurantMenu, elfLetter, miniLetter, envelope, bigEnvelope };
+const DESIGNS = { popcornBucket, rideTicket, showTicket, fineNotice, prescription, ticket, trainTicket, boarding, certificate, diploma, wanted, coupon, santaLetter, wishList, santaReply, menuCard, placeCard, giftTag, doorSign, clueCard, eventPoster, smallCard, planner, shopping, pennant, polaroid, challengeCard, newspaper, miniatures, missionReport, zine, tape, stones, stains, notepad, scoreboard, restaurantMenu, elfLetter, miniLetter, envelope, bigEnvelope };
 
 /** The drawing items of a template with its own design (state.formId), in sheet pixels. */
 export function buildDesign(state, page, ink, kind) {
