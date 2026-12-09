@@ -2,6 +2,11 @@
 
 Ce qui demande un œil ou une décision. Le tranché est dans [DECISIONS.md](DECISIONS.md).
 
+## Urgence catastrophe (09/12) : choix provisoires à valider
+1. **Nom « Urgence catastrophe »** (tes mots) plutôt que « Alerte catastrophe » ; couleurs, police et dessins choisis par moi.
+2. **Ton** : des catastrophes pour rire (tornade de coussins, avalanche de peluches), le lutin en chef des secours. Ni pompiers ni ambulance dans les dessins (l’ambulance est chez les médecins) : à ajouter si tu veux.
+3. **Textes du kit** écrits d’un jet (FR et EN) : à relire.
+
 ## Tickets, un modèle par type (08/12) : choix provisoires à valider
 1. **Les six types retenus** : cinéma, train, avion, spectacle, manège, contravention. La course a un billet de tribune (modèle spectacle) ; en faut-il d’autres (musée, zoo, bus, loto…) ?
 2. **Anniversaire et camping n’ont plus de ticket**, comme la soirée pyjama et la boum : à confirmer (tu n’avais cité que ces deux-là).

@@ -10,6 +10,11 @@ Questions ouvertes : voir [A_TRANCHER.md](A_TRANCHER.md).
 - Univers : Lutins de Noël d'abord ; les cinq autres existent déjà sous forme de configuration (palette, police, décor, cadre), avec des noms génériques, sans marque ni personnage protégé.
 - Formats : ils s'adaptent à chaque fonction (règle du 26/11, élargie le 01/12 : tous les formats pour tous les documents, voir « Organisation de l'app »). Mots des lutins : A4, A5 et A6 (A6 ajouté le 01/12 à la demande du joueur, la règle « jamais plus petit que A5 » est levée). Invitations : carte A6 (4 par feuille), A5 ou A4. L'impression part toujours sur une feuille A4 (US Letter en anglais) découpée en cases, avec l'option « Remplir la feuille » et des traits de coupe.
 
+## Urgence catastrophe (09/12, demande du joueur : « ajoute un thème d’urgence catastrophe »)
+- **Thème « Urgence catastrophe »** (famille Aventures) : tornade, sirène, volcan, inondation, météorite, maison fissurée, mégaphone, bouée, casque de chantier ; orange, noir, rouge, bleu (« Vigilance orange ») ; police Bungee, cadre rayé comme une rubalise. Les catastrophes restent des bêtises de lutin (tornade de coussins, avalanche de peluches), sans victime.
+- **Idée-kit « Alerte catastrophe au salon »** : bandeau « Zone sinistrée », affiche, gazette en édition spéciale, panneau « Point de rassemblement », liste du kit d’urgence à cocher, brevet de secouriste.
+- **La tornade rejoint les dessins du bandeau**, pour tous les thèmes.
+
 ## Tickets : un modèle par type de billet (08/12, demande du joueur : « Il faut vraiment un template par type de billet […] et pas besoin de ticket pour une soirée pyjama ou une boum »)
 - **Six modèles, chacun avec son dessin et ses propres champs**, rangés dans « Tickets et petits cartons » : ticket de cinéma (`ticket`), billet de train (`billettrain`), billet d’avion (`billet`, la carte d’embarquement), billet de spectacle (`spectacle` : concert, cirque, sirènes, tribune de la course), ticket de manège (`ticketmanege`, comme détaché d’un rouleau, numéro aux deux bouts) et contravention (`contravention`, l’avis de la police des lutins avec ses cases cochées).
 - **Le ticket de cinéma ne sert plus qu’au cinéma** : ses départs « concert », « cirque », « avion », « procès-verbal »… sont partis vers leur vrai modèle ; il garde trois séances (film du lutin, ciné des doudous, grand film de Noël).

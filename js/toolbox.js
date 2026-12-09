@@ -23,7 +23,7 @@ export const IDEA_THEMES = {
   'atelier-pere-noel': 'perenoel', 'boulangerie-pain-epices': 'painepices', 'anniversaire-lutin': 'anniversaire',
   'soiree-pyjama-lutin': 'pyjama', 'journee-deguisements': 'deguisee', 'grosse-boum': 'boum', 'kit-bon-retablissement': 'retablissement',
   'bataille-boules-neige': 'boulesneige', 'saut-parachute': 'aviateur', 'avion-papier': 'aviateur',
-  'fete-foraine': 'manege', 'attaque-train': 'cowboy',
+  'fete-foraine': 'manege', 'attaque-train': 'cowboy', 'catastrophe-salon': 'catastrophe',
 };
 // The theme offered for the template opened from an idea (set when a paper of a kit is opened).
 export const KIT_THEME = { form: null, universe: null };

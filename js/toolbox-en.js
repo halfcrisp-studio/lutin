@@ -313,6 +313,9 @@ export const IDEAS = [
   { id: 'attaque-train', title: 'The Wild West train holdup', time: 10, mess: 0, mat: 'jouets', needs: ['A toy train (or boxes lined up)', 'Chocolate coins or candy', 'A bandana'], print: [['affiche', 'cowboy'], ['recherche', 'cowboy'], ['billettrain', 'farwest'], ['panneau', 'saloon'], ['diplome', 'sherif']],
     how: 'A toy train (or shoeboxes lined up) loaded with chocolate coins, stuffed-animal bandits with a bandana over their nose hiding behind a cushion boulder, the elf as sheriff with a paper hat and a star, riding a horse (a stuffed animal or a cardboard tube). The poster and the wanted poster on the wall, the train tickets next to the locomotive, the saloon sign on the kitchen door and the deputy sheriff star for whoever finds the loot.',
     msg: 'Yee-haw! Last night bandits held up the North Pole train and stole all the chocolate gold! {s:I’m|We’re} on their trail, but {s:I need|we need} a deputy. Find the loot and the star is yours!' },
+  { id: 'catastrophe-salon', title: 'Disaster alert in the living room', time: 10, mess: 1, mat: 'jouets', needs: ['Cushions and toilet paper rolls', 'Aluminum foil', 'String'], print: [['bandeau', 'catastrophe'], ['affiche', 'catastrophe'], ['gazette', 'catastrophe'], ['panneau', 'rassemblement'], ['liste', 'urgence'], ['diplome', 'secouriste']],
+    how: 'A tornado swept through the living room: cushions knocked over, toilet paper rolls unrolled, stuffed animals scattered everywhere. The elf leads the rescue, with a bottle cap for a hard hat and a paper cone for a megaphone; the rescued stuffed animals wait at the assembly point, wrapped in aluminum foil rescue blankets, and a rope made of string hauls out the toys stuck under the sofa. The tape around the disaster area, the poster and the gazette on the wall, the sign at the assembly point, the emergency kit checklist to tick off and the diploma for whoever helps put everything back.',
+    msg: 'Alert! Last night a tornado swept through the living room! {s:I|We} got every stuffed animal to safety, but some toys are still stuck under the cushions. {d:Put on your hard hat|Put on your hard hats}: {s:I need|we need} rescuers to put everything back!' },
   { id: 'atelier-pere-noel', title: 'Santa’s workshop', time: 10, mess: 1, mat: 'jouets', needs: ['Wrapping paper', 'Ribbon'], print: [['affiche', 'atelier'], ['cartons', 'atelier'], ['billet', 'atelier'], ['diplome', 'atelier']],
     how: 'A corner of the living room turned into a workshop: a cardboard table, toys to wrap, scraps of wrapping paper and ribbon, a pile of work orders; the elf at work with a toothpick screwdriver. The workshop poster on the wall, a ticket for the guided tour and the elf of the year diploma.',
     msg: 'This morning {s:I’m|we’re} working at Santa’s workshop! There are hundreds of toys left to build and wrap before the 24th. Take a ticket for the guided tour… but don’t touch any present: they’re all already reserved!' },
@@ -849,6 +852,7 @@ export const FORM_PRESETS = {
     { id: 'toxique', values: { title: 'TOXIC ALERT', sub: 'Suspicious cloud in the house', details: 'Area closed off by the elf\nMask required (paper ones count)\nDo not breathe too hard\nOpen the windows wide', bottom: 'Decontamination team: on its way' } },
     { id: 'bain', values: { title: 'CONTAMINATED BATHROOM', sub: 'Foam, slime and big splashes', details: 'No entry without a suit\nDo not touch the green stains\nWater on the mirror: that is normal\nWash your hands on the way out', bottom: 'Cleanup scheduled after breakfast' } },
     { id: 'crottes', values: { title: 'POOP INVASION', sub: 'They are everywhere!', details: 'On the walls\nOn the doors\nOn the bathroom mirror\nCount how many there are', bottom: 'Please do not step in them' } },
+    { id: 'catastrophe', values: { title: 'DISASTER ALERT', sub: 'Red warning over the living room', details: 'Cushion tornado\nStuffed animal avalanche\nGlitter showers\nGiggle tremors', bottom: 'Keep calm and hold on to your teddy' } },
   ],
   cartons: [
     { id: 'petitdej', values: { kind: 'commande', top: 'Elf breakfast', items: 'Order #1: a bowl of starry cereal\nOrder #2: a snow toast\nOrder #3: reindeer juice\nOrder #4: a surprise croissant', bottom: 'Served with a smile' } },
@@ -942,6 +946,7 @@ export const FORM_PRESETS = {
     { id: 'neige', values: { text: 'SNOW ALERT', text2: 'STAY INSIDE', colors: 'bleu', pattern: 'bords', drawing: 'triangle-alert' } },
     { id: 'lave', values: { text: 'LAVA', text2: 'DO NOT TOUCH', colors: 'orange', pattern: 'bords', drawing: 'flame' } },
     { id: 'contamine', values: { text: 'CONTAMINATED ZONE', text2: 'DO NOT ENTER', colors: 'vert', pattern: 'bords', drawing: 'biohazard' } },
+    { id: 'catastrophe', values: { text: 'DISASTER AREA', text2: 'RESCUE IN PROGRESS', colors: 'orange', pattern: 'blocs', drawing: 'tornado' } },
   ],
   dalles: [
     { id: 'rochers', values: { kind: 'rochers', size: 'moyen', paper: 'plein', mark: 'numero', text: '' } },
@@ -992,6 +997,7 @@ export const FORM_PRESETS = {
     { id: 'sourire', values: { title: 'What made me smile', sub: 'A little happiness every day', items: '', bullet: 'coeur' } },
     { id: 'ecole', values: { title: 'TIMETABLE', sub: 'The elf’s school day', items: '8:30 am: roll call for the teddies\n9:00 am: math (counting cookies)\n10:00 am: recess (marshmallow fight)\n10:30 am: drawing\n12:00 pm: lunch\n2:00 pm: story time\n3:30 pm: nap time\n4:30 pm: snack time', lines: '8', bullet: 'puce' } },
     { id: 'pyjama', values: { title: 'MY PAJAMA BAG', sub: 'What I need for the elf’s party', items: 'My coziest pajamas\nMy favorite teddy\nMy pillow\nMy toothbrush\nA flashlight\nA storybook\nMy striped socks\nA big hug for the elf', bullet: 'case' } },
+    { id: 'urgence', values: { title: 'Emergency kit', sub: 'To get ready before the next alert', items: 'A flashlight\nA nice warm blanket\nA backup teddy\nSurvival cookies\nA bottle of water\nA whistle to call for help\nBandages\nA big hug in reserve', bullet: 'case' } },
   ],
   scores: [
     { id: 'tournoi', values: { title: 'SCOREBOARD', game: 'The great elf tournament', players: '', round: 'Round', winner: 'The big winner:' } },
@@ -1044,6 +1050,7 @@ export const FORM_PRESETS = {
     { id: 'pyjama', values: { text: 'Pajamas required', sub: 'Elf party: socks only, please' } },
     { id: 'toxique', values: { text: 'Toxic zone', sub: 'Mask required' } },
     { id: 'bain', values: { text: 'Contaminated bathroom', sub: 'Wash your hands on the way out' } },
+    { id: 'rassemblement', values: { text: 'Assembly point', sub: 'Stuffed animals, teddies and elves: everybody here!' } },
   ],
   chasse: [
     {
@@ -1112,6 +1119,7 @@ export const FORM_PRESETS = {
     { id: 'atelier', values: { title: 'DIPLOMA', subtitle: 'for elf of the year', to: 'The Workshop Elf', text: 'For building a thousand toys, wrapping a thousand presents and keeping a smile despite the tangled ribbons.', date: 'Done at Santa’s workshop', sign1: 'Santa Claus', sign2: 'Head Elf' } },
     { id: 'deguisement', values: { title: 'DIPLOMA', subtitle: 'for the best costume', to: 'The best costume in the house', text: 'For strutting with style, wearing the best costume and making the whole house laugh.', date: 'Done at the North Pole, on the day of the big parade', sign1: 'The Mystery Elf', sign2: 'The Toy Jury' } },
     { id: 'retablissement', values: { title: 'DIPLOMA', subtitle: 'for a brave patient', to: 'The bravest patient in the house', text: 'For drinking the soup, taking the medicine without a funny face and waiting patiently to feel better.', date: 'Done at the North Pole, with all our get-well wishes', sign1: 'Doctor Elf', sign2: 'Santa Claus' } },
+    { id: 'secouriste', values: { title: 'DIPLOMA', subtitle: 'of rescuer', to: 'The bravest rescuer', text: 'For keeping calm during the alert, getting every stuffed animal to safety and helping put everything back after the tornado.', date: 'Given at the North Pole rescue station', sign1: 'The elf rescue chief', sign2: 'Santa Claus' } },
   ],
   defis: [
     { id: 'heros', values: { title: 'Superhero mission', challenges: 'Rescue a stuffed animal that fell behind the couch.\nProtect snack time from the crumbs.\nCross the hallway without touching the floor.\nGive a super hug to someone who feels sad.\nTidy your room at lightning speed.\nPay a compliment to everyone in the house.', done: 'Mission accomplished!' } },
@@ -1154,6 +1162,7 @@ export const FORM_PRESETS = {
   ],
   gazette: [
     { id: 'neige', values: { name: 'The Snow Gazette', price: '1 snowflake', headline: 'Snowstorm in the living room!', caption: 'The elf, photographed under the flakes early in the morning.', article: 'Big panic at the North Pole last night: a snowstorm blew through the living room and covered the rug in flakes. Caught in the whirlwind, the elf held on thanks to a scarf and a lot of courage. According to our sources, the stuffed animals were sheltered under the blanket. Everyone in the house is asked not to walk in the snow until the alert is over. Important reminder: do not touch the elf!', weather: 'Snow all day, cocoa at night.', ads: 'Wanted: snow shovel, elf size.\nFor sale: sleigh, very slightly snowed in.\nLost: one pointy hat, red and very cold.' } },
+    { id: 'catastrophe', values: { name: 'The North Pole Flash', price: '1 smile', headline: 'Tornado hits the living room!', caption: 'The elf, hard hat on, leading the rescue early in the morning.', article: 'Special edition: last night a tornado swept through the living room. Cushions flew, paper rolls unrolled all by themselves and several toys ended up stuck under the sofa. The elf set off the emergency plan at once: siren, megaphone and a rope made of string. Every stuffed animal was led to the assembly point, where they are warming up under rescue blankets. Nobody was hurt, except one cookie, found in crumbs. The people of the house are called in as backup to put everything back. Important reminder: nobody touches the elf!', weather: 'Gusty until snack time, then showers of hugs.', ads: 'Wanted: a hard hat in elf size.\nLost: one sock, carried off by the tornado.\nHiring brave rescuers, beginners welcome.' } },
   ],
   tupreferes: [
     { id: 'pyjama', values: { title: 'Would you rather… in pajamas', questions: 'sleep on a cloud or on a pile of marshmallows?\nwear unicorn pajamas or dinosaur pajamas?\nhave a pillow fight or build a blanket fort?\ntell a monster story or a princess story?\ndrink hot cocoa or warm reindeer milk?\nhave a flashlight that changes color or stars on the ceiling?\nstay up all night or sleep until noon?\nhave a talking teddy or a singing elf?' } },

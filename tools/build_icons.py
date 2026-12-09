@@ -61,6 +61,8 @@ ICONS = [
     "cloud-snow", "plane", "helicopter",
     # carnival rides and cowboys
     "ferris-wheel", "roller-coaster",
+    # disaster emergency
+    "tornado", "megaphone", "life-buoy", "hard-hat",
 ]
 # our name -> (Iconify prefix, icon name, indexes of drawn elements to drop)
 ICONIFY = {
@@ -170,6 +172,10 @@ ICONIFY = {
     "cowboy-boot": ("uix", "cowboy-boot", []),
     "horse-head": ("iconoven", "horse", []),
     "banjo": ("iconoven", "banjo", []),
+    # disasters
+    "flood": ("iconoven", "flood", []),
+    "meteor": ("iconoven", "meteor", []),
+    "cracked-house": ("uix", "home-earthquake-damage", []),
 }
 # Drawn for this site: path strings in the 24-unit box, like the converted ones.
 DRAWN = {

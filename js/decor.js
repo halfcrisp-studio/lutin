@@ -66,6 +66,7 @@ export const DECOR_SETS = [
   { id: 'aviateur', group: 'aventure', icons: ['biplane', 'parachute', 'plane', 'aviator-goggles', 'cloud', 'paper-plane-toy', 'compass', 'helicopter'] },
   { id: 'manege', group: 'fetes', icons: ['carousel', 'carousel-horse', 'ferris-wheel', 'cotton-candy', 'bumper-cars', 'ticket', 'candy-apple', 'roller-coaster'] },
   { id: 'cowboy', group: 'aventure', icons: ['cowboy-hat', 'steam-locomotive', 'cactus', 'sheriff-star', 'horseshoe', 'cowboy-boot', 'campfire', 'horse-head', 'banjo'] },
+  { id: 'catastrophe', group: 'aventure', icons: ['tornado', 'siren', 'volcano', 'flood', 'meteor', 'cracked-house', 'megaphone', 'life-buoy', 'hard-hat'] },
 ];
 export const FRAME_STYLES = ['candy', 'simple', 'double', 'dots', 'festive', 'damier', 'vichy', 'traces'];
 export const PLACEMENTS = ['corners', 'edges', 'scatter', 'swarm'];
