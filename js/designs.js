@@ -2966,7 +2966,294 @@ function rideTicket(state, page, ink, v) {
   return { items: s.items, overflow: false };
 }
 
-const DESIGNS = { popcornBucket, rideTicket, showTicket, fineNotice, prescription, ticket, trainTicket, boarding, certificate, diploma, wanted, coupon, santaLetter, wishList, santaReply, menuCard, placeCard, giftTag, doorSign, clueCard, eventPoster, smallCard, planner, shopping, pennant, polaroid, challengeCard, newspaper, miniatures, missionReport, zine, tape, stones, stains, notepad, scoreboard, restaurantMenu, elfLetter, miniLetter, envelope, bigEnvelope };
+// ---------- The shrinking machine: a chip tube lying down, and the belt that brings the elf out ----------
+
+const TUBE_AROUND_MM = 235; // around a chip tube (about 7.5 cm across)
+const STEEL = '#e8ebef';
+const STEEL_DARK = '#c9d0d7';
+const STEEL_EDGE = '#6b7682';
+const GAUGE = ['#43a047', '#f2b705', '#fb8c00', '#d32f2f'];
+const SCREEN = '#16221b';
+const SCREEN_INK = '#8cf5a8';
+const SCREEN_SOFT = '#5fbf7a';
+const SCREEN_ALERT = '#f5c518';
+
+/** The corners of a rectangle turned by `rot` around its centre, as the points of a shape. */
+const turnedBox = (cx, cy, w, h, rot) =>
+  [[-w / 2, -h / 2], [w / 2, -h / 2], [w / 2, h / 2], [-w / 2, h / 2]].map(([dx, dy]) => [cx + dx * Math.cos(rot) - dy * Math.sin(rot), cy + dx * Math.sin(rot) + dy * Math.cos(rot)]);
+
+/** A short text in lines: one sentence a line when they fit, otherwise as few lines as at maxW but as even as possible. */
+function evenLines(s, text, size, font, maxW) {
+  const sentences = String(text).trim().split(/(?<=[.!?…])\s+/u);
+  if (sentences.length > 1 && sentences.length <= 3 && sentences.every((x) => s.width(x, size, font) <= maxW)) return sentences;
+  let lines = s.wrap(text, size, font, maxW);
+  for (let w = maxW - 5; w > maxW * 0.4; w -= 5) {
+    const next = s.wrap(text, size, font, w);
+    if (next.length > lines.length) break;
+    lines = next;
+  }
+  return lines;
+}
+
+/** An arc as the points of a line; angles as on a dial (radians, counter-clockwise from the right). */
+const arcPoints = (cx, cy, r, from, to, n = 24) =>
+  Array.from({ length: n + 1 }, (_, i) => {
+    const a = from + ((to - from) * i) / n;
+    return [cx + r * Math.cos(a), cy - r * Math.sin(a)];
+  });
+
+/**
+ * The machine that shrinks an elf: a label to roll around a chip tube lying down, the width of the
+ * sheet along the tube. The tube is seen from one side only (its back may stand against a wall, an
+ * elf may stand in front), so the whole story sits in one control panel facing the room: the name,
+ * a gauge stuck on "pocket size", a screen, the shrink button and the broken "enlarge" one, a
+ * warning strip. Striped rings mark the two ends (in, out); the band under the label is glued under
+ * the other edge. The rest is plain metal: it does not matter if it is hidden.
+ */
+function shrinkMachine(state, page, ink, v) {
+  const refH = (1000 * page.h) / page.w;
+  const s = sheet(page, 1000, refH);
+  const u = (1000 * MM) / page.w; // units in a millimetre
+  const accent = ink.lines[0];
+  const accent2 = ink.lines[1] || accent;
+  const solid = v('look') !== 'trait';
+  const elf = getDecorSet(state.decorSet).icons[0] || 'star';
+  const around = Math.min(TUBE_AROUND_MM * u, refH - 30 * u);
+  const ring = 11 * u;
+  const H = Math.min(88 * u, around * 0.42);
+  const top = (around - H) / 2;
+  const bottom = top + H;
+
+  // The body: plain metal, seams with rivets, air vents (decoration only).
+  if (solid) s.rect(0, 0, 1000, around, { fill: STEEL });
+  const seam = (y) => {
+    s.line(ring, y, 1000 - ring, y, 2, STEEL_EDGE, { alpha: 0.5 });
+    for (const x of [ring + 40, 500, 1000 - ring - 40]) s.circle(x, y, 8, { fill: solid ? STEEL_DARK : null, stroke: STEEL_EDGE, w: 2 });
+  };
+  const vent = (y) => {
+    for (let i = 0; i < 4; i++) s.rect(380, y + i * 22, 240, 10, { r: 5, fill: solid ? STEEL_DARK : null, stroke: solid ? null : STEEL_EDGE, w: 1.5 });
+  };
+  if (top > 180) {
+    vent(top / 2 - 44);
+    seam(top - 50);
+  }
+  if (around - bottom > 180) {
+    seam(bottom + 50);
+    vent((bottom + around) / 2 - 22);
+  }
+
+  // The striped rings at the two ends of the tube: the elf goes in on one side, out on the other.
+  const stripeInk = relativeLuminance(accent) < 0.18 ? SCREEN_ALERT : DARK; // dark stripes vanish on a dark theme colour
+  for (const x of [0, 1000 - ring]) {
+    if (solid) s.rect(x, 0, ring, around, { fill: accent });
+    s.stripes(x, 0, ring, around, solid ? stripeInk : tint(accent, 0.45), ring * 0.8);
+  }
+  for (const [x, rot, key] of [[ring / 2, -Math.PI / 2, 'in'], [1000 - ring / 2, Math.PI / 2, 'out']]) {
+    const word = t(`design.machine.${key}`);
+    const len = Math.min(around * 0.4, s.width(word, 24, 'bungee') + 44);
+    s.rect(x - 17, around / 2 - len / 2, 34, len, { r: 8, fill: DARK });
+    s.text(word, x, around / 2, 24, 'bungee', { color: WHITE, align: 'center', baseline: 'middle', rot, maxW: len - 24 });
+  }
+
+  // The glue band: it slides under the other edge of the label.
+  if (solid) s.rect(0, around, 1000, refH - around, { fill: tint(GRAY, 0.1) });
+  s.line(0, around, 1000, around, 2, GRAY, { dash: [2, 9] });
+  const gy = around + (refH - around) / 2;
+  s.text(t('design.machine.glue'), 500, gy - 6, 24, 'andika', { weight: 700, color: GRAY, align: 'center', maxW: 900 });
+  s.text(t('design.machine.roll'), 500, gy + 28, 20, 'andika', { color: GRAY, align: 'center', maxW: 900 });
+
+  // The control panel, drawn on a 848 x 419 panel scaled into its place.
+  const x0 = ring + 5 * u;
+  const W = 1000 - 2 * x0;
+  s.rect(x0, top, W, H, { r: 26, fill: solid ? STEEL_DARK : WHITE, stroke: STEEL_EDGE, w: 5 });
+  const f = Math.min(W / 848, H / 419);
+  const ox = x0 + (W - 848 * f) / 2;
+  const oy = top + (H - 419 * f) / 2;
+  const X = (x) => ox + x * f;
+  const Y = (y) => oy + y * f;
+  const text = (words, x, y, size, font, o = {}) => s.text(words, X(x), Y(y), size * f, font, { ...o, maxW: o.maxW ? o.maxW * f : undefined, spacing: o.spacing ? o.spacing * f : 0 });
+
+  // The name, its model number, who made it, and the note scribbled by the elf who tried it.
+  s.icon(elf, X(44), Y(46), 34 * f, accent2, { stroke: 2 });
+  text(v('brand').toLocaleUpperCase(locale), 72, 56, 22, 'elite', { color: GRAY, spacing: 3, maxW: 470 });
+  const model = v('model').toLocaleUpperCase(locale);
+  const badgeW = model ? s.width(model, 34, 'bungee') + 28 : 0;
+  const name = v('name').toLocaleUpperCase(locale);
+  const nameMax = 560 - (model ? badgeW + 14 : 0);
+  const nameSize = text(name, 24, 112, 62, 'bungee', { color: DARK, maxW: nameMax }) / f;
+  if (model) {
+    const bx = 24 + Math.min(s.width(name, nameSize, 'bungee'), nameMax) + 14;
+    s.rect(X(bx), Y(68), badgeW * f, 48 * f, { r: 8 * f, fill: accent });
+    text(model, bx + badgeW / 2, 92, 34, 'bungee', { color: WHITE, align: 'center', baseline: 'middle' });
+  }
+  const noteRot = -0.1;
+  const note = evenLines(s, v('note'), 30, 'patrick', 230).slice(0, 3);
+  note.forEach((line, i) => {
+    const off = (i - (note.length - 1) / 2) * 32;
+    text(line, 709 - Math.sin(noteRot) * off, 72 + Math.cos(noteRot) * off, 30, 'patrick', { color: accent2, align: 'center', rot: noteRot, maxW: 240 });
+  });
+
+  // The gauge, its needle stuck on "pocket size".
+  const [gx, gcy, R] = [131, 238, 105];
+  s.circle(X(gx), Y(gcy), R * f, { fill: solid ? '#9aa5b1' : null, stroke: STEEL_EDGE, w: 3 * f });
+  s.circle(X(gx), Y(gcy), 0.9 * R * f, { fill: '#f6f7f9', stroke: STEEL_EDGE, w: 2 * f });
+  GAUGE.forEach((color, i) => {
+    const from = ((210 - i * 60) * Math.PI) / 180;
+    const points = arcPoints(gx, gcy, 0.73 * R, from, from - Math.PI / 3).map(([px, py]) => [X(px), Y(py)]);
+    s.poly(points, 0.14 * R * f, solid ? color : tint(color, 0.45));
+  });
+  text(t('design.machine.pocket'), gx + 40, gcy - 4, 17, 'elite', { weight: 700, color: DARK, align: 'center', maxW: 52 });
+  text(t('design.machine.size'), gx, gcy + 64, 19, 'elite', { weight: 700, color: DARK, align: 'center', maxW: 120 });
+  const needle = (-15 * Math.PI) / 180;
+  s.line(X(gx), Y(gcy), X(gx + 0.645 * R * Math.cos(needle)), Y(gcy - 0.645 * R * Math.sin(needle)), 0.05 * R * f, DARK);
+  s.circle(X(gx), Y(gcy), 0.1 * R * f, { fill: DARK });
+  s.circle(X(gx), Y(gcy), 0.04 * R * f, { fill: accent });
+
+  // The screen: who went in, how big before and after.
+  const [sx, sy, sw, sh] = [253, 131, 315, 214];
+  s.rect(X(sx), Y(sy), sw * f, sh * f, { r: 16 * f, fill: solid ? SCREEN : WHITE, stroke: '#8f9aa6', w: 9 * f });
+  const screenInk = solid ? SCREEN_INK : DARK;
+  text(t('design.machine.os'), sx + 22, sy + 37, 17, 'elite', { color: solid ? SCREEN_SOFT : GRAY, maxW: sw - 44 });
+  const rows = [
+    [t('design.machine.target'), v('target').toLocaleUpperCase(locale)],
+    [t('design.machine.before'), t('design.machine.normal')],
+    [t('design.machine.after'), t('design.machine.pocket')],
+    [t('design.machine.status'), t('design.machine.done')],
+  ];
+  rows.forEach(([label, value], i) => {
+    const color = i === rows.length - 1 ? (solid ? SCREEN_ALERT : accent) : screenInk;
+    text(`> ${label}`, sx + 22, sy + 74 + i * 29, 22, 'elite', { color, maxW: 140 });
+    text(value, sx + sw - 22, sy + 74 + i * 29, 22, 'elite', { color, align: 'right', maxW: 140 });
+  });
+  text('> _', sx + 22, sy + 190, 22, 'elite', { color: screenInk });
+
+  // The buttons: shrink (it works), enlarge (out of order, taped over).
+  const shrinkFill = solid ? accent : WHITE;
+  s.circle(X(643), Y(203), 50 * f, { fill: shrinkFill, stroke: solid ? shade(accent, 0.65) : accent, w: 7 * f });
+  text(t('design.machine.go'), 643, 203, 30, 'bungee', { color: solid ? WHITE : accent, align: 'center', baseline: 'middle', maxW: 80 });
+  text(t('design.machine.shrink'), 643, 283, 17, 'elite', { weight: 700, color: DARK, align: 'center', maxW: 118 });
+  s.circle(X(764), Y(203), 40 * f, { fill: solid ? '#aab4bf' : null, stroke: STEEL_EDGE, w: 6 * f });
+  text('+', 764, 205, 40, 'bungee', { color: '#2b333b', align: 'center', baseline: 'middle' });
+  text(t('design.machine.enlarge'), 764, 283, 17, 'elite', { weight: 700, color: DARK, align: 'center', maxW: 118 });
+  const tapeRot = -0.38;
+  s.shape(turnedBox(X(764), Y(203), 124 * f, 32 * f, tapeRot), { fill: '#f1e4c3', stroke: '#c9b98f', w: 1.5 * f });
+  text(t('design.machine.broken'), 764, 205, 22, 'patrick', { color: accent2, align: 'center', baseline: 'middle', rot: tapeRot, maxW: 112 });
+  text(t('design.machine.power'), 583, 330, 16, 'elite', { color: DARK, maxW: 105 });
+  GAUGE.concat(GAUGE[3]).forEach((color, i) => s.rect(X(693 + i * 26), Y(318), 20 * f, 13 * f, { fill: solid ? color : null, stroke: DARK, w: 1.5 * f }));
+
+  // The warning strip.
+  s.rect(X(24), Y(357), 800 * f, 38 * f, { r: 10 * f, fill: solid ? tint(accent, 0.3) : WHITE, stroke: DARK, w: 3 * f });
+  s.icon('triangle-alert', X(46), Y(376), 24 * f, DARK, { stroke: 2.4 });
+  const warnings = v('warnings').split('\n').map((l) => l.trim()).filter(Boolean).join(' · ');
+  text(`${t('design.machine.warning')} ${warnings}`, 68, 376, 19, 'andika', { weight: 700, color: DARK, baseline: 'middle', maxW: 742 });
+  return { items: s.items, overflow: false };
+}
+
+/**
+ * The conveyor belt that brings the shrunk elf out of the tube: a flat band 5 cm wide, so it slides
+ * into the tube and follows its curve; outside, two flaps folded back lift it by 1 cm. Beside it, a
+ * "quality control" sign folded like a tent and the tag of the pocket-size elf. To glue on thin card
+ * (a cereal box) before cutting out.
+ */
+function conveyor(state, page, ink, v) {
+  const refH = (1000 * page.h) / page.w;
+  const s = sheet(page, 1000, refH);
+  const u = (1000 * MM) / page.w; // units in a millimetre
+  const accent = ink.lines[0];
+  const accent2 = ink.lines[1] || accent;
+  const solid = v('look') !== 'trait';
+  const L = Math.max(120, Math.min(260, page.h / MM - 26)) * u;
+  const IN = 70 * u; // the part that goes into the tube
+  const F = 10 * u; // the flaps
+  const B = 50 * u; // the belt
+  const x0 = 10 * u;
+  const xb = x0 + F;
+  const xe = xb + B;
+  const x3 = xe + F;
+  const yt = (refH - L) / 2;
+  const yi = yt + IN;
+  const yb = yt + L;
+  const cx = (xb + xe) / 2;
+
+  // The belt: rubber slats, dashed edges, the part for the tube, arrows toward the way out.
+  const onBelt = solid ? (relativeLuminance(accent) > 0.2 ? accent : tint(accent, 0.5)) : accent;
+  if (solid) s.rect(xb, yt, B, L, { fill: '#3a3f45' });
+  for (let y = yt + 20; y < yb - 10; y += 40) s.line(xb, y, xe, y, solid ? 6 : 1.5, solid ? '#555b62' : GRAY, { alpha: solid ? 1 : 0.5 });
+  for (const x of [xb + 12, xe - 12]) s.line(x, yt + 12, x, yb - 12, 4, onBelt, { dash: [16, 12] });
+  s.poly([[cx - 40, yt + 112], [cx, yt + 72], [cx + 40, yt + 112]], 10, onBelt);
+  evenLines(s, t('design.conveyor.inside'), 22, 'elite', B - 60).slice(0, 3).forEach((line, i) => s.text(line, cx, yt + 162 + i * 28, 22, 'elite', { color: onBelt, align: 'center', maxW: B - 40 }));
+  s.line(xb, yi, xe, yi, 5, onBelt);
+  s.text(t('design.conveyor.edge'), cx, yi + 32, 17, 'elite', { color: onBelt, align: 'center', maxW: B - 40 });
+  const room = yb - yi - 150;
+  for (let i = 0; i < 3; i++) {
+    const y = yi + 80 + (room * (i + 0.5)) / 3;
+    s.poly([[cx - 52, y - 28], [cx, y + 20], [cx + 52, y - 28]], 14, onBelt);
+  }
+  s.text(t('design.conveyor.out'), cx, yb - 42, 38, 'bungee', { color: onBelt, align: 'center', maxW: B - 40 });
+
+  // The flaps: metal with rollers, a striped edge.
+  for (const [x, edge, roller] of [[x0, x0, x0 + F / 2 + 6], [xe, x3 - 12, xe + F / 2 - 6]]) {
+    if (solid) s.rect(x, yi, F, yb - yi, { fill: STEEL_DARK });
+    s.stripes(edge, yi, 12, yb - yi, solid ? accent : tint(accent, 0.45), 10);
+    for (let y = yi + 45; y < yb - 30; y += 75) s.circle(roller, y, 13, { fill: solid ? '#9aa5b1' : null, stroke: STEEL_EDGE, w: 3 });
+  }
+
+  // Cut along the dashes, fold back along the dots.
+  const cut = (a, b, c, d) => s.line(a, b, c, d, 2, GRAY, { dash: [12, 9] });
+  cut(xb, yt, xe, yt);
+  cut(xb, yt, xb, yi);
+  cut(xe, yt, xe, yi);
+  cut(x0, yi, xb, yi);
+  cut(xe, yi, x3, yi);
+  cut(x0, yi, x0, yb);
+  cut(x3, yi, x3, yb);
+  cut(x0, yb, x3, yb);
+  for (const x of [xb, xe]) s.line(x, yi, x, yb, 2, accent2, { dash: [2, 9] });
+  scissors(s, xb - 4, yt + IN / 2, 26, GRAY, Math.PI / 2);
+
+  // The "quality control" sign, folded in two like a tent: the top half upside down.
+  const RX = x3 + 14 * u;
+  const RW = 1000 - 10 * u - RX;
+  const ph = 26 * u;
+  const tentY = yt;
+  if (solid) s.rect(RX, tentY, RW, 2 * ph, { fill: tint(accent, 0.3) });
+  for (const [a, b, c, d] of [[RX, tentY, RX + RW, tentY], [RX + RW, tentY, RX + RW, tentY + 2 * ph], [RX + RW, tentY + 2 * ph, RX, tentY + 2 * ph], [RX, tentY + 2 * ph, RX, tentY]]) cut(a, b, c, d);
+  s.line(RX, tentY + ph, RX + RW, tentY + ph, 2, accent2, { dash: [2, 9] });
+  const sign = v('sign').toLocaleUpperCase(locale);
+  const sign2 = v('sign2');
+  for (const [cy, flip] of [[tentY + ph / 2, true], [tentY + 1.5 * ph, false]]) {
+    const at = (dy) => (flip ? cy - dy : cy + dy);
+    const rot = flip ? Math.PI : 0;
+    s.text(sign, RX + RW / 2, at(sign2 ? 2 : 14), 40, 'bungee', { color: DARK, align: 'center', rot, maxW: RW - 40 });
+    if (sign2) s.text(sign2, RX + RW / 2, at(36), 22, 'elite', { color: DARK, align: 'center', rot, maxW: RW - 40 });
+  }
+
+  // The tag of the pocket-size elf.
+  const ty = tentY + 2 * ph + 14 * u;
+  const th = 60 * u;
+  s.tag(RX, ty, RW, th, 60, DARK, 3);
+  s.circle(RX + 42, ty + th / 2, 12, { stroke: DARK, w: 3 });
+  const lx = RX + 80;
+  const lw = RW - 100;
+  s.text(v('target').toLocaleUpperCase(locale), lx, ty + 72, 56, 'bungee', { color: DARK, maxW: lw });
+  s.text(t('design.conveyor.edition'), lx, ty + 106, 24, 'bungee', { color: accent, maxW: lw });
+  v('details').split('\n').map((l) => l.trim()).filter(Boolean).slice(0, 3).forEach((line, i) => s.text(line, lx, ty + 140 + i * 26, 20, 'elite', { color: DARK, maxW: lw }));
+  s.bars(lx, ty + th - 54, 200, 30, 1, DARK);
+  s.text('N° 0001', lx + 214, ty + th - 30, 18, 'elite', { color: DARK, maxW: lw - 214 });
+
+  // The steps.
+  let y = ty + th + 18 * u;
+  [1, 2, 3, 4].forEach((i) => {
+    s.circle(RX + 15, y + 13, 15, { fill: accent2 });
+    s.text(String(i), RX + 15, y + 20, 17, 'bungee', { color: WHITE, align: 'center' });
+    const lines = s.wrap(t(`design.conveyor.step${i}`), 21, 'andika', RW - 42);
+    lines.forEach((line, n) => s.text(line, RX + 42, y + 21 + n * 27, 21, 'andika', { color: DARK }));
+    y += Math.max(1, lines.length) * 27 + 26;
+  });
+  return { items: s.items, overflow: false };
+}
+
+const DESIGNS = { shrinkMachine, conveyor, popcornBucket, rideTicket, showTicket, fineNotice, prescription, ticket, trainTicket, boarding, certificate, diploma, wanted, coupon, santaLetter, wishList, santaReply, menuCard, placeCard, giftTag, doorSign, clueCard, eventPoster, smallCard, planner, shopping, pennant, polaroid, challengeCard, newspaper, miniatures, missionReport, zine, tape, stones, stains, notepad, scoreboard, restaurantMenu, elfLetter, miniLetter, envelope, bigEnvelope };
 
 /** The drawing items of a template with its own design (state.formId), in sheet pixels. */
 export function buildDesign(state, page, ink, kind) {

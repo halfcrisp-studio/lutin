@@ -314,6 +314,9 @@ export const IDEAS = [
   { id: 'catastrophe-salon', title: 'Alerte catastrophe au salon', time: 10, mess: 1, mat: 'jouets', needs: ['Coussins et rouleaux de papier toilette', 'Papier aluminium', 'De la ficelle'], print: [['bandeau', 'catastrophe'], ['affiche', 'catastrophe'], ['gazette', 'catastrophe'], ['panneau', 'rassemblement'], ['liste', 'urgence'], ['diplome', 'secouriste']],
     how: 'Une tornade est passée dans le salon : coussins renversés, rouleaux de papier toilette déroulés, peluches éparpillées. Le lutin dirige les secours, un bouchon en guise de casque et un cornet de papier pour mégaphone ; les peluches rescapées attendent au point de rassemblement, emmitouflées dans des couvertures de survie en papier aluminium, et une cordée de ficelle hisse les jouets coincés sous le canapé. Le bandeau autour de la zone sinistrée, l’affiche et la gazette au mur, le panneau au point de rassemblement, la liste du kit d’urgence à cocher et le brevet pour qui aidera à tout remettre en place.',
     msg: 'Alerte ! Cette nuit, une tornade a traversé le salon ! {s:J’ai|Nous avons} mis toutes les peluches à l’abri, mais il reste des jouets coincés sous les coussins. {d:Enfile ton casque|Enfilez vos casques} : {s:j’ai|nous avons} besoin de secouristes pour tout remettre en place !' },
+  { id: 'machine-miniaturiser', title: 'La machine à miniaturiser', time: 30, mess: 0, mat: 'papier', needs: ['Une boîte de chips en tube, vide', 'Le lutin en version miniature (porte-clés, figurine)', 'Un carton fin (boîte de céréales)'], print: [['machine', 'lutin'], ['tapis', 'lutin'], ['affiche', 'miniaturiseur']],
+    how: 'La boîte de chips couchée, habillée en machine à miniaturiser, le panneau de commande face à la pièce. Un lutin farceur aux commandes, la main sur le gros bouton ; à l’entrée de la machine, plus personne… et à la sortie, sur le tapis roulant, le lutin en version de poche avec son étiquette, devant le panneau « Contrôle qualité ». L’affiche de la démonstration au mur. Le bouton « Agrandir » est en panne : le lendemain, les enfants peuvent aider à le réparer.',
+    msg: 'Oups… Cette nuit, {s:j’ai|nous avons} testé la machine à miniaturiser. Ça a marché un peu trop bien ! Et le bouton « Agrandir » est en panne… {d:As-tu|Avez-vous} une idée pour le réparer ?' },
   { id: 'atelier-pere-noel', title: 'L’atelier du Père Noël', time: 10, mess: 1, mat: 'jouets', needs: ['Papier cadeau', 'Rubans'], print: [['affiche', 'atelier'], ['cartons', 'atelier'], ['billet', 'atelier'], ['diplome', 'atelier']],
     how: 'Un coin du salon transformé en atelier : une table en carton, des jouets à emballer, des chutes de papier cadeau et de ruban, les bons de fabrication en pile ; le lutin au travail, un tournevis en cure-dent à la main. L’affiche de l’atelier au mur, un billet pour la visite guidée et le diplôme du lutin de l’année.',
     msg: 'Ce matin, {s:je travaille|nous travaillons} à l’atelier du Père Noël ! Il reste des centaines de jouets à fabriquer et à emballer avant le 24. {d:Prends|Prenez} un billet pour la visite guidée… mais {d:ne touche|ne touchez} à aucun cadeau : ils sont tous déjà réservés !' },
@@ -751,6 +754,22 @@ export const FORM_EXAMPLES = {
     text: 'POP-CORN',
     look: 'plein',
   },
+  machine: {
+    name: 'Miniaturisateur',
+    model: '3000',
+    brand: 'Lutin Industries',
+    target: 'Le lutin',
+    note: 'Testé sur un lutin. Ça marche !!',
+    warnings: 'Jamais sur Papi\nBouton Agrandir en panne\nGarantie : 0 jour',
+    look: 'plein',
+  },
+  tapis: {
+    target: 'Le lutin',
+    sign: 'Contrôle qualité',
+    sign2: 'Lutin rétréci : conforme',
+    details: 'Taille : 1/4 de lutin\nNe pas mouiller\nNe pas agrandir (bouton en panne)',
+    look: 'plein',
+  },
   contravention: {
     count: '1',
     authority: 'Police du Pôle Nord',
@@ -851,6 +870,7 @@ export const FORM_PRESETS = {
     { id: 'bain', values: { title: 'SALLE DE BAIN CONTAMINÉE', sub: 'Mousse, slime et grosses éclaboussures', details: 'Interdit d’entrer sans combinaison\nNe pas toucher les taches vertes\nEau sur le miroir : c’est normal\nSe laver les mains en sortant', bottom: 'Nettoyage prévu après le petit-déjeuner' } },
     { id: 'crottes', values: { title: 'INVASION DE CROTTES', sub: 'Elles sont partout !', details: 'Sur les murs\nSur les portes\nSur le miroir de la salle de bain\nCompter combien il y en a', bottom: 'Prière de ne pas marcher dedans' } },
     { id: 'catastrophe', values: { title: 'ALERTE CATASTROPHE', sub: 'Vigilance rouge sur le salon', details: 'Tornade de coussins\nAvalanche de peluches\nPluie de paillettes\nSecousses de fous rires', bottom: 'Gardez votre calme et vos doudous' } },
+    { id: 'miniaturiseur', values: { title: 'GRANDE DÉMONSTRATION', sub: 'Le Miniaturisateur 3000', details: 'Entrée : un lutin\nSortie : un lutin de poche\nDurée : 3 secondes\nBouton Agrandir : en panne', bottom: 'Interdit aux grandes personnes' } },
   ],
   cartons: [
     { id: 'petitdej', values: { kind: 'commande', top: 'Petit-déj du lutin', items: 'Commande n°1 : un bol de céréales étoilées\nCommande n°2 : une tartine de neige\nCommande n°3 : un jus de renne\nCommande n°4 : un croissant surprise', bottom: 'Servi avec le sourire' } },
@@ -897,6 +917,14 @@ export const FORM_PRESETS = {
     { id: 'geant', values: { size: 'geant', text: 'POP-CORN' } },
     { id: 'cinema', values: { size: 'grand', text: 'POP-CORN' } },
     { id: 'lutin', values: { size: 'petit', text: 'POP-CORN' } },
+  ],
+  machine: [
+    { id: 'lutin', values: { name: 'Miniaturisateur', model: '3000', note: 'Testé sur un lutin. Ça marche !!', warnings: 'Jamais sur Papi\nBouton Agrandir en panne\nGarantie : 0 jour' } },
+    { id: 'doudou', values: { name: 'Rapetisseur', model: '2000', target: 'Le doudou', note: 'Le doudou tient dans une poche !', warnings: 'Câlins toujours possibles\nNe pas oublier sous l’oreiller\nBouton Agrandir en panne' } },
+  ],
+  tapis: [
+    { id: 'lutin', values: { sign: 'Contrôle qualité', sign2: 'Lutin rétréci : conforme', details: 'Taille : 1/4 de lutin\nNe pas mouiller\nNe pas agrandir (bouton en panne)' } },
+    { id: 'doudou', values: { target: 'Le doudou', sign: 'Contrôle qualité', sign2: 'Doudou de poche : conforme', details: 'Taille : format poche\nCâlins garantis\nNe pas perdre dans le canapé' } },
   ],
   contravention: [
     { id: 'doudou', values: { authority: 'Police du Pôle Nord', offender: 'Le doudou', place: 'Salon, parking du canapé', reason: 'Doudou mal garé devant le canapé', others: 'Excès de vitesse en chaussettes\nBisou oublié avant de dormir\nChatouilles sans permis', fine: '1 câlin', note: 'Amende payable en câlins, sans délai, auprès de l’agent. Toute réclamation se fait avec le sourire.' } },

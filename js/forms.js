@@ -387,6 +387,37 @@ export const FORMS = {
     centered: [],
     set: { hint: 'bucket', cards: (v) => (v.size === 'geant' ? [[], []] : [[]]) },
   },
+  // The machine that shrinks an elf: a label to roll around a chip tube lying down (the sheet's
+  // width along the tube), the story in one control panel; then the belt that brings the
+  // pocket-size elf out of the tube, with its "quality control" sign and its tag.
+  machine: {
+    group: 'scene',
+    design: 'shrinkMachine',
+    fields: ['name', 'model', 'brand', 'target', 'note', 'warnings', 'look'],
+    choices: { look: ['plein', 'trait'] },
+    multiline: ['warnings'],
+    elves: false,
+    kids: false,
+    start: { format: 'a4', orientation: 'portrait', fillSheet: false },
+    dynamic: { target: (state) => state.signers?.[0] || '' },
+    fieldsHint: () => t('tools.form.machine.hint'),
+    style: {},
+    centered: [],
+  },
+  tapis: {
+    group: 'scene',
+    design: 'conveyor',
+    fields: ['target', 'sign', 'sign2', 'details', 'look'],
+    choices: { look: ['plein', 'trait'] },
+    multiline: ['details'],
+    elves: false,
+    kids: false,
+    start: { format: 'a4', orientation: 'portrait', fillSheet: false },
+    dynamic: { target: (state) => state.signers?.[0] || '' },
+    fieldsHint: () => t('tools.form.tapis.hint'),
+    style: {},
+    centered: [],
+  },
   lettrepn: {
     group: 'courrier',
     design: 'santaLetter',
@@ -881,6 +912,7 @@ export const FORM_FAMILIES = {
   souvenirs: ['album', 'souvenirs', 'livret'],
   listes: ['liste', 'listenoel', 'courses'],
   decoupages: ['dalles', 'taches'],
+  miniaturiseur: ['machine', 'tapis'],
 };
 
 /** The family of a template, or null. */

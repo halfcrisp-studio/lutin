@@ -65,6 +65,8 @@ export const MODEL_ICONS = {
   minilettre: 'mail',
   enveloppe: 'send',
   seau: 'popcorn',
+  machine: 'ruler',
+  tapis: 'scissors',
 };
 const FAMILY_ICONS = {
   certificats: 'award',
@@ -78,6 +80,7 @@ const FAMILY_ICONS = {
   souvenirs: 'images',
   listes: 'list-checks',
   decoupages: 'scissors',
+  miniaturiseur: 'ruler',
 };
 const tab = (name) => () => state.mode === 'tools' && state.toolsTab === name;
 const plural = (n, key) => t(`${key}.${n === 1 ? 'one' : 'many'}`, { n });

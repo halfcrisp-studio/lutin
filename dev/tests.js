@@ -167,6 +167,17 @@ check('popcorn bucket: one big net, two small ones or a giant one in two halves,
   const giant = { seau: { size: 'geant' } };
   return words({}) === 1 && words({ seau: { size: 'petit' } }) === 2 && formCount(setState('seau', giant)) === 2 && formCount(setState('seau')) === 1 && words(giant) === 1 && words(giant, 1) === 0;
 })());
+check('shrinking machine: the first elf on the screen and on the belt tag, plain metal only in solid colours, the belt 5 cm wide', (() => {
+  const scene = (id, forms = {}) => buildScene(slotState(id, 'lutins', { forms }));
+  const has = (items, text) => items.some((it) => it.t === 'text' && it.text === text);
+  const steel = (items) => items.some((it) => it.t === 'rect' && it.fill === '#e8ebef');
+  const machine = scene('machine');
+  const belt = scene('tapis');
+  const mm = belt.page.w / belt.page.wMm;
+  const edges = [...new Set(belt.design.filter((it) => it.t === 'line' && it.x1 === it.x2 && it.dash?.length === 2 && it.dash[0] * 3 < it.dash[1]).map((it) => Math.round(it.x1)))];
+  return has(machine.design, 'LUTIN FARCEUR') && has(belt.design, 'LUTIN FARCEUR') && steel(machine.design) && !steel(scene('machine', { machine: { look: 'trait' } }).design) &&
+    edges.length === 2 && Math.abs(Math.abs(edges[1] - edges[0]) / mm - 50) < 1;
+})());
 check('tickets: one template per kind of ticket, each drawn by its own design; the cinema ticket keeps cinema presets only', (() => {
   const ids = ['ticket', 'billettrain', 'billet', 'spectacle', 'ticketmanege', 'contravention'];
   return new Set(ids.map((id) => FORMS[id].design)).size === ids.length && ids.every((id) => buildScene(slotState(id, 'lutins')).design?.length > 10) && FORM_PRESETS.ticket.map((p) => p.id).join() === 'cinema,doudous,noel';

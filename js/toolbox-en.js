@@ -316,6 +316,9 @@ export const IDEAS = [
   { id: 'catastrophe-salon', title: 'Disaster alert in the living room', time: 10, mess: 1, mat: 'jouets', needs: ['Cushions and toilet paper rolls', 'Aluminum foil', 'String'], print: [['bandeau', 'catastrophe'], ['affiche', 'catastrophe'], ['gazette', 'catastrophe'], ['panneau', 'rassemblement'], ['liste', 'urgence'], ['diplome', 'secouriste']],
     how: 'A tornado swept through the living room: cushions knocked over, toilet paper rolls unrolled, stuffed animals scattered everywhere. The elf leads the rescue, with a bottle cap for a hard hat and a paper cone for a megaphone; the rescued stuffed animals wait at the assembly point, wrapped in aluminum foil rescue blankets, and a rope made of string hauls out the toys stuck under the sofa. The tape around the disaster area, the poster and the gazette on the wall, the sign at the assembly point, the emergency kit checklist to tick off and the diploma for whoever helps put everything back.',
     msg: 'Alert! Last night a tornado swept through the living room! {s:I|We} got every stuffed animal to safety, but some toys are still stuck under the cushions. {d:Put on your hard hat|Put on your hard hats}: {s:I need|we need} rescuers to put everything back!' },
+  { id: 'machine-miniaturiser', title: 'The shrinking machine', time: 30, mess: 0, mat: 'papier', needs: ['An empty chip can (the tall tube kind)', 'A mini version of the elf (keychain, figurine)', 'Thin card (a cereal box)'], print: [['machine', 'lutin'], ['tapis', 'lutin'], ['affiche', 'miniaturiseur']],
+    how: 'The chip can lying down, dressed up as a shrinking machine, its control panel facing the room. A prankster elf at the controls, a hand on the big button; at the way in, nobody left… and at the way out, on the conveyor belt, the elf in pocket size with its tag, in front of the “Quality control” sign. The demonstration poster on the wall. The “Enlarge” button is broken: the next day, the kids can help fix it.',
+    msg: 'Oops… Last night, {s:I|we} tried out the shrinking machine. It worked a little too well! And the “Enlarge” button is broken… {d:Do you have an idea|Do you have any ideas} to fix it?' },
   { id: 'atelier-pere-noel', title: 'Santa’s workshop', time: 10, mess: 1, mat: 'jouets', needs: ['Wrapping paper', 'Ribbon'], print: [['affiche', 'atelier'], ['cartons', 'atelier'], ['billet', 'atelier'], ['diplome', 'atelier']],
     how: 'A corner of the living room turned into a workshop: a cardboard table, toys to wrap, scraps of wrapping paper and ribbon, a pile of work orders; the elf at work with a toothpick screwdriver. The workshop poster on the wall, a ticket for the guided tour and the elf of the year diploma.',
     msg: 'This morning {s:I’m|we’re} working at Santa’s workshop! There are hundreds of toys left to build and wrap before the 24th. Take a ticket for the guided tour… but don’t touch any present: they’re all already reserved!' },
@@ -753,6 +756,22 @@ export const FORM_EXAMPLES = {
     text: 'POPCORN',
     look: 'plein',
   },
+  machine: {
+    name: 'Shrinkinator',
+    model: '3000',
+    brand: 'Elf Industries',
+    target: 'The elf',
+    note: 'Tested on an elf. It works!!',
+    warnings: 'Never on Grandpa\nEnlarge button out of order\nWarranty: 0 days',
+    look: 'plein',
+  },
+  tapis: {
+    target: 'The elf',
+    sign: 'Quality control',
+    sign2: 'Shrunk elf: approved',
+    details: 'Size: 1/4 elf\nKeep dry\nDo not enlarge (button broken)',
+    look: 'plein',
+  },
   contravention: {
     count: '1',
     authority: 'North Pole Police',
@@ -853,6 +872,7 @@ export const FORM_PRESETS = {
     { id: 'bain', values: { title: 'CONTAMINATED BATHROOM', sub: 'Foam, slime and big splashes', details: 'No entry without a suit\nDo not touch the green stains\nWater on the mirror: that is normal\nWash your hands on the way out', bottom: 'Cleanup scheduled after breakfast' } },
     { id: 'crottes', values: { title: 'POOP INVASION', sub: 'They are everywhere!', details: 'On the walls\nOn the doors\nOn the bathroom mirror\nCount how many there are', bottom: 'Please do not step in them' } },
     { id: 'catastrophe', values: { title: 'DISASTER ALERT', sub: 'Red warning over the living room', details: 'Cushion tornado\nStuffed animal avalanche\nGlitter showers\nGiggle tremors', bottom: 'Keep calm and hold on to your teddy' } },
+    { id: 'miniaturiseur', values: { title: 'LIVE DEMONSTRATION', sub: 'The Shrinkinator 3000', details: 'In: one elf\nOut: one pocket elf\nTime: 3 seconds\nEnlarge button: out of order', bottom: 'No grown-ups allowed' } },
   ],
   cartons: [
     { id: 'petitdej', values: { kind: 'commande', top: 'Elf breakfast', items: 'Order #1: a bowl of starry cereal\nOrder #2: a snow toast\nOrder #3: reindeer juice\nOrder #4: a surprise croissant', bottom: 'Served with a smile' } },
@@ -899,6 +919,14 @@ export const FORM_PRESETS = {
     { id: 'geant', values: { size: 'geant', text: 'POPCORN' } },
     { id: 'cinema', values: { size: 'grand', text: 'POPCORN' } },
     { id: 'lutin', values: { size: 'petit', text: 'POPCORN' } },
+  ],
+  machine: [
+    { id: 'lutin', values: { name: 'Shrinkinator', model: '3000', note: 'Tested on an elf. It works!!', warnings: 'Never on Grandpa\nEnlarge button out of order\nWarranty: 0 days' } },
+    { id: 'doudou', values: { name: 'Teddy Shrinker', model: '2000', target: 'The teddy', note: 'The teddy fits in a pocket!', warnings: 'Hugs still allowed\nDo not forget under the pillow\nEnlarge button out of order' } },
+  ],
+  tapis: [
+    { id: 'lutin', values: { sign: 'Quality control', sign2: 'Shrunk elf: approved', details: 'Size: 1/4 elf\nKeep dry\nDo not enlarge (button broken)' } },
+    { id: 'doudou', values: { target: 'The teddy', sign: 'Quality control', sign2: 'Pocket teddy: approved', details: 'Size: pocket\nHugs guaranteed\nDo not lose in the couch' } },
   ],
   contravention: [
     { id: 'doudou', values: { authority: 'North Pole Police', offender: 'The stuffed animal', place: 'Living room, couch parking lot', reason: 'Stuffed animal badly parked in front of the couch', others: 'Speeding in socks\nForgotten goodnight kiss\nTickling without a license', fine: '1 hug', note: 'Fine payable in hugs, right away, to the officer. Any complaint must be made with a smile.' } },
