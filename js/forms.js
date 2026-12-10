@@ -19,6 +19,7 @@ import { albumKey, albumNights } from './album.js';
 import { MAZE_LEVELS, MAZE_ROOM, WORD_LEVELS, maze, mazeSize, wordSearch } from './puzzles.js';
 import { inlineDrawing } from './layout.js';
 import { mulberry32 } from './color.js';
+import { SHEET_CELLS } from './formats.js';
 
 // Each template (see the entries below):
 //  group: where it sits in the catalog · fields: what the parent fills, in the order of
@@ -42,6 +43,8 @@ import { mulberry32 } from './color.js';
 //  (grid: { share }) · mirror: the whole card drawn as in a mirror.
 export const TAPE_COLORS = ['jaune', 'rouge', 'orange', 'vert', 'bleu', 'theme'];
 export const TAPE_DRAWINGS = ['triangle-alert', 'fingerprint', 'siren', 'biohazard', 'radiation', 'skull', 'construction', 'ban', 'hand', 'zap', 'thermometer', 'rubber-duck', 'laser-grid', 'flame', 'volcano', 'wind', 'poop', 'tornado'];
+// The covers of the mini books: the theme's colours, classic book colours, or none (to colour in).
+export const BOOK_COLORS = ['theme', 'melange', 'rouge', 'vert', 'bleu', 'marron', 'violet', 'noir', 'trait'];
 export const FORM_GROUPS = ['lutin', 'courrier', 'scene', 'noel', 'jeux', 'plans'];
 
 const MAX_CARDS = 48;
@@ -229,12 +232,24 @@ export const FORMS = {
     style: {},
     centered: [],
   },
-  // Elf-sized things to cut out: a door, mini book covers, little signs, footprints.
+  // Elf-sized things to cut out: a door, mini book covers, little signs, footprints. Each kind
+  // offers only its own fields. The mini books may have their inside printed on the back of the
+  // sheet: a whole sheet of covers, then a whole sheet of insides (every cell the same, so the
+  // printer's double-sided flip puts each inside behind a cover whatever the format).
   accessoires: {
     group: 'scene',
     design: 'miniatures',
-    fields: ['kind', 'name', 'books', 'signs'],
-    choices: { kind: ['door', 'books', 'signs', 'footprints'] },
+    fields: ['kind', 'name', 'books', 'bookColor', 'inside', 'signs'],
+    choices: { kind: ['door', 'books', 'signs', 'footprints'], bookColor: BOOK_COLORS, inside: SHOW },
+    onlyIf: { name: ['kind', 'door'], books: ['kind', 'books'], bookColor: ['kind', 'books'], inside: ['kind', 'books'], signs: ['kind', 'signs'] },
+    set: {
+      hint: (v) => (v('kind') === 'books' ? (v('inside') === 'no' ? 'minibooks' : 'minibooksInside') : null),
+      cards: (v, { state }) => {
+        if (v.kind !== 'books' || v.inside === 'no') return [[]];
+        const [cols, rows] = SHEET_CELLS[state.format] || [1, 1];
+        return Array.from({ length: 2 * cols * rows }, () => []);
+      },
+    },
     multiline: ['books', 'signs'],
     elves: false,
     kids: false,

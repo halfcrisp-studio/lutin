@@ -6,7 +6,7 @@
 import { effectiveWeight, fontString, getFont, isLoaded, loadFont } from './fonts.js';
 import { drawIcon, getDecorSet } from './decor.js';
 import { hexToRgb, mulberry32, relativeLuminance, rgbToHex } from './color.js';
-import { MM } from './formats.js';
+import { MM, SHEET_CELLS, turnedInSheet } from './formats.js';
 import { locale, t } from './i18n.js';
 import { formValue, labelNames } from './forms.js';
 import { keepNumbersTogether } from './invitation.js';
@@ -2014,6 +2014,90 @@ function takeLine(s, text, size, width) {
   return [line, words.slice(k).join(' ')];
 }
 
+// Mini book covers: classic colours, and the light ink of the words and gilding on each.
+const BOOK_HEX = { rouge: '#A8262B', vert: '#2F6B3F', bleu: '#22508F', marron: '#7A4A2B', violet: '#5E3B88', noir: '#2A2A30' };
+const BOOK_MIX = ['#A8262B', '#2F6B3F', '#22508F', '#7A4A2B', '#5E3B88', '#1F6B6B'];
+const GILT = '#F2D58A';
+
+/** Is this card of the mini books the inside (the second half of the cards, printed on the back)? */
+const isBookInside = (state, v) => {
+  if (v('inside') === 'no') return false;
+  const [cols, rows] = SHEET_CELLS[state.format] || [1, 1];
+  return (state.card || 0) >= cols * rows;
+};
+
+/**
+ * Six covers to fold around a little box (an eraser, a piece of cardboard, a few folded sheets):
+ * back, spine, front from left to right. The inside, on the back of the sheet, is drawn as seen
+ * when the sheet is turned over (each spread behind its cover, so the places are mirrored): the
+ * title page on the left (behind the front), the first page of the story on the right.
+ */
+function miniBooks(state, s, ink, titles, v) {
+  const elf = getDecorSet(state.decorSet).icons[0] || 'star';
+  const look = v('bookColor');
+  const inside = isBookInside(state, v);
+  const author = state.signers?.[0] || '';
+  titles.forEach((title, i) => {
+    const x = 60 + (i % 2) * 450;
+    const y = 80 + Math.floor(i / 2) * 430;
+    const theme = ink.lines[i % ink.lines.length];
+    if (inside) {
+      const bx = 1000 - x - 420;
+      const rand = mulberry32(i + 7);
+      s.rect(bx, y, 420, 400, { r: 8, fill: '#fffaf0', stroke: '#d9d2c3', w: 2 });
+      s.rect(bx + 180, y, 60, 400, { fill: tint(look === 'trait' ? theme : bookColor(look, theme, i), 0.25) });
+      // Left page: the title page.
+      s.icon(elf, bx + 90, y + 70, 44, theme, { stroke: 2 });
+      s.wrap(title, 22, 'playfair', 150, 700).slice(0, 4).forEach((line, k) => s.text(line, bx + 90, y + 150 + k * 27, 22, 'playfair', { weight: 700, color: DARK, align: 'center', maxW: 150 }));
+      s.line(bx + 60, y + 270, bx + 120, y + 270, 2, theme);
+      if (author) s.text(t('design.mini.by', { name: author }), bx + 90, y + 310, 16, 'andika', { color: GRAY, align: 'center', maxW: 150 });
+      // Right page: a chapter heading, lines of little text, the page number.
+      s.text(t('design.mini.chapter'), bx + 330, y + 52, 18, 'playfair', { weight: 700, color: theme, align: 'center', maxW: 150 });
+      for (let k = 0; k < 13; k++) {
+        const w = k === 12 ? 60 : 130 - rand() * (k % 4 === 3 ? 60 : 14);
+        s.line(bx + 262, y + 92 + k * 21, bx + 262 + w, y + 92 + k * 21, 4, '#b3ad9f');
+      }
+      s.text('1', bx + 330, y + 380, 14, 'andika', { color: GRAY, align: 'center' });
+      return;
+    }
+    if (look === 'trait') {
+      // No colour: the outline only, to colour in (less ink).
+      s.rect(x, y, 420, 400, { r: 8, stroke: theme, w: 4 });
+      s.line(x + 180, y, x + 180, y + 400, 2, theme, { dash: [8, 8] });
+      s.line(x + 240, y, x + 240, y + 400, 2, theme, { dash: [8, 8] });
+      s.wrap(title, 30, 'playfair', 160, 700).slice(0, 4).forEach((line, k) => s.text(line, x + 330, y + 120 + k * 36, 30, 'playfair', { weight: 700, color: theme, align: 'center', maxW: 160 }));
+      s.icon(elf, x + 330, y + 320, 60, theme, { stroke: 2 });
+      s.text(title, x + 210, y + 200, 22, 'andika', { color: theme, align: 'center', rot: -Math.PI / 2, baseline: 'middle', maxW: 360 });
+      s.icon('star', x + 90, y + 200, 50, theme, { stroke: 2, alpha: 0.5 });
+      return;
+    }
+    // A coloured cover with light words and gilding (dark ones on a light theme colour).
+    const color = bookColor(look, theme, i);
+    const light = relativeLuminance(color) > 0.35;
+    const word = light ? DARK : '#fff8e6';
+    const gilt = light ? DARK : GILT;
+    s.rect(x, y, 420, 400, { r: 8, fill: color, stroke: color, w: 2 });
+    s.line(x + 180, y + 6, x + 180, y + 394, 2, gilt, { dash: [8, 8], alpha: 0.6 });
+    s.line(x + 240, y + 6, x + 240, y + 394, 2, gilt, { dash: [8, 8], alpha: 0.6 });
+    // The spine: bands top and bottom, the title along it.
+    for (const by of [y + 34, y + 46, y + 354, y + 366]) s.line(x + 186, by, x + 234, by, 3, gilt);
+    s.text(title, x + 210, y + 200, 22, 'andika', { color: word, align: 'center', rot: -Math.PI / 2, baseline: 'middle', maxW: 280 });
+    // The front: a gilded frame, the title, the elf.
+    s.rect(x + 256, y + 18, 148, 364, { r: 6, stroke: gilt, w: 2.5 });
+    s.rect(x + 263, y + 25, 134, 350, { r: 4, stroke: gilt, w: 1, alpha: 0.7 });
+    s.wrap(title, 28, 'playfair', 124, 700).slice(0, 4).forEach((line, k) => s.text(line, x + 330, y + 110 + k * 34, 28, 'playfair', { weight: 700, color: word, align: 'center', maxW: 124 }));
+    s.icon(elf, x + 330, y + 316, 56, gilt, { stroke: 2 });
+    // The back: a star.
+    s.icon('star', x + 90, y + 200, 50, gilt, { stroke: 2, alpha: 0.6 });
+  });
+}
+
+/** The colour of a mini book cover: the theme's (one per book), mixed classics, or one for all. */
+function bookColor(look, theme, i) {
+  if (look === 'melange') return BOOK_MIX[i % BOOK_MIX.length];
+  return BOOK_HEX[look] || theme;
+}
+
 /** Elf-sized things to cut out: a door, mini book covers, little signs or footprints. */
 function miniatures(state, page, ink, v) {
   const s = sheet(page, 1000, 1414);
@@ -2038,19 +2122,8 @@ function miniatures(state, page, ink, v) {
     s.icon(elf, 500, 180, 90, accent2, { stroke: 2 });
     s.text(t('design.mini.cut'), 500, 1370, 20, 'andika', { color: GRAY, align: 'center' });
   } else if (kind === 'books') {
-    // Six covers to fold around a little box: front, spine, back.
-    list('books').slice(0, 6).forEach((title, i) => {
-      const x = 60 + (i % 2) * 450;
-      const y = 80 + Math.floor(i / 2) * 430;
-      const color = ink.lines[i % ink.lines.length];
-      s.rect(x, y, 420, 400, { r: 8, stroke: color, w: 4 });
-      s.line(x + 180, y, x + 180, y + 400, 2, color, { dash: [8, 8] });
-      s.line(x + 240, y, x + 240, y + 400, 2, color, { dash: [8, 8] });
-      s.wrap(title, 30, 'playfair', 160, 700).slice(0, 4).forEach((line, k) => s.text(line, x + 330, y + 120 + k * 36, 30, 'playfair', { weight: 700, color, align: 'center', maxW: 160 }));
-      s.icon(elf, x + 330, y + 320, 60, color, { stroke: 2 });
-      s.text(title, x + 210, y + 200, 22, 'andika', { color, align: 'center', rot: -Math.PI / 2, baseline: 'middle', maxW: 360 });
-      s.icon('star', x + 90, y + 200, 50, color, { stroke: 2, alpha: 0.5 });
-    });
+    miniBooks(state, s, ink, list('books').slice(0, 6), v);
+    if (isBookInside(state, v)) return { items: s.items, overflow: false, turn: turnedInSheet(state.format, state.orientation) };
   } else if (kind === 'signs') {
     // Little arrow signs on a post, to stick on a toothpick.
     list('signs').slice(0, 8).forEach((text, i) => {

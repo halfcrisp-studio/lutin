@@ -242,11 +242,13 @@ function presetsOf(id) {
 function setInfo() {
   const el = h('p', { class: 'hint' });
   onSync(() => {
-    el.hidden = !isSet(state.formId);
+    // A hint may depend on the fields (null: this choice makes no set, nothing to say).
+    const given = isSet(state.formId) && FORMS[state.formId].set.hint;
+    const hint = typeof given === 'function' ? given((key) => formValue(state, state.formId, key)) : given;
+    el.hidden = !isSet(state.formId) || hint === null;
     if (el.hidden) return;
     const [cols, rows] = SHEET_CELLS[state.format] || [1, 1];
     const cards = formCount(state);
-    const hint = FORMS[state.formId].set.hint;
     el.textContent = `${plural(cards, 'tools.set.cards')} · ${plural(Math.ceil(cards / (cols * rows)), 'tools.set.sheets')}. ${t(hint ? `tools.set.hint.${hint}` : 'tools.set.hint')}`;
   });
   return el;

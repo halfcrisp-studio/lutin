@@ -38,6 +38,13 @@ export const SHEET_MM = SIZES_MM[SHEET_FORMAT];
 // How the print sheet is divided for each format (columns x rows).
 export const SHEET_CELLS = { a4: [1, 1], a5: [1, 2], a6: [2, 2], etiquette: [2, 5], letter: [1, 1], half: [1, 2], quarter: [2, 2], label: [2, 5] };
 
+/** Is a card of this format and orientation turned a quarter in its cell of the print sheet? */
+export function turnedInSheet(format, orientation) {
+  const [cols, rows] = SHEET_CELLS[format] || [1, 1];
+  const [w, h] = SHEET_MM;
+  return w / cols > h / rows !== (orientation === 'landscape');
+}
+
 export function noteSizePx(format, orientation) {
   let [w, h] = SIZES_MM[format] || SIZES_MM[SHEET_FORMAT];
   if (orientation === 'landscape') [w, h] = [h, w];

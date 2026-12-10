@@ -311,6 +311,12 @@ check('code: a choice is always one of the options', formValue(withForms('code',
     !fieldShown(withForms('listenoel', { listenoel: { nameShow: 'no' } }), 'listenoel', 'name') && fieldShown(setState('listenoel'), 'listenoel', 'name'));
   check('designs: kindness challenges (one card each), the gazette and every kind of elf-sized prop draw', formCount(withForms('defis', {})) === String(FORM_EXAMPLES.defis.challenges).split('\n').length &&
     buildScene(slotState('gazette', 'lutins')).design.length > 20 && ['door', 'books', 'signs', 'footprints'].every((kind) => buildScene(slotState('accessoires', 'lutins', { forms: { accessoires: { kind } } })).design.length > 6));
+  const books = (extra) => slotState('accessoires', 'lutins', { forms: { accessoires: { kind: 'books' } }, orientation: 'portrait', ...extra });
+  const prop = (kind, more = {}) => withForms('accessoires', { accessoires: { kind, ...more } });
+  check('mini books: a sheet of covers then a sheet of insides, turned when the card lies across its cell; each prop offers only its own fields',
+    formCount(books({ format: 'a4' })) === 2 && formCount(books({ format: 'a5' })) === 4 && formCount(prop('books', { inside: 'no' })) === 1 && formCount(prop('door')) === 1 &&
+    !buildScene(books({ format: 'a4', card: 1 })).turn && buildScene(books({ format: 'a5', card: 2 })).turn && !buildScene(books({ format: 'a5', card: 1 })).turn &&
+    !fieldShown(prop('door'), 'accessoires', 'books') && !fieldShown(prop('books'), 'accessoires', 'name') && fieldShown(prop('books'), 'accessoires', 'bookColor') && !fieldShown(prop('signs'), 'accessoires', 'inside'));
   check('ticket: as many as asked, the seat number and the ticket number go up', formCount(withForms('ticket', { ticket: { count: '6' } })) === 6 && ticketSeat('12', 3) === '15' && ticketSeat('B12', 1) === 'B13' && ticketSeat('A', 2) === 'A' && ticketNumber('000247', 2) === '000249' && ticketNumber('N° 99', 1) === '100');
 }
 check('code: the clue follows the code, unless typed', formValue(setState('code'), 'code', 'hint') !== formValue(withForms('code', { code: { mode: 'mirror' } }), 'code', 'hint') && formValue(withForms('code', { code: { hint: 'à moi' } }), 'code', 'hint') === 'à moi');
@@ -345,8 +351,16 @@ check('poster of the nights: a grid of 24, 4 x 6 upright and 6 x 4 across, wider
 })());
 check('poster of the nights: the title names the elves, an example without any', formValue({ ...withForms('album', {}), signers: ['Lutin Farceur', 'Biscotte'] }, 'album', 'title').includes('Biscotte') && formValue({ ...withForms('album', {}), signers: [] }, 'album', 'title') === fillText(FORM_EXAMPLES.album.title, { nights: 24 }));
 check('families: two templates or more, each in one family only and in the same group, a name in both languages', Object.entries(FORM_FAMILIES).every(([f, ids]) => ids.length > 1 && ids.every((id) => FORMS[id] && FORMS[id].group === FORMS[ids[0]].group && familyOf(id) === f) && fr[`tools.family.${f}`] && en[`tools.family.${f}`]));
+// Every hint a set can show: a hint that depends on the fields is tried with every mix of their fixed choices.
+const setHints = (id) => {
+  const hint = FORMS[id].set?.hint;
+  if (typeof hint !== 'function') return [hint];
+  const lists = Object.entries(FORMS[id].choices || {}).filter(([, list]) => Array.isArray(list));
+  const mixes = lists.reduce((all, [key, list]) => all.flatMap((mix) => list.map((value) => ({ ...mix, [key]: value }))), [{}]);
+  return mixes.map((mix) => hint((key) => mix[key] ?? ''));
+};
 check('album: new templates sit in a group with a name, every set has its hint, every choice its labels (both languages)', FORM_GROUPS.every((g) => fr[`tools.group.${g}`] && en[`tools.group.${g}`] && FORM_IDS.some((id) => FORMS[id].group === g)) &&
-  FORM_IDS.every((id) => { const set = FORMS[id].set; return !set?.hint || (fr[`tools.set.hint.${set.hint}`] && en[`tools.set.hint.${set.hint}`]); }) &&
+  FORM_IDS.every((id) => setHints(id).every((hint) => !hint || (fr[`tools.set.hint.${hint}`] && en[`tools.set.hint.${hint}`]))) &&
   FORM_IDS.every((id) => Object.entries(FORMS[id].choices || {}).every(([key, list]) => typeof list === 'function' || list.every((v) => fr[`tools.form.${id}.${key}.${v}`] && en[`tools.form.${id}.${key}.${v}`]))));
 check('album: its tab has its own look and poster; no elves or children there', slotOf({ mode: 'ideas', ideasTab: 'album' }) === 'album' && slotOf({ mode: 'ideas', ideasTab: 'plan' }) === 'note' && sceneState({ ...setState('album'), mode: 'ideas', ideasTab: 'album' }).mode === 'form' && sceneState({ ...setState('album'), mode: 'ideas', ideasTab: 'album' }).formId === 'album' && !usesElves({ mode: 'ideas', ideasTab: 'album' }) && !usesRecipients({ mode: 'ideas', ideasTab: 'album' }) && usesElves({ mode: 'ideas', ideasTab: 'plan' }));
 check('mirror writing flips the whole card, and only that code does', (() => {

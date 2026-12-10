@@ -68,7 +68,7 @@ export function buildScene(state) {
   const design = state.mode === 'form' ? formDesign(state) : null;
   if (design) {
     const d = buildDesign(state, page, ink, design);
-    return { page, font, weight, outline: false, pastel: ink.pastel, runs: [], inlineIcons: [], rules: [], photos: [], frame: null, decor: [], overflow: d.overflow, size: 0, mirror: false, design: d.items };
+    return { page, font, weight, outline: false, pastel: ink.pastel, runs: [], inlineIcons: [], rules: [], photos: [], frame: null, decor: [], overflow: d.overflow, size: 0, mirror: false, design: d.items, turn: !!d.turn };
   }
   const colors = ink.fills;
   const seed = state.seed | 0;
@@ -493,6 +493,11 @@ export function drawScene(ctx, scene, scale) {
   ctx.fillStyle = '#ffffff';
   ctx.fillRect(0, 0, scene.page.w, scene.page.h);
   if (scene.design) {
+    // A back side that must come out the right way up behind its front (see miniatures).
+    if (scene.turn) {
+      ctx.translate(scene.page.w, scene.page.h);
+      ctx.rotate(Math.PI);
+    }
     drawDesign(ctx, scene.design);
     ctx.restore();
     return;
