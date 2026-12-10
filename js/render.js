@@ -493,11 +493,6 @@ export function drawScene(ctx, scene, scale) {
   ctx.fillStyle = '#ffffff';
   ctx.fillRect(0, 0, scene.page.w, scene.page.h);
   if (scene.design) {
-    // A back side that must come out the right way up behind its front (see miniatures).
-    if (scene.turn) {
-      ctx.translate(scene.page.w, scene.page.h);
-      ctx.rotate(Math.PI);
-    }
     drawDesign(ctx, scene.design);
     ctx.restore();
     return;

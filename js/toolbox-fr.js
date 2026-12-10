@@ -708,6 +708,7 @@ export const FORM_EXAMPLES = {
   accessoires: {
     kind: 'door',
     name: 'Lutin Farceur',
+    author: 'les lutins du Pôle Nord',
     books: 'Les bêtises pour les nuls\nLe grand livre des farces\nMon journal secret\nRecettes de biscuits magiques\nCarte du Pôle Nord\nComment ne pas se faire toucher',
     signs: 'Pôle Nord : 3 000 km\nAtelier du lutin\nChut ! Lutin endormi\nDéfense d’entrer\nPar ici les bêtises\nCachette secrète\nFabrique de jouets\nSortie des rennes',
   },

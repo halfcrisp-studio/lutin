@@ -6,7 +6,7 @@ import { resetForm, setFormField, setFormFields, state, update } from './state.j
 import { FORMS, FORM_FAMILIES, FORM_GROUPS, FORM_IDS, choiceList, editableFields, familyOf, fieldShown, formCount, formValue, getForm, isSet } from './forms.js';
 import { FORM_PRESETS } from './content.js';
 import { KIT_THEME, LETTERS, fold, remindersIcs, toolMessage } from './toolbox.js';
-import { batchStates } from './document.js';
+import { batchStates, printFill } from './document.js';
 import { SHEET_CELLS, localFormat } from './formats.js';
 import { download } from './sheet.js';
 import { printBatch } from './output.js';
@@ -249,7 +249,9 @@ function setInfo() {
     if (el.hidden) return;
     const [cols, rows] = SHEET_CELLS[state.format] || [1, 1];
     const cards = formCount(state);
-    el.textContent = `${plural(cards, 'tools.set.cards')} · ${plural(Math.ceil(cards / (cols * rows)), 'tools.set.sheets')}. ${t(hint ? `tools.set.hint.${hint}` : 'tools.set.hint')}`;
+    const tip = t(hint ? `tools.set.hint.${hint}` : 'tools.set.hint');
+    // Cards that each fill a sheet (a front and its back side): only the sheets are counted.
+    el.textContent = printFill(state) === 'each' ? `${plural(cards, 'tools.set.sheets')}. ${tip}` : `${plural(cards, 'tools.set.cards')} · ${plural(Math.ceil(cards / (cols * rows)), 'tools.set.sheets')}. ${tip}`;
   });
   return el;
 }

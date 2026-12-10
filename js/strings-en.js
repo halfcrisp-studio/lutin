@@ -1568,6 +1568,7 @@ export default {
   'tools.form.accessoires.inside': 'The inside of the books (on the back of the sheet)',
   'tools.form.accessoires.inside.yes': 'With',
   'tools.form.accessoires.inside.no': 'Without',
+  'tools.form.accessoires.author': 'The author, inside the book (empty: no author)',
   'doc.defis': 'the challenges',
   'doc.gazette': 'the gazette',
   'doc.accessoires': 'the props',

@@ -32,7 +32,7 @@ import { pastSeasons, switchSeason } from '../js/season-archive.js';
 import { idbKeys } from '../js/storage.js';
 import { backupName } from '../js/backup.js';
 import { albumImage, albumKey, albumNights, removeAlbumPhoto, setAlbumPhoto } from '../js/album.js';
-import { fillsSheet, sceneState } from '../js/document.js';
+import { fillsSheet, printFill, sceneState } from '../js/document.js';
 import { getDecorSet } from '../js/decor.js';
 import { OCCASIONS, OCCASION_THEME, exampleInvitation } from '../js/invitation.js';
 import { DEFAULTS, MODES, PANELS, sanitizeLook, usesElves, usesRecipients } from '../js/state.js';
@@ -313,10 +313,14 @@ check('code: a choice is always one of the options', formValue(withForms('code',
     buildScene(slotState('gazette', 'lutins')).design.length > 20 && ['door', 'books', 'signs', 'footprints'].every((kind) => buildScene(slotState('accessoires', 'lutins', { forms: { accessoires: { kind } } })).design.length > 6));
   const books = (extra) => slotState('accessoires', 'lutins', { forms: { accessoires: { kind: 'books' } }, orientation: 'portrait', ...extra });
   const prop = (kind, more = {}) => withForms('accessoires', { accessoires: { kind, ...more } });
-  check('mini books: a sheet of covers then a sheet of insides, turned when the card lies across its cell; each prop offers only its own fields',
-    formCount(books({ format: 'a4' })) === 2 && formCount(books({ format: 'a5' })) === 4 && formCount(prop('books', { inside: 'no' })) === 1 && formCount(prop('door')) === 1 &&
-    !buildScene(books({ format: 'a4', card: 1 })).turn && buildScene(books({ format: 'a5', card: 2 })).turn && !buildScene(books({ format: 'a5', card: 1 })).turn &&
-    !fieldShown(prop('door'), 'accessoires', 'books') && !fieldShown(prop('books'), 'accessoires', 'name') && fieldShown(prop('books'), 'accessoires', 'bookColor') && !fieldShown(prop('signs'), 'accessoires', 'inside'));
+  const models = (s) => ({ ...s, mode: 'tools', toolsTab: 'models' });
+  const inside = (extra) => buildScene(books({ card: 1, ...extra })).design.filter((it) => it.t === 'text').map((it) => it.text);
+  check('mini books: the covers and their inside, each on a sheet of its own, the inside turned when the card lies across its cell; the author is chosen; each prop offers only its own fields',
+    formCount(books({ format: 'a5' })) === 2 && formCount(prop('books', { inside: 'no' })) === 1 && formCount(prop('door')) === 1 &&
+    printFill(models(books({ format: 'a5' }))) === 'each' && printFill(models(prop('books', { inside: 'no' }))) !== 'each' &&
+    !buildScene(books({ format: 'a4', card: 1 })).turn && buildScene(books({ format: 'a5', card: 1 })).turn && !buildScene(books({ format: 'a5', card: 0 })).turn &&
+    !inside({ forms: { accessoires: { kind: 'books', author: '' } } }).some((x) => x.includes('Lutin Farceur')) && inside({ forms: { accessoires: { kind: 'books', author: 'Mamie' } } }).some((x) => x.includes('Mamie')) &&
+    !fieldShown(prop('door'), 'accessoires', 'books') && !fieldShown(prop('books'), 'accessoires', 'name') && fieldShown(prop('books'), 'accessoires', 'author') && !fieldShown(prop('books', { inside: 'no' }), 'accessoires', 'author') && !fieldShown(prop('signs'), 'accessoires', 'inside'));
   check('ticket: as many as asked, the seat number and the ticket number go up', formCount(withForms('ticket', { ticket: { count: '6' } })) === 6 && ticketSeat('12', 3) === '15' && ticketSeat('B12', 1) === 'B13' && ticketSeat('A', 2) === 'A' && ticketNumber('000247', 2) === '000249' && ticketNumber('N° 99', 1) === '100');
 }
 check('code: the clue follows the code, unless typed', formValue(setState('code'), 'code', 'hint') !== formValue(withForms('code', { code: { mode: 'mirror' } }), 'code', 'hint') && formValue(withForms('code', { code: { hint: 'à moi' } }), 'code', 'hint') === 'à moi');

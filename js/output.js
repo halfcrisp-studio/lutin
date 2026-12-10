@@ -46,7 +46,7 @@ export function printDocs(docs) {
     return false;
   }
   const cellsOf = (format) => (SHEET_CELLS[format] || [1, 1]).reduce((a, b) => a * b);
-  const count = docs.reduce((n, d) => n + (d.fill ? 1 : Math.ceil(d.states.length / cellsOf(d.format))), 0);
+  const count = docs.reduce((n, d) => n + (d.fill === 'each' ? d.states.length : d.fill ? 1 : Math.ceil(d.states.length / cellsOf(d.format))), 0);
   const k = pageScaleFor(count);
   const pages = docs.flatMap((d) => {
     const notes = renderNotes(d.states);
@@ -80,10 +80,10 @@ function showImageDialog(items) {
  * Save as pictures. One note is saved as itself (to send by message); a set or a batch
  * as the printed sheets (`sheets`), one picture per sheet.
  */
-export async function saveStates(states, { format, kind, sheets = false }) {
+export async function saveStates(states, { format, kind, sheets = false, fill = false }) {
   const notes = renderNotes(states);
   let canvases = notes;
-  if (sheets || notes.length > 1) canvases = composePrintSheets(notes, format, false, 1);
+  if (sheets || notes.length > 1) canvases = composePrintSheets(notes, format, fill === 'each' ? 'each' : false, 1);
   const items = [];
   for (let i = 0; i < canvases.length; i++) {
     const suffix = canvases.length > 1 ? `-${i + 1}` : '';

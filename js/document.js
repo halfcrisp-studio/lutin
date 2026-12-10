@@ -2,7 +2,7 @@
 // note, an invitation, a template. A set (coupons, place cards, treasure hunt) has one
 // card per entry; a batch (the next seven nights, the four letters) is a list of notes.
 import { messageText } from './state.js';
-import { formCount, isSet } from './forms.js';
+import { formCount, formOwnSheets, isSet } from './forms.js';
 import { toolMessage } from './toolbox.js';
 import { localFormat } from './formats.js';
 
@@ -18,6 +18,12 @@ export function sceneState(s, card = s.card || 0) {
 
 /** Whether the one card is repeated over the sheet: not for a set, which says how many cards it makes. */
 export const fillsSheet = (s) => s.fillSheet && !(onModels(s) && isSet(s.formId));
+
+/**
+ * How the print fills the sheets: true repeats the one card over the sheet, 'each' gives every
+ * card a sheet of its own copies (the covers, then their insides on the back), false one card per cell.
+ */
+export const printFill = (s) => (onModels(s) && formOwnSheets(s) ? 'each' : fillsSheet(s));
 
 /** How many cards the current document has (1, unless it is a set). */
 export const cardCount = (s) => (onModels(s) ? formCount(s) : 1);

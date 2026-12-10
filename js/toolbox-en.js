@@ -710,6 +710,7 @@ export const FORM_EXAMPLES = {
   accessoires: {
     kind: 'door',
     name: 'Jolly Elf',
+    author: 'the North Pole elves',
     books: 'Mischief for Dummies\nThe Big Book of Pranks\nMy Secret Diary\nMagic Cookie Recipes\nMap of the North Pole\nHow Not to Get Touched',
     signs: 'North Pole: 3,000 mi\nElf Workshop\nShh! Elf Sleeping\nKeep Out\nMischief This Way\nSecret Hideout\nToy Factory\nReindeer Exit',
   },

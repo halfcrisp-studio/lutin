@@ -9,7 +9,7 @@ import { MODEL_ICONS } from './tools-ui.js';
 import { goTo } from './nav.js';
 import { universePatch } from './universes.js';
 import { pickLook, slotOf, startLook } from './looks.js';
-import { fillsSheet, sceneStates } from './document.js';
+import { printFill, sceneStates } from './document.js';
 import { printDocs } from './output.js';
 
 /**
@@ -33,7 +33,7 @@ function kitDocs(idea) {
     const forms = { ...state.forms, [form]: { ...(state.forms[form] || {}), ...(preset?.values || {}) } };
     const s = { ...state, ...look, ...(theme ? universePatch(theme) : {}), mode: 'tools', toolsTab: 'models', formId: form, forms, card: 0 };
     const states = sceneStates(s);
-    return { states, format: s.format, fill: fillsSheet(s) && states.length === 1 };
+    return { states, format: s.format, fill: printFill(s) };
   });
 }
 

@@ -19,7 +19,6 @@ import { albumKey, albumNights } from './album.js';
 import { MAZE_LEVELS, MAZE_ROOM, WORD_LEVELS, maze, mazeSize, wordSearch } from './puzzles.js';
 import { inlineDrawing } from './layout.js';
 import { mulberry32 } from './color.js';
-import { SHEET_CELLS } from './formats.js';
 
 // Each template (see the entries below):
 //  group: where it sits in the catalog · fields: what the parent fills, in the order of
@@ -234,21 +233,18 @@ export const FORMS = {
   },
   // Elf-sized things to cut out: a door, mini book covers, little signs, footprints. Each kind
   // offers only its own fields. The mini books may have their inside printed on the back of the
-  // sheet: a whole sheet of covers, then a whole sheet of insides (every cell the same, so the
-  // printer's double-sided flip puts each inside behind a cover whatever the format).
+  // sheet: two cards, the covers and the insides, each repeated over a sheet of its own when
+  // printed (so the printer's double-sided flip puts each inside behind a cover whatever the format).
   accessoires: {
     group: 'scene',
     design: 'miniatures',
-    fields: ['kind', 'name', 'books', 'bookColor', 'inside', 'signs'],
+    fields: ['kind', 'name', 'books', 'bookColor', 'inside', 'author', 'signs'],
     choices: { kind: ['door', 'books', 'signs', 'footprints'], bookColor: BOOK_COLORS, inside: SHOW },
-    onlyIf: { name: ['kind', 'door'], books: ['kind', 'books'], bookColor: ['kind', 'books'], inside: ['kind', 'books'], signs: ['kind', 'signs'] },
+    onlyIf: { name: ['kind', 'door'], books: ['kind', 'books'], bookColor: ['kind', 'books'], inside: ['kind', 'books'], author: 'inside', signs: ['kind', 'signs'] },
     set: {
       hint: (v) => (v('kind') === 'books' ? (v('inside') === 'no' ? 'minibooks' : 'minibooksInside') : null),
-      cards: (v, { state }) => {
-        if (v.kind !== 'books' || v.inside === 'no') return [[]];
-        const [cols, rows] = SHEET_CELLS[state.format] || [1, 1];
-        return Array.from({ length: 2 * cols * rows }, () => []);
-      },
+      cards: (v) => (v.kind === 'books' && v.inside !== 'no' ? [[], []] : [[]]),
+      ownSheets: (v) => v('kind') === 'books' && v('inside') !== 'no',
     },
     multiline: ['books', 'signs'],
     elves: false,
@@ -960,6 +956,12 @@ export function formCount(state) {
 }
 
 export const isSet = (id) => !!FORMS[id]?.set;
+
+/** Does each card of the set fill a sheet of its own when printed (a front and its back side)? */
+export function formOwnSheets(state) {
+  const id = formId(state);
+  return !!FORMS[id].set?.ownSheets?.((key) => formValue(state, id, key));
+}
 
 /** Is the whole card drawn as in a mirror (a secret message written in mirror writing)? */
 export function formMirror(state) {

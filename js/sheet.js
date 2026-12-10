@@ -15,6 +15,7 @@ function makeCanvas(w, h, target) {
 export function renderNoteCanvas(scene) {
   const c = makeCanvas(scene.page.w, scene.page.h);
   drawScene(c.getContext('2d'), scene, 1);
+  c.turn = !!scene.turn; // a back side, put upside down on the printed sheet
   return c;
 }
 
@@ -34,6 +35,7 @@ function composePage(items, cols, rows, scale) {
     ctx.save();
     ctx.translate((i % cols) * cw + cw / 2, Math.floor(i / cols) * ch + ch / 2);
     if (rotate) ctx.rotate(-Math.PI / 2);
+    if (note.turn) ctx.rotate(Math.PI);
     ctx.drawImage(note, -note.width / 2, -note.height / 2);
     ctx.restore();
   });
@@ -68,12 +70,13 @@ export const pageScaleFor = (pages) => (pages <= 2 ? 1 : pages <= 4 ? 0.75 : pag
 /**
  * The printed pages are portrait sheets (A4, or US Letter in English) divided into cells:
  * one for a whole sheet, two halves, four quarters, ten labels. One note with `fill` is copied into every
- * cell; several notes (a set, a batch) go one per cell, as many pages as needed.
+ * cell; several notes (a set, a batch) go one per cell, as many pages as needed. With fill
+ * 'each', every note fills a page of its own (a front, then its back side).
  */
 export function composePrintSheets(notes, format, fill, scale) {
   const [cols, rows] = SHEET_CELLS[format] || SHEET_CELLS[SHEET_FORMAT];
   const cells = cols * rows;
-  const items = notes.length === 1 && fill ? Array.from({ length: cells }, () => notes[0]) : notes;
+  const items = fill === 'each' ? notes.flatMap((note) => Array(cells).fill(note)) : notes.length === 1 && fill ? Array.from({ length: cells }, () => notes[0]) : notes;
   const count = Math.max(1, Math.ceil(items.length / cells));
   const k = scale ?? pageScaleFor(count);
   return Array.from({ length: count }, (_, i) => composePage(items.slice(i * cells, (i + 1) * cells), cols, rows, k));

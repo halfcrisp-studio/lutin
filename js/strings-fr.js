@@ -1567,6 +1567,7 @@ export default {
   'tools.form.accessoires.inside': 'L’intérieur des livres (au dos de la feuille)',
   'tools.form.accessoires.inside.yes': 'Avec',
   'tools.form.accessoires.inside.no': 'Sans',
+  'tools.form.accessoires.author': 'L’auteur, dans le livre (vide : pas d’auteur)',
   'doc.defis': 'les défis',
   'doc.gazette': 'la gazette',
   'doc.accessoires': 'les accessoires',

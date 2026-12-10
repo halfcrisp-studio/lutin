@@ -6,7 +6,7 @@
 import { effectiveWeight, fontString, getFont, isLoaded, loadFont } from './fonts.js';
 import { drawIcon, getDecorSet } from './decor.js';
 import { hexToRgb, mulberry32, relativeLuminance, rgbToHex } from './color.js';
-import { MM, SHEET_CELLS, turnedInSheet } from './formats.js';
+import { MM, turnedInSheet } from './formats.js';
 import { locale, t } from './i18n.js';
 import { formValue, labelNames } from './forms.js';
 import { keepNumbersTogether } from './invitation.js';
@@ -2019,24 +2019,21 @@ const BOOK_HEX = { rouge: '#A8262B', vert: '#2F6B3F', bleu: '#22508F', marron: '
 const BOOK_MIX = ['#A8262B', '#2F6B3F', '#22508F', '#7A4A2B', '#5E3B88', '#1F6B6B'];
 const GILT = '#F2D58A';
 
-/** Is this card of the mini books the inside (the second half of the cards, printed on the back)? */
-const isBookInside = (state, v) => {
-  if (v('inside') === 'no') return false;
-  const [cols, rows] = SHEET_CELLS[state.format] || [1, 1];
-  return (state.card || 0) >= cols * rows;
-};
+/** Is this card of the mini books the inside (the second card, printed on the back of the sheet)? */
+const isBookInside = (state, v) => v('inside') !== 'no' && (state.card || 0) >= 1;
 
 /**
  * Six covers to fold around a little box (an eraser, a piece of cardboard, a few folded sheets):
  * back, spine, front from left to right. The inside, on the back of the sheet, is drawn as seen
  * when the sheet is turned over (each spread behind its cover, so the places are mirrored): the
- * title page on the left (behind the front), the first page of the story on the right.
+ * title page on the left (behind the front), the first page of the story on the right. The
+ * print turns it upside down on the sheet when the card lies across its cell (see sheet.js).
  */
 function miniBooks(state, s, ink, titles, v) {
   const elf = getDecorSet(state.decorSet).icons[0] || 'star';
   const look = v('bookColor');
   const inside = isBookInside(state, v);
-  const author = state.signers?.[0] || '';
+  const author = v('author');
   titles.forEach((title, i) => {
     const x = 60 + (i % 2) * 450;
     const y = 80 + Math.floor(i / 2) * 430;
