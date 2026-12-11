@@ -250,8 +250,10 @@ function setInfo() {
     const [cols, rows] = SHEET_CELLS[state.format] || [1, 1];
     const cards = formCount(state);
     const tip = t(hint ? `tools.set.hint.${hint}` : 'tools.set.hint');
-    // Cards that each fill a sheet (a front and its back side): only the sheets are counted.
-    el.textContent = printFill(state) === 'each' ? `${plural(cards, 'tools.set.sheets')}. ${tip}` : `${plural(cards, 'tools.set.cards')} · ${plural(Math.ceil(cards / (cols * rows)), 'tools.set.sheets')}. ${tip}`;
+    // Cards that each fill a sheet (a front and its back side), sheets of cut-outs (the stones): only the sheets are counted.
+    const sheets = plural(Math.ceil(cards / (cols * rows)), 'tools.set.sheets');
+    if (printFill(state) === 'each') el.textContent = `${plural(cards, 'tools.set.sheets')}. ${tip}`;
+    else el.textContent = FORMS[state.formId].set.pages ? `${sheets}. ${tip}` : `${plural(cards, 'tools.set.cards')} · ${sheets}. ${tip}`;
   });
   return el;
 }

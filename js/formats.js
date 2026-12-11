@@ -52,3 +52,23 @@ export function noteSizePx(format, orientation) {
 }
 
 export const ptToPx = (pt) => (pt * DPI) / 72;
+
+/** The smallest width (mm) of a cell of cut-outs for each size: A4 upright holds 1, 2, 6 or 24 of them. */
+const CUT_MM = { geant: 200, grand: 130, moyen: 85, petit: 46 };
+
+/** The grid of cells of a sheet of cut-outs (stones, stains), in units of a sheet 1000 wide (and as high as the page `{ w, h }` in px). */
+export function cutGrid(page, size) {
+  const u = (1000 * MM) / page.w; // units in a millimetre
+  const refH = (1000 * page.h) / page.w;
+  const M = Math.min(7 * u, 50);
+  const w = 1000 - 2 * M;
+  const h = refH - 2 * M;
+  const target = (CUT_MM[size] || CUT_MM.moyen) * u;
+  const cols = Math.max(1, Math.floor(w / target + 1e-6));
+  const rows = Math.max(1, Math.floor(h / target + 1e-6));
+  return { refH, M, u, cols, rows, cw: w / cols, ch: h / rows, gap: 4 * u };
+}
+
+/** How many stones of the floor-is-lava game are asked: a number (50 at most), or one full sheet. */
+export const MAX_STONES = 50;
+export const stoneCount = (count, perSheet) => (count === 'feuille' || !Number(count) ? perSheet : Math.min(MAX_STONES, Number(count)));

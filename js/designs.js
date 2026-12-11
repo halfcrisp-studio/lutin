@@ -6,7 +6,7 @@
 import { effectiveWeight, fontString, getFont, isLoaded, loadFont } from './fonts.js';
 import { drawIcon, getDecorSet } from './decor.js';
 import { hexToRgb, mulberry32, relativeLuminance, rgbToHex } from './color.js';
-import { MM, turnedInSheet } from './formats.js';
+import { MM, cutGrid, stoneCount, turnedInSheet } from './formats.js';
 import { locale, t } from './i18n.js';
 import { formValue, labelNames } from './forms.js';
 import { keepNumbersTogether } from './invitation.js';
@@ -1537,22 +1537,6 @@ const mix = (a, b, share) => rgbToHex(hexToRgb(a).map((c, i) => c + (hexToRgb(b)
 const shade = (hex, k) => rgbToHex(hexToRgb(hex).map((c) => c * k));
 const TAU = Math.PI * 2;
 
-/** The smallest width (mm) of a cell for each size: A4 upright holds 2, 6 or 24 of them. */
-const CUT_MM = { grand: 130, moyen: 85, petit: 46 };
-
-/** The grid of cells of a sheet of cut-outs, in units of a sheet 1000 wide (and as high as the page). */
-function cutGrid(page, size) {
-  const u = (1000 * MM) / page.w; // units in a millimetre
-  const refH = (1000 * page.h) / page.w;
-  const M = Math.min(7 * u, 50);
-  const w = 1000 - 2 * M;
-  const h = refH - 2 * M;
-  const target = (CUT_MM[size] || CUT_MM.moyen) * u;
-  const cols = Math.max(1, Math.floor(w / target + 1e-6));
-  const rows = Math.max(1, Math.floor(h / target + 1e-6));
-  return { refH, M, u, cols, rows, cw: w / cols, ch: h / rows, gap: 4 * u };
-}
-
 /** A closed polygon rounded off: every corner is cut (Chaikin), `times` times. */
 function rounded(points, times = 1, cut = 0.25) {
   let pts = points;
@@ -1587,40 +1571,52 @@ function ellipse(cx, cy, rx, ry, rot = 0, power = 1, n = 40) {
   });
 }
 
-/** A rock: 7 to 10 corners at uneven distances, rounded off. */
+/** The points turned by `a` radians around the middle, then stretched back to the [-1, 1] box: another outline from the same shape. */
+const tilted = (points, a) => unitBox(points.map(([x, y]) => [x * Math.cos(a) - y * Math.sin(a), x * Math.sin(a) + y * Math.cos(a)]));
+
+/** A rock: 5 to 11 corners at uneven distances, sometimes a notch or a flat side, rounded off more or less. */
 function rockShape(rng) {
-  const m = 7 + Math.floor(rng() * 4);
+  const m = 5 + Math.floor(rng() * 7);
+  const notch = rng() < 0.35 ? Math.floor(rng() * m) : -1;
+  const flat = rng() < 0.3 ? Math.floor(rng() * m) : -1;
   const pts = Array.from({ length: m }, (_, i) => {
-    const a = ((i + (rng() - 0.5) * 0.55) / m) * TAU;
-    const r = 0.7 + 0.3 * rng();
+    const a = ((i + (rng() - 0.5) * 0.6) / m) * TAU;
+    let r = 0.62 + 0.38 * rng();
+    if (i === notch) r *= 0.62;
+    if (i === flat || i === (flat + 1) % m) r = 0.8;
     return [Math.cos(a) * r, Math.sin(a) * r];
   });
-  return unitBox(rounded(rounded(pts, 1, 0.3), 1, 0.18));
+  const soft = rng();
+  return tilted(rounded(rounded(pts, 1, 0.22 + 0.12 * soft), 1 + (soft > 0.6 ? 1 : 0), 0.18), rng() * TAU);
 }
 
-/** A puddle: a round shape with a few soft lobes. */
+/** A puddle: a round shape with soft lobes, from almost round to a splash with fingers. */
 function puddleShape(rng) {
-  const lobes = [2, 3, 4, 5].map((k) => [k, (0.3 / k) * (0.6 + rng()), rng() * TAU]);
-  const n = 96;
-  return unitBox(Array.from({ length: n }, (_, i) => {
+  const splash = rng();
+  const lobes = [2, 3, 4, 5, 6, 7].map((k) => [k, ((k > 5 ? splash * 0.35 : 0.22 + splash * 0.16) / k) * (0.5 + rng()), rng() * TAU]);
+  const n = 112;
+  return tilted(Array.from({ length: n }, (_, i) => {
     const a = (i / n) * TAU;
-    const r = lobes.reduce((sum, [k, amp, phase]) => sum + amp * Math.cos(k * a + phase), 1);
+    const r = Math.max(0.35, lobes.reduce((sum, [k, amp, phase]) => sum + amp * Math.cos(k * a + phase), 1));
     return [Math.cos(a) * r, Math.sin(a) * r];
-  }));
+  }), rng() * TAU);
 }
 
-/** A cushion: a plump square, uneven. */
+/** A cushion: a plump square, a round pouf or a long bolster-like one, uneven and a little turned. */
 function cushionShape(rng) {
-  const wob = [2, 3].map((k) => [k, 0.025 * rng(), rng() * TAU]);
+  const pick = rng();
+  const power = pick < 0.5 ? 0.5 + 0.2 * rng() : pick < 0.8 ? 0.85 + 0.15 * rng() : 0.55;
+  const long = pick >= 0.8 ? 0.6 + 0.15 * rng() : 1; // the bolster is flatter one way
+  const wob = [2, 3].map((k) => [k, 0.035 * rng(), rng() * TAU]);
   const n = 64;
-  return unitBox(Array.from({ length: n }, (_, i) => {
+  return tilted(Array.from({ length: n }, (_, i) => {
     const a = (i / n) * TAU;
     const r = wob.reduce((sum, [k, amp, phase]) => sum + amp * Math.cos(k * a + phase), 1);
-    const x = Math.sign(Math.cos(a)) * Math.abs(Math.cos(a)) ** 0.62;
-    const y = Math.sign(Math.sin(a)) * Math.abs(Math.sin(a)) ** 0.62;
-    const pinch = 1 - 0.07 * Math.abs(Math.sin(2 * a)); // the corners are a little pulled in
+    const x = Math.sign(Math.cos(a)) * Math.abs(Math.cos(a)) ** power;
+    const y = Math.sign(Math.sin(a)) * Math.abs(Math.sin(a)) ** power * long;
+    const pinch = 1 - (power < 0.75 ? 0.08 : 0) * Math.abs(Math.sin(2 * a)); // the corners are a little pulled in
     return [x * r * pinch, y * r * pinch];
-  }));
+  }), (rng() - 0.5) * 0.5);
 }
 
 const ROCKS = ['#a9a196', '#b9b1a4', '#978e81', '#b3a99b', '#a59880', '#9c9a99'];
@@ -1644,15 +1640,22 @@ function stones(state, page, ink, v) {
   const text = String(v('text') || '').trim().toLocaleUpperCase(locale);
   const kindIndex = ['rochers', 'lave', 'coussins'].indexOf(kind);
   const accents = ink.lines;
-  let n = 0;
+  // The numbers go on from one sheet to the next; the last sheet holds only what is left.
+  const perSheet = g.cols * g.rows;
+  const first = Math.max(0, state.card || 0) * perSheet;
+  const total = stoneCount(v('count'), perSheet);
+  let n = first;
   for (let row = 0; row < g.rows; row++) {
-    for (let col = 0; col < g.cols; col++, n++) {
+    for (let col = 0; col < g.cols && n < total; col++, n++) {
       const rng = mulberry32(4001 + n * 7919 + kindIndex * 104729);
-      // The stone fills most of its cell: its own size and place vary a little.
+      // The stone fills most of its cell: its own size, shape (long or round) and place vary.
       const ax0 = g.cw / 2 - g.gap;
       const ay0 = g.ch / 2 - g.gap;
-      const ax = ax0 * (0.8 + 0.2 * rng());
-      const ay = ay0 * (0.8 + 0.2 * rng());
+      // never much longer than wide (a whole sheet for one stone would make a long strip)
+      const ax1 = Math.min(ax0, ay0 * 1.3);
+      const ay1 = Math.min(ay0, ax0 * 1.3);
+      const ax = ax1 * (0.68 + 0.32 * rng());
+      const ay = ay1 * (0.68 + 0.32 * rng());
       const cx = g.M + (col + 0.5) * g.cw + (rng() - 0.5) * 2 * (ax0 - ax);
       const cy = g.M + (row + 0.5) * g.ch + (rng() - 0.5) * 2 * (ay0 - ay);
       const P = (pts) => pts.map(([x, y]) => [cx + x * ax, cy + y * ay]);

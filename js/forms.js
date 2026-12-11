@@ -19,6 +19,7 @@ import { albumKey, albumNights } from './album.js';
 import { MAZE_LEVELS, MAZE_ROOM, WORD_LEVELS, maze, mazeSize, wordSearch } from './puzzles.js';
 import { inlineDrawing } from './layout.js';
 import { mulberry32 } from './color.js';
+import { cutGrid, noteSizePx, stoneCount } from './formats.js';
 
 // Each template (see the entries below):
 //  group: where it sits in the catalog · fields: what the parent fills, in the order of
@@ -700,8 +701,8 @@ export const FORMS = {
   dalles: {
     group: 'jeux',
     design: 'stones',
-    fields: ['kind', 'size', 'paper', 'mark', 'text'],
-    choices: { kind: ['rochers', 'lave', 'coussins'], size: ['grand', 'moyen', 'petit'], paper: ['plein', 'clair'], mark: ['numero', 'rien', 'pas'] },
+    fields: ['kind', 'size', 'count', 'paper', 'mark', 'text'],
+    choices: { kind: ['rochers', 'lave', 'coussins'], size: ['geant', 'grand', 'moyen', 'petit'], count: ['feuille', '10', '15', '20', '30', '40', '50'], paper: ['plein', 'clair'], mark: ['numero', 'rien', 'pas'] },
     multiline: [],
     elves: false,
     kids: false,
@@ -710,6 +711,16 @@ export const FORMS = {
     fieldsHint: () => t('tools.form.dalles.hint'),
     style: {},
     centered: [],
+    // One card per sheet of stones (as many as the count asks), numbered on from sheet to sheet.
+    set: {
+      hint: (v) => (v('count') === 'feuille' ? null : v('mark') === 'numero' && !v('text').trim() ? 'stones' : 'stonesPlain'),
+      pages: true,
+      cards: (v, { state }) => {
+        const g = cutGrid(noteSizePx(state.format, state.orientation), v.size);
+        const perSheet = g.cols * g.rows;
+        return Array.from({ length: Math.ceil(stoneCount(v.count, perSheet) / perSheet) }, () => []);
+      },
+    },
   },
   // Stains and little poops to cut out and stick on walls, doors and the bathroom mirror.
   taches: {

@@ -613,6 +613,7 @@ export const FORM_EXAMPLES = {
   dalles: {
     kind: 'rochers',
     size: 'moyen',
+    count: 'feuille',
     paper: 'plein',
     mark: 'numero',
     text: '',
@@ -953,6 +954,8 @@ export const FORM_PRESETS = {
     { id: 'coussins', values: { kind: 'coussins', size: 'moyen', paper: 'plein', mark: 'rien', text: '' } },
     { id: 'pas', values: { kind: 'rochers', size: 'petit', paper: 'plein', mark: 'pas', text: '' } },
     { id: 'econome', values: { kind: 'rochers', size: 'moyen', paper: 'clair', mark: 'numero', text: '' } },
+    { id: 'parcours', values: { kind: 'rochers', size: 'grand', count: '30', paper: 'plein', mark: 'numero', text: '' } },
+    { id: 'geantes', values: { kind: 'lave', size: 'geant', count: '10', paper: 'plein', mark: 'numero', text: '' } },
   ],
   taches: [
     { id: 'melange', values: { kind: 'melange', color: 'marron', faces: 'oui', size: 'moyen', paper: 'plein' } },
