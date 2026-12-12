@@ -67,8 +67,9 @@ export const DECOR_SETS = [
   { id: 'manege', group: 'fetes', icons: ['carousel', 'carousel-horse', 'ferris-wheel', 'cotton-candy', 'bumper-cars', 'ticket', 'candy-apple', 'roller-coaster'] },
   { id: 'cowboy', group: 'aventure', icons: ['cowboy-hat', 'steam-locomotive', 'cactus', 'sheriff-star', 'horseshoe', 'cowboy-boot', 'campfire', 'horse-head', 'banjo'] },
   { id: 'catastrophe', group: 'aventure', icons: ['tornado', 'siren', 'volcano', 'flood', 'meteor', 'cracked-house', 'megaphone', 'life-buoy', 'hard-hat'] },
+  { id: 'chambreforte', group: 'aventure', icons: ['vault', 'laser-grid', 'gold-bars', 'gem', 'cctv', 'key-round', 'bell-ring', 'fingerprint', 'scan-eye'] },
 ];
-export const FRAME_STYLES = ['candy', 'simple', 'double', 'dots', 'festive', 'damier', 'vichy', 'traces'];
+export const FRAME_STYLES = ['candy', 'simple', 'double', 'dots', 'festive', 'damier', 'vichy', 'traces', 'lasers'];
 export const PLACEMENTS = ['corners', 'edges', 'scatter', 'swarm'];
 
 const ICON_STROKE = 1.6; // line width inside the 24-unit icon box
@@ -129,6 +130,17 @@ export function buildFrame({ page, short, style, colors, fills, set, seed, outli
     frame.ink = colors[0];
     frame.outline = !!outline;
     frame.band = 3 * Math.max(rect.w / nx, rect.h / ny);
+    const pad = frame.band + short * 0.035;
+    frame.inner = { x: rect.x + pad, y: rect.y + pad, w: rect.w - 2 * pad, h: rect.h - 2 * pad };
+    return frame;
+  }
+  if (style === 'lasers') {
+    // Laser beams of a vault: two rails with sensors, the beams criss-crossing between them,
+    // a box at each corner. The beams take the first color, rails and sensors the second.
+    frame.band = short * 0.032;
+    frame.beam = colors[0];
+    frame.steel = colors[1] || colors[0];
+    frame.outline = !!outline;
     const pad = frame.band + short * 0.035;
     frame.inner = { x: rect.x + pad, y: rect.y + pad, w: rect.w - 2 * pad, h: rect.h - 2 * pad };
     return frame;
@@ -501,7 +513,78 @@ function drawGingham(ctx, f) {
   ctx.restore();
 }
 
+/** Laser band: beams criss-crossing between two rails of sensors, a sensor box at each corner. */
+function drawLasers(ctx, f) {
+  const { rect, lw, band: b } = f;
+  const step = b * 2.4;
+  const beams = new Path2D();
+  const sensors = [];
+  // One side, from corner box to corner box: `at(t, depth)` gives a point along it (depth 0 outside, 1 inside).
+  const side = (len, at) => {
+    const n = Math.max(2, Math.round((len - 2 * b) / step));
+    for (const parity of [0, 1]) {
+      for (let i = 0; i <= n; i++) {
+        const [x, y] = at(b + ((len - 2 * b) * i) / n, (i + parity) % 2);
+        if (i === 0) beams.moveTo(x, y);
+        else beams.lineTo(x, y);
+        if (parity === 0) sensors.push(at(b + ((len - 2 * b) * i) / n, 0), at(b + ((len - 2 * b) * i) / n, 1));
+      }
+    }
+  };
+  const { x, y, w, h } = rect;
+  side(w, (t, d) => [x + t, y + d * b]);
+  side(w, (t, d) => [x + t, y + h - d * b]);
+  side(h, (t, d) => [x + d * b, y + t]);
+  side(h, (t, d) => [x + w - d * b, y + t]);
+  ctx.save();
+  ctx.lineCap = 'round';
+  ctx.lineJoin = 'round';
+  // the rails
+  ctx.strokeStyle = f.steel;
+  ctx.lineWidth = lw * 0.5;
+  ctx.strokeRect(x, y, w, h);
+  ctx.strokeRect(x + b, y + b, w - 2 * b, h - 2 * b);
+  // the beams: a soft glow under a thin bright line (only the line, to color in)
+  ctx.strokeStyle = f.beam;
+  if (!f.outline) {
+    ctx.globalAlpha = 0.28;
+    ctx.lineWidth = lw * 1.7;
+    ctx.stroke(beams);
+    ctx.globalAlpha = 1;
+  }
+  ctx.lineWidth = lw * 0.5;
+  ctx.stroke(beams);
+  // the sensors on the rails, the boxes in the corners with their red eye
+  const r = lw * 1.05;
+  ctx.fillStyle = f.outline ? '#ffffff' : f.steel;
+  ctx.strokeStyle = f.steel;
+  ctx.lineWidth = lw * 0.4;
+  for (const [sx, sy] of sensors) {
+    ctx.beginPath();
+    ctx.arc(sx, sy, r, 0, Math.PI * 2);
+    ctx.fill();
+    if (f.outline) ctx.stroke();
+  }
+  for (const [cx, cy] of [[x, y], [x + w - b, y], [x, y + h - b], [x + w - b, y + h - b]]) {
+    ctx.beginPath();
+    ctx.rect(cx, cy, b, b);
+    ctx.fill();
+    ctx.stroke();
+    ctx.beginPath();
+    ctx.arc(cx + b / 2, cy + b / 2, b * 0.18, 0, Math.PI * 2);
+    ctx.fillStyle = f.beam;
+    if (f.outline) ctx.stroke();
+    else ctx.fill();
+    ctx.fillStyle = f.outline ? '#ffffff' : f.steel;
+  }
+  ctx.restore();
+}
+
 export function drawFrame(ctx, f) {
+  if (f.style === 'lasers') {
+    drawLasers(ctx, f);
+    return;
+  }
   if (f.style === 'candy') {
     drawCandy(ctx, f);
     return;

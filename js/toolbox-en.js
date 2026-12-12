@@ -316,6 +316,9 @@ export const IDEAS = [
   { id: 'catastrophe-salon', title: 'Disaster alert in the living room', time: 10, mess: 1, mat: 'jouets', needs: ['Cushions and toilet paper rolls', 'Aluminum foil', 'String'], print: [['bandeau', 'catastrophe'], ['affiche', 'catastrophe'], ['gazette', 'catastrophe'], ['panneau', 'rassemblement'], ['liste', 'urgence'], ['diplome', 'secouriste']],
     how: 'A tornado swept through the living room: cushions knocked over, toilet paper rolls unrolled, stuffed animals scattered everywhere. The elf leads the rescue, with a bottle cap for a hard hat and a paper cone for a megaphone; the rescued stuffed animals wait at the assembly point, wrapped in aluminum foil rescue blankets, and a rope made of string hauls out the toys stuck under the sofa. The tape around the disaster area, the poster and the gazette on the wall, the sign at the assembly point, the emergency kit checklist to tick off and the diploma for whoever helps put everything back.',
     msg: 'Alert! Last night a tornado swept through the living room! {s:I|We} got every stuffed animal to safety, but some toys are still stuck under the cushions. {d:Put on your hard hat|Put on your hard hats}: {s:I need|we need} rescuers to put everything back!' },
+  { id: 'casse-chambreforte', title: 'The laser corridor of the vault', time: 30, mess: 0, mat: 'deco', needs: ['Red yarn (or red tape)', 'A cardboard box for the safe', 'Chocolate coins', 'Small bells (optional)'], print: [['bandeau', 'chambreforte'], ['affiche', 'chambreforte'], ['panneau', 'chambreforte'], ['cartons', 'chambreforte'], ['code', 'chambreforte'], ['cartons', 'chocolat'], ['diplome', 'antilaser']],
+    how: 'The elf opened the North Pole Bank, and its vault is at the end of the hallway: red yarn stretched from wall to wall at every height, zigzag and crisscross, held with painter’s tape, a few small bells hung on the beams for the alarm. At the far end, the safe: a closed cardboard box with the chocolate coins and the North Pole bills inside. The elf stands guard way up high, like a camera. The VAULT tape across the doorway, the poster and the sign on the wall, an access card for each child, the safe code to crack before opening it and the diploma for whoever gets across without setting off the alarm.',
+    msg: 'Welcome to the North Pole Bank! Last night {s:I|we} set up super sensitive lasers in front of the vault. {s:I need|We need} {d:a security tester|security testers}: cross the hallway without touching a single beam, crack the code of the safe… and the treasure is yours!' },
   { id: 'atelier-pere-noel', title: 'Santa’s workshop', time: 10, mess: 1, mat: 'jouets', needs: ['Wrapping paper', 'Ribbon'], print: [['affiche', 'atelier'], ['cartons', 'atelier'], ['billet', 'atelier'], ['diplome', 'atelier']],
     how: 'A corner of the living room turned into a workshop: a cardboard table, toys to wrap, scraps of wrapping paper and ribbon, a pile of work orders; the elf at work with a toothpick screwdriver. The workshop poster on the wall, a ticket for the guided tour and the elf of the year diploma.',
     msg: 'This morning {s:I’m|we’re} working at Santa’s workshop! There are hundreds of toys left to build and wrap before the 24th. Take a ticket for the guided tour… but don’t touch any present: they’re all already reserved!' },
@@ -855,6 +858,7 @@ export const FORM_PRESETS = {
     { id: 'bain', values: { title: 'CONTAMINATED BATHROOM', sub: 'Foam, slime and big splashes', details: 'No entry without a suit\nDo not touch the green stains\nWater on the mirror: that is normal\nWash your hands on the way out', bottom: 'Cleanup scheduled after breakfast' } },
     { id: 'crottes', values: { title: 'POOP INVASION', sub: 'They are everywhere!', details: 'On the walls\nOn the doors\nOn the bathroom mirror\nCount how many there are', bottom: 'Please do not step in them' } },
     { id: 'catastrophe', values: { title: 'DISASTER ALERT', sub: 'Red warning over the living room', details: 'Cushion tornado\nStuffed animal avalanche\nGlitter showers\nGiggle tremors', bottom: 'Keep calm and hold on to your teddy' } },
+    { id: 'chambreforte', values: { title: 'NORTH POLE BANK', sub: 'Ultra secure vault', details: 'Lasers on day and night\nCameras everywhere\nSecret code required\nAt the far end: the North Pole treasure', bottom: 'Security testers only' } },
   ],
   cartons: [
     { id: 'petitdej', values: { kind: 'commande', top: 'Elf breakfast', items: 'Order #1: a bowl of starry cereal\nOrder #2: a snow toast\nOrder #3: reindeer juice\nOrder #4: a surprise croissant', bottom: 'Served with a smile' } },
@@ -870,6 +874,7 @@ export const FORM_PRESETS = {
     { id: 'enquete', values: { kind: 'scelle', top: 'North Pole Police', items: 'Evidence #1: a very suspicious crumb\nEvidence #2: a teeny tiny footprint\nEvidence #3: a crumpled scrap of wrapper\nEvidence #4: an empty glass of milk\nEvidence #5: a reindeer hair\nEvidence #6: a stuffed animal paw print', bottom: 'Do not touch' } },
     { id: 'canards', values: { kind: 'musee', top: 'Duck census', items: 'Duck #1: spotted in the bathtub\nDuck #2: spotted in a shoe\nDuck #3: spotted in the fridge\nDuck #4: spotted on the pillow\nDuck #5: spotted in the sink\nDuck #6: spotted in the cereal box', bottom: 'Do not disturb' } },
     { id: 'espion', values: { kind: 'dossard', top: 'Secret agent', items: 'Agent 001: hallway ninja\nAgent 002: king of the somersault\nAgent 003: expert sneaker\nAgent 004: master of acrobatics\nAgent 005: eagle eye\nAgent 006: elite whisperer', bottom: 'Top secret clearance' } },
+    { id: 'chambreforte', values: { kind: 'dossard', top: 'Access card', items: 'Level 1: the bank lobby\nLevel 2: the laser corridor\nLevel 3: the camera room\nLevel 4: the armored door\nLevel 5: the vault\nLevel 6: the treasure', bottom: 'North Pole Bank' } },
     { id: 'ballons', values: { kind: 'bulle', top: 'Inside the balloon', items: 'Dare: do three frog jumps\nSurprise: a big hug is waiting for you\nDare: sing your favorite song\nSurprise: you pick tonight’s cartoon\nDare: make your best elf smile\nSurprise: a hot chocolate with marshmallows', bottom: 'Pop me!' } },
     { id: 'bebes', values: { kind: 'simple', top: 'Baby elf mischief', items: 'Mischief #1: cereal everywhere\nMischief #2: socks in the bathtub\nMischief #3: a bottle in the fridge\nMischief #4: a toilet paper garland\nMischief #5: a teddy bear in the laundry basket\nMischief #6: tiny footprints in the flour', bottom: 'Investigation in progress' } },
     { id: 'pouvoirs', values: { kind: 'bulle', top: 'Superhero school', items: 'Super speed: faster than a sleigh\nSuper strength: lifts a tabletop tree\nKind rays: melt every grump\nGliding: always lands on the couch\nInvisibility: vanishes at tidy-up time\nSuper hug: fixes every sorrow', bottom: 'Official power' } },
@@ -949,6 +954,7 @@ export const FORM_PRESETS = {
     { id: 'lave', values: { text: 'LAVA', text2: 'DO NOT TOUCH', colors: 'orange', pattern: 'bords', drawing: 'flame' } },
     { id: 'contamine', values: { text: 'CONTAMINATED ZONE', text2: 'DO NOT ENTER', colors: 'vert', pattern: 'bords', drawing: 'biohazard' } },
     { id: 'catastrophe', values: { text: 'DISASTER AREA', text2: 'RESCUE IN PROGRESS', colors: 'orange', pattern: 'blocs', drawing: 'tornado' } },
+    { id: 'chambreforte', values: { text: 'VAULT', text2: 'LASERS ON', colors: 'rouge', pattern: 'bords', drawing: 'laser-grid' } },
   ],
   dalles: [
     { id: 'rochers', values: { kind: 'rochers', size: 'moyen', paper: 'plein', mark: 'numero', text: '' } },
@@ -1055,6 +1061,7 @@ export const FORM_PRESETS = {
     { id: 'toxique', values: { text: 'Toxic zone', sub: 'Mask required' } },
     { id: 'bain', values: { text: 'Contaminated bathroom', sub: 'Wash your hands on the way out' } },
     { id: 'rassemblement', values: { text: 'Assembly point', sub: 'Stuffed animals, teddies and elves: everybody here!' } },
+    { id: 'chambreforte', values: { text: 'Vault', sub: 'Lasers! Do not touch a single beam!' } },
   ],
   chasse: [
     {
@@ -1124,6 +1131,7 @@ export const FORM_PRESETS = {
     { id: 'deguisement', values: { title: 'DIPLOMA', subtitle: 'for the best costume', to: 'The best costume in the house', text: 'For strutting with style, wearing the best costume and making the whole house laugh.', date: 'Done at the North Pole, on the day of the big parade', sign1: 'The Mystery Elf', sign2: 'The Toy Jury' } },
     { id: 'retablissement', values: { title: 'DIPLOMA', subtitle: 'for a brave patient', to: 'The bravest patient in the house', text: 'For drinking the soup, taking the medicine without a funny face and waiting patiently to feel better.', date: 'Done at the North Pole, with all our get-well wishes', sign1: 'Doctor Elf', sign2: 'Santa Claus' } },
     { id: 'secouriste', values: { title: 'DIPLOMA', subtitle: 'of rescuer', to: 'The bravest rescuer', text: 'For keeping calm during the alert, getting every stuffed animal to safety and helping put everything back after the tornado.', date: 'Given at the North Pole rescue station', sign1: 'The elf rescue chief', sign2: 'Santa Claus' } },
+    { id: 'antilaser', values: { title: 'DIPLOMA', subtitle: 'of laser dodging expert', to: 'The nimblest security tester', text: 'For crossing the laser corridor without touching a single beam and cracking the secret of the North Pole Bank safe.', date: 'Given at the North Pole Bank', sign1: 'The elf who guards the safe', sign2: 'Santa Claus' } },
   ],
   defis: [
     { id: 'heros', values: { title: 'Superhero mission', challenges: 'Rescue a stuffed animal that fell behind the couch.\nProtect snack time from the crumbs.\nCross the hallway without touching the floor.\nGive a super hug to someone who feels sad.\nTidy your room at lightning speed.\nPay a compliment to everyone in the house.', done: 'Mission accomplished!' } },
@@ -1144,6 +1152,7 @@ export const FORM_PRESETS = {
     { id: 'pirates', values: { mode: 'pigpen', title: 'PIRATE CODE', message: 'The treasure is near the tree' } },
     { id: 'espace', values: { mode: 'morse', title: 'RADIO MESSAGE', message: 'Houston, mission accomplished' } },
     { id: 'magie', values: { mode: 'mirror', title: 'MAGIC MESSAGE', message: 'The magic word is hidden under a pillow' } },
+    { id: 'chambreforte', values: { mode: 'numbers', title: 'SAFE CODE', message: 'The code of the safe is two four one two' } },
   ],
   ordonnance: [
     { id: 'doudous', values: { specialty: 'Doctor of stuffed animals, plushies and dolls', address: 'Stuffed Animal Hospital, room 3, under the blanket\nOpen at night · Emergencies: a hug is enough', patient: 'Teddy', age: 'Several Christmases', treatment: 'Magic bandage: 1 on every boo-boo\nHugs: 3 a day, morning, noon and night\nKiss on the nose: renew if needed\nBig nap in a cozy bed: until recovered', renewal: 'until tonight', stamp: 'Stuffed Animal Hospital', footer: 'Keep out of reach of grown-ups in a hurry. For a big boo-boo, see the doctor elf.' } },

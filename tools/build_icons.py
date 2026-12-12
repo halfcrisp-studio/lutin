@@ -63,6 +63,8 @@ ICONS = [
     "ferris-wheel", "roller-coaster",
     # disaster emergency
     "tornado", "megaphone", "life-buoy", "hard-hat",
+    # the vault
+    "vault", "cctv", "bell-ring", "scan-eye",
 ]
 # our name -> (Iconify prefix, icon name, indexes of drawn elements to drop)
 ICONIFY = {
@@ -121,6 +123,8 @@ ICONIFY = {
     # spies
     "spy-hat": ("iconoven", "spy-hat", []),
     "laser-grid": ("iconoven", "laser-grid", []),
+    # the vault
+    "gold-bars": ("iconoven", "gold-bars", []),
     # balloons
     "balloon-bunch": ("iconoven", "balloon-bunch", []),
     "balloon-star": ("iconoven", "balloon-star", []),

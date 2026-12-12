@@ -10,6 +10,11 @@ Questions ouvertes : voir [A_TRANCHER.md](A_TRANCHER.md).
 - Univers : Lutins de Noël d'abord ; les cinq autres existent déjà sous forme de configuration (palette, police, décor, cadre), avec des noms génériques, sans marque ni personnage protégé.
 - Formats : ils s'adaptent à chaque fonction (règle du 26/11, élargie le 01/12 : tous les formats pour tous les documents, voir « Organisation de l'app »). Mots des lutins : A4, A5 et A6 (A6 ajouté le 01/12 à la demande du joueur, la règle « jamais plus petit que A5 » est levée). Invitations : carte A6 (4 par feuille), A5 ou A4. L'impression part toujours sur une feuille A4 (US Letter en anglais) découpée en cases, avec l'option « Remplir la feuille » et des traits de coupe.
 
+## Chambre forte (12/12, demande du joueur : « un thème laser à éviter comme dans une chambre forte »)
+- **Thème « Chambre forte »** (famille Aventures), à part des Espions (qui gardent leur mission lasers) : coffre-fort, grille laser, lingots, diamant, caméra, clé, alarme, empreinte, scanner ; rouge laser, acier, or (« Alarme rouge ») ; police Orbitron.
+- **Nouveau cadre « Rayons laser »**, pour tous les thèmes : deux rails à capteurs, les rayons croisés entre eux, un boîtier à chaque coin ; en mode contour, rayons sans halo.
+- **Idée-kit « Le couloir des lasers de la chambre forte »** : le lutin a ouvert la Banque du Pôle Nord, les enfants sont ses testeurs de sécurité (pas des voleurs) ; bandeau CHAMBRE FORTE, affiche, panneau, cartes d’accès par niveau, code du coffre à déchiffrer, billets du Pôle Nord pour le trésor, diplôme d’expert anti-lasers.
+
 ## Urgence catastrophe (09/12, demande du joueur : « ajoute un thème d’urgence catastrophe »)
 - **Thème « Urgence catastrophe »** (famille Aventures) : tornade, sirène, volcan, inondation, météorite, maison fissurée, mégaphone, bouée, casque de chantier ; orange, noir, rouge, bleu (« Vigilance orange ») ; police Bungee, cadre rayé comme une rubalise. Les catastrophes restent des bêtises de lutin (tornade de coussins, avalanche de peluches), sans victime.
 - **Idée-kit « Alerte catastrophe au salon »** : bandeau « Zone sinistrée », affiche, gazette en édition spéciale, panneau « Point de rassemblement », liste du kit d’urgence à cocher, brevet de secouriste.
