@@ -176,6 +176,11 @@ ICONIFY = {
     "cowboy-boot": ("uix", "cowboy-boot", []),
     "horse-head": ("iconoven", "horse", []),
     "banjo": ("iconoven", "banjo", []),
+    # bogies, the little monsters
+    "monster": ("iconoven", "monster", []),
+    "monster-antenna": ("iconoven", "alien-face", []),
+    "imp": ("iconoven", "face-devil", []),
+    "claw-marks": ("uix", "claw-marks", []),
     # disasters
     "flood": ("iconoven", "flood", []),
     "meteor": ("iconoven", "meteor", []),

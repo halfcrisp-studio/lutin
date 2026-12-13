@@ -2,6 +2,12 @@
 
 Ce qui demande un œil ou une décision. Le tranché est dans [DECISIONS.md](DECISIONS.md).
 
+## Les bogies (13/12) : choix provisoires à valider
+1. **Sens de « bogies »** : j’ai compris les petits monstres des lutins (« elf on the shelf ») ; ma première lecture (crottes de nez) est abandonnée. Si tu pensais à autre chose, dis-le.
+2. **Nom « Les bogies, petits monstres »**, couleurs, police (Sniglet) et dessins choisis par moi ; tous gentils, pas de vraie peur.
+3. **Noms des six bogies** de la fiche (le Poilu, le Borgne, le Grincheux, le Chatouilleux, le Farceur, le Dormeur) inventés par moi : à changer à ta guise.
+4. **Textes du kit** écrits d’un jet (FR et EN) : à relire.
+
 ## Chambre forte (12/12) : choix provisoires à valider
 1. **Nom « Chambre forte »** ; couleurs, police (Orbitron) et dessins choisis par moi.
 2. **Rôle des enfants** : testeurs de sécurité de la Banque du Pôle Nord plutôt que cambrioleurs (le thème Voleurs existe déjà pour ça).

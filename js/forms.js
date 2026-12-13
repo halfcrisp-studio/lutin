@@ -42,7 +42,7 @@ import { cutGrid, noteSizePx, stoneCount } from './formats.js';
 //  drawing to colour in (art: { field, share }) · "~grid" the photos of the nights
 //  (grid: { share }) · mirror: the whole card drawn as in a mirror.
 export const TAPE_COLORS = ['jaune', 'rouge', 'orange', 'vert', 'bleu', 'theme'];
-export const TAPE_DRAWINGS = ['triangle-alert', 'fingerprint', 'siren', 'biohazard', 'radiation', 'skull', 'construction', 'ban', 'hand', 'zap', 'thermometer', 'rubber-duck', 'laser-grid', 'flame', 'volcano', 'wind', 'poop', 'tornado'];
+export const TAPE_DRAWINGS = ['triangle-alert', 'fingerprint', 'siren', 'biohazard', 'radiation', 'skull', 'construction', 'ban', 'hand', 'zap', 'thermometer', 'rubber-duck', 'laser-grid', 'flame', 'volcano', 'wind', 'poop', 'tornado', 'monster'];
 // The covers of the mini books: the theme's colours, classic book colours, or none (to colour in).
 export const BOOK_COLORS = ['theme', 'melange', 'rouge', 'vert', 'bleu', 'marron', 'violet', 'noir', 'trait'];
 export const FORM_GROUPS = ['lutin', 'courrier', 'scene', 'noel', 'jeux', 'plans'];
