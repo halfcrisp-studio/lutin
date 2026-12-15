@@ -3,7 +3,8 @@ import { INK_BLACK, ensureContrast } from './color.js';
 // Every color reaches a contrast of at least 3:1 on white paper, except the
 // pastel sets: their light fill is drawn with a thin border in a darker shade
 // of the same hue (that border reaches the contrast instead). A set may give its
-// own border colors (`lines`): the thieves' yellow is bordered in black.
+// own border colors (`lines`): the thieves' yellow is bordered in black, the
+// duckling's yellow and orange in dark orange.
 export const PALETTE_GROUPS = ['simple', 'festive', 'pastel', 'vivid', 'universe'];
 export const PASTEL_LINE_CONTRAST = 3.2;
 
@@ -60,6 +61,7 @@ export const PALETTES = [
   { id: 'cuisine', group: 'universe', colors: ['#C62828', '#2E7D32', '#1565C0', '#6D4C41'] },
   { id: 'cachecache', group: 'universe', colors: ['#5E35B1', '#00897B', '#E65100', '#37474F'] },
   { id: 'canards', group: 'universe', colors: ['#B26A00', '#0277BD', '#E65100', '#2E7D32'] },
+  { id: 'caneton', group: 'universe', pastel: true, colors: ['#FFD600', '#FB8C00', '#FFC400', '#FF9800'], lines: ['#E65100', '#BF360C'] },
   { id: 'espion', group: 'universe', colors: ['#212121', '#C62828', '#455A64', '#1565C0'] },
   { id: 'ballons', group: 'universe', colors: ['#D81B60', '#1565C0', '#E65100', '#2E7D32', '#6A1B9A'] },
   { id: 'bebes', group: 'universe', colors: ['#0277BD', '#C2185B', '#00897B', '#B26A00'] },

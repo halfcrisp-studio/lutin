@@ -580,6 +580,7 @@ export default {
   'palette.cuisine': 'Vichy',
   'palette.cachecache': 'Cachette',
   'palette.canards': 'Bain de canards',
+  'palette.caneton': 'Caneton',
   'palette.espion': 'Agent secret',
   'palette.ballons': 'Ballons',
   'palette.bebes': 'Layette',

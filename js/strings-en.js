@@ -581,6 +581,7 @@ export default {
   'palette.cuisine': 'Gingham',
   'palette.cachecache': 'Hideout',
   'palette.canards': 'Duck pond',
+  'palette.caneton': 'Duckling',
   'palette.espion': 'Secret agent',
   'palette.ballons': 'Balloons',
   'palette.bebes': 'Nursery',

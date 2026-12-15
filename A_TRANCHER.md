@@ -2,6 +2,10 @@
 
 Ce qui demande un œil ou une décision. Le tranché est dans [DECISIONS.md](DECISIONS.md).
 
+## Jeu de couleurs Caneton (15/12) : choix provisoires à valider
+1. **Jaune et orange bordés d’orange foncé** (le jaune seul ne se lit pas sur papier blanc, comme les Voleurs bordés de noir) ; nom « Caneton ».
+2. **Devenu le jeu de couleurs du thème Invasion de canards** ; l’ancien (« Bain de canards » : ocre, bleu, orange, vert) reste dans la liste. À remettre par défaut si tu préfères.
+
 ## Les bogies (13/12) : choix provisoires à valider
 1. **Sens de « bogies »** : j’ai compris les petits monstres des lutins (« elf on the shelf ») ; ma première lecture (crottes de nez) est abandonnée. Si tu pensais à autre chose, dis-le.
 2. **Nom « Les bogies, petits monstres »**, couleurs, police (Sniglet) et dessins choisis par moi ; tous gentils, pas de vraie peur.
