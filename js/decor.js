@@ -69,7 +69,7 @@ export const DECOR_SETS = [
   { id: 'catastrophe', group: 'aventure', icons: ['tornado', 'siren', 'volcano', 'flood', 'meteor', 'cracked-house', 'megaphone', 'life-buoy', 'hard-hat'] },
   { id: 'chambreforte', group: 'aventure', icons: ['vault', 'laser-grid', 'gold-bars', 'gem', 'cctv', 'key-round', 'bell-ring', 'fingerprint', 'scan-eye'] },
   { id: 'bogies', group: 'farces', icons: ['monster', 'monster-antenna', 'imp', 'ghost', 'spider', 'bat', 'claw-marks', 'eye', 'footprints'] },
-  { id: 'menage', group: 'soins', icons: ['vacuum', 'robot-vacuum', 'broom', 'spray-bottle', 'bucket', 'sponge', 'bubbles', 'feather-duster', 'dustpan'] },
+  { id: 'menage', group: 'soins', icons: ['vacuum', 'broom', 'feather-duster', 'mop', 'stick-vacuum', 'mop-bucket', 'spray-bottle', 'dustpan', 'cleaning-gloves'] },
 ];
 export const FRAME_STYLES = ['candy', 'simple', 'double', 'dots', 'festive', 'damier', 'vichy', 'traces', 'lasers', 'bulles'];
 export const PLACEMENTS = ['corners', 'edges', 'scatter', 'swarm'];

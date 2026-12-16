@@ -66,7 +66,7 @@ ICONS = [
     # the vault
     "vault", "cctv", "bell-ring", "scan-eye",
     # the big clean-up
-    "robot-vacuum", "broom", "bubbles",
+    "mop",
 ]
 # our name -> (Iconify prefix, icon name, indexes of drawn elements to drop)
 ICONIFY = {
@@ -189,14 +189,24 @@ ICONIFY = {
     "cracked-house": ("uix", "home-earthquake-damage", []),
     # the big clean-up
     "vacuum": ("iconoven", "vacuum", []),
-    "bucket": ("iconoven", "bucket", []),
-    "sponge": ("iconoven", "sponge", []),
-    "spray-bottle": ("uix", "cleaning-spray", []),
-    "feather-duster": ("uix", "feather-duster", []),
-    "dustpan": ("uix", "dustpan-brush", []),
+    "stick-vacuum": ("uix", "stick-vacuum", []),
+    "broom": ("iconoven", "broom", []),
+    "mop-bucket": ("uix", "mop-bucket", []),
+    "spray-bottle": ("lucide-lab", "bottle-spray", []),
+    "dustpan": ("uix", "broom-and-dustpan", []),
+    "cleaning-gloves": ("uix", "cleaning-gloves", []),
 }
 # Drawn for this site: path strings in the 24-unit box, like the converted ones.
 DRAWN = {
+    # a feather duster, tilted: a flared tuft of feathers on a collar and a long handle
+    "feather-duster": [
+        "M10.54 12.77C9.3 10.22 8.09 5.93 9.4 3.45A2 2 0 0 1 13.66 3.04A2 2 0 0 1 17.25 4.1A2 2 0 0 1 19.77 6.86A2 2 0 0 1 21.27 10.87C19.62 13.14 15.23 13.93 12.4 13.93Z",
+        "M11.47 13.35L15.44 6.99",
+        "M10.95 12.67L12.03 6.03",
+        "M12.31 13.52L17.8 9.64",
+        "M10.54 12.77L12.4 13.93L11.48 15.42L9.61 14.25Z",
+        "M10.54 14.83L6.33 21.57",
+    ],
     "carousel": [
         "M12 4.5v-2.75l2.5 1l-2.5 1",
         "M2.75 9.5C4 6.5 8 4.5 12 4.5s8 2 9.25 5Z",
