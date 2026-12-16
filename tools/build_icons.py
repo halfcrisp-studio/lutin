@@ -65,6 +65,8 @@ ICONS = [
     "tornado", "megaphone", "life-buoy", "hard-hat",
     # the vault
     "vault", "cctv", "bell-ring", "scan-eye",
+    # the big clean-up
+    "robot-vacuum", "broom", "bubbles",
 ]
 # our name -> (Iconify prefix, icon name, indexes of drawn elements to drop)
 ICONIFY = {
@@ -185,6 +187,13 @@ ICONIFY = {
     "flood": ("iconoven", "flood", []),
     "meteor": ("iconoven", "meteor", []),
     "cracked-house": ("uix", "home-earthquake-damage", []),
+    # the big clean-up
+    "vacuum": ("iconoven", "vacuum", []),
+    "bucket": ("iconoven", "bucket", []),
+    "sponge": ("iconoven", "sponge", []),
+    "spray-bottle": ("uix", "cleaning-spray", []),
+    "feather-duster": ("uix", "feather-duster", []),
+    "dustpan": ("uix", "dustpan-brush", []),
 }
 # Drawn for this site: path strings in the 24-unit box, like the converted ones.
 DRAWN = {

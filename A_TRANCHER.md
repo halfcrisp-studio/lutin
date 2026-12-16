@@ -2,6 +2,12 @@
 
 Ce qui demande un œil ou une décision. Le tranché est dans [DECISIONS.md](DECISIONS.md).
 
+## Le grand ménage (16/12) : choix provisoires à valider
+1. **Nom « Le grand ménage »** (famille Fêtes, à côté de la cuisine) ; couleurs (turquoise, rose gant de ménage, bleu, vert : « Tout propre »), police (Sniglet) et dessins choisis par moi.
+2. **Nouveau cadre « Bulles de savon »** pour tous les thèmes : à voir à l’impression, en couleur et en mode contour.
+3. **Rangement des dessins** dans les décors « Soins et douceur » (avec le spa et la coiffure), faute de famille « Maison ».
+4. **Kit « Le grand ménage du lutin »** : le lutin a tout aspiré, même les chaussettes ; les enfants finissent les corvées. Textes écrits d’un jet (FR et EN) : à relire, surtout la liste des corvées (ce sont de vraies petites tâches pour les enfants).
+
 ## Jeu de couleurs Caneton (15/12) : choix provisoires à valider
 1. **Jaune et orange bordés d’orange foncé** (le jaune seul ne se lit pas sur papier blanc, comme les Voleurs bordés de noir) ; nom « Caneton ».
 2. **Devenu le jeu de couleurs du thème Invasion de canards** ; l’ancien (« Bain de canards » : ocre, bleu, orange, vert) reste dans la liste. À remettre par défaut si tu préfères.

@@ -10,6 +10,12 @@ Questions ouvertes : voir [A_TRANCHER.md](A_TRANCHER.md).
 - Univers : Lutins de Noël d'abord ; les cinq autres existent déjà sous forme de configuration (palette, police, décor, cadre), avec des noms génériques, sans marque ni personnage protégé.
 - Formats : ils s'adaptent à chaque fonction (règle du 26/11, élargie le 01/12 : tous les formats pour tous les documents, voir « Organisation de l'app »). Mots des lutins : A4, A5 et A6 (A6 ajouté le 01/12 à la demande du joueur, la règle « jamais plus petit que A5 » est levée). Invitations : carte A6 (4 par feuille), A5 ou A4. L'impression part toujours sur une feuille A4 (US Letter en anglais) découpée en cases, avec l'option « Remplir la feuille » et des traits de coupe.
 
+## Le grand ménage (16/12, demande du joueur : « ajoute un thème ménage aspirateur »)
+- **Thème « Le grand ménage »** (famille Fêtes) : aspirateur, robot aspirateur, balai, vaporisateur, seau, éponge, bulles, plumeau, pelle et balayette (rangé dans les décors « Soins et douceur ») ; turquoise, rose, bleu, vert (« Tout propre ») ; police Sniglet.
+- **Nouveau cadre « Bulles de savon »**, pour tous les thèmes : des bulles de toutes tailles avec leur reflet, une grosse à chaque coin, quelques petites qui s’échappent vers l’intérieur ; teintées en couleur, seulement le trait en mode contour.
+- **Idée-kit « Le grand ménage du lutin »** : le lutin à cheval sur l’aspirateur a tout aspiré, même des chaussettes et des jouets ; bandeau « Ménage en cours », affiche, panneau « Sol mouillé », liste des corvées à cocher, défis du grand ménage, brevet de super nettoyeur.
+- **L’aspirateur rejoint les dessins du bandeau**, pour tous les thèmes.
+
 ## Les bogies (13/12, demande du joueur : « Ajouter un thème pour les bogies » ; précisé : « les bogies sont les petits monstres elf on the shelf »)
 - **Thème « Les bogies, petits monstres »** (famille Aventures) : monstre à un œil, monstre à antennes, diablotin, fantôme, araignée, chauve-souris, traces de griffes, œil, empreintes (rangé dans les décors « Farces ») ; violet, vert, orange, turquoise (« Petits monstres ») ; police Sniglet, cadre à points. Les bogies sont des petits monstres poilus et farceurs, jamais effrayants.
 - **Idée-kit « Les bogies ont envahi la maison »** : des pompons ou chaussettes en boule à yeux mobiles cachés dans chaque pièce ; bandeau « Bogies en liberté », affiche, avis de recherche d’un bogie en cavale, panneau « Nid des bogies », fiches de bogies, diplôme de chasseur de bogies.

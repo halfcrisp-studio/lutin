@@ -78,6 +78,7 @@ export const PALETTES = [
   { id: 'catastrophe', group: 'universe', colors: ['#E65100', '#212121', '#C62828', '#1565C0'] },
   { id: 'chambreforte', group: 'universe', colors: ['#D50000', '#37474F', '#B8860B', '#263238'] },
   { id: 'bogies', group: 'universe', colors: ['#6A1B9A', '#2E7D32', '#E65100', '#00838F'] },
+  { id: 'menage', group: 'universe', colors: ['#00838F', '#C2185B', '#1565C0', '#558B2F'] },
   { id: 'coiffure', group: 'universe', colors: ['#C2185B', '#6A1B9A', '#00838F', '#212121'] },
 ];
 

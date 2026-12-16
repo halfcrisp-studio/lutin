@@ -69,8 +69,9 @@ export const DECOR_SETS = [
   { id: 'catastrophe', group: 'aventure', icons: ['tornado', 'siren', 'volcano', 'flood', 'meteor', 'cracked-house', 'megaphone', 'life-buoy', 'hard-hat'] },
   { id: 'chambreforte', group: 'aventure', icons: ['vault', 'laser-grid', 'gold-bars', 'gem', 'cctv', 'key-round', 'bell-ring', 'fingerprint', 'scan-eye'] },
   { id: 'bogies', group: 'farces', icons: ['monster', 'monster-antenna', 'imp', 'ghost', 'spider', 'bat', 'claw-marks', 'eye', 'footprints'] },
+  { id: 'menage', group: 'soins', icons: ['vacuum', 'robot-vacuum', 'broom', 'spray-bottle', 'bucket', 'sponge', 'bubbles', 'feather-duster', 'dustpan'] },
 ];
-export const FRAME_STYLES = ['candy', 'simple', 'double', 'dots', 'festive', 'damier', 'vichy', 'traces', 'lasers'];
+export const FRAME_STYLES = ['candy', 'simple', 'double', 'dots', 'festive', 'damier', 'vichy', 'traces', 'lasers', 'bulles'];
 export const PLACEMENTS = ['corners', 'edges', 'scatter', 'swarm'];
 
 const ICON_STROKE = 1.6; // line width inside the 24-unit icon box
@@ -143,6 +144,44 @@ export function buildFrame({ page, short, style, colors, fills, set, seed, outli
     frame.steel = colors[1] || colors[0];
     frame.outline = !!outline;
     const pad = frame.band + short * 0.035;
+    frame.inner = { x: rect.x + pad, y: rect.y + pad, w: rect.w - 2 * pad, h: rect.h - 2 * pad };
+    return frame;
+  }
+  if (style === 'bulles') {
+    // Soap bubbles all around the sheet: rings of every size inside a band, a big one in each
+    // corner, now and then a tiny one escaping inwards; each takes a color of the palette.
+    const b = short * 0.034;
+    const rng = mulberry32(seed + 404);
+    const n = colors.length;
+    let last = -1;
+    const add = (x, y, r) => {
+      let k = n > 1 ? Math.floor(rng() * (n - 1)) : 0;
+      if (n > 1 && last >= 0 && k >= last) k += 1;
+      last = k;
+      frame.bubbles.push({ x, y, r, color: colors[k], fill: (fills || colors)[k] || colors[k] });
+    };
+    frame.bubbles = [];
+    frame.outline = !!outline;
+    const { x, y, w, h } = rect;
+    // One side: `at(t, depth)` gives a point along it (depth 0 on the edge of the sheet, b inside).
+    const side = (len, at) => {
+      let t = b * 1.05;
+      for (;;) {
+        const r = b * (0.2 + rng() * 0.28);
+        if (t + 2 * r > len - b * 1.05) break;
+        add(...at(t + r, r + rng() * (b - 2 * r)), r);
+        if (rng() < 0.22) add(...at(t + r * (0.5 + rng()), b * 1.3), b * (0.08 + rng() * 0.06));
+        t += 2 * r + b * (0.08 + rng() * 0.12);
+      }
+    };
+    side(w, (t, d) => [x + t, y + d]);
+    side(h, (t, d) => [x + w - d, y + t]);
+    side(w, (t, d) => [x + w - t, y + h - d]);
+    side(h, (t, d) => [x + d, y + h - t]);
+    for (const [cx, cy] of [[x, y], [x + w, y], [x + w, y + h], [x, y + h]]) {
+      add(cx + Math.sign(x + w / 2 - cx) * b * 0.5, cy + Math.sign(y + h / 2 - cy) * b * 0.5, b * 0.5);
+    }
+    const pad = b + short * 0.035;
     frame.inner = { x: rect.x + pad, y: rect.y + pad, w: rect.w - 2 * pad, h: rect.h - 2 * pad };
     return frame;
   }
@@ -581,7 +620,36 @@ function drawLasers(ctx, f) {
   ctx.restore();
 }
 
+/** Soap bubbles: a ring with its little shine, lightly tinted (only the lines, to color in). */
+function drawBubbles(ctx, f) {
+  ctx.save();
+  ctx.lineCap = 'round';
+  ctx.lineWidth = f.lw * 0.5;
+  for (const { x, y, r, color, fill } of f.bubbles) {
+    ctx.beginPath();
+    ctx.arc(x, y, r, 0, Math.PI * 2);
+    if (!f.outline) {
+      ctx.globalAlpha = 0.18;
+      ctx.fillStyle = fill;
+      ctx.fill();
+      ctx.globalAlpha = 1;
+    }
+    ctx.strokeStyle = color;
+    ctx.stroke();
+    if (r > f.lw * 4) {
+      ctx.beginPath();
+      ctx.arc(x, y, r * 0.66, Math.PI * 1.1, Math.PI * 1.4);
+      ctx.stroke();
+    }
+  }
+  ctx.restore();
+}
+
 export function drawFrame(ctx, f) {
+  if (f.style === 'bulles') {
+    drawBubbles(ctx, f);
+    return;
+  }
   if (f.style === 'lasers') {
     drawLasers(ctx, f);
     return;

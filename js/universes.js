@@ -32,6 +32,7 @@ export const UNIVERSES = [
   u('gourmandises', 'fete', 'bonbons', 'lobster', 'gourmandises', 'scatter', true, 'festive'),
   u('fastfood', 'fete', 'fastfood', 'bungee', 'fastfood', 'edges', true, 'candy'),
   u('cuisine', 'fete', 'cuisine', 'pacifico', 'cuisine', 'edges', true, 'vichy'),
+  u('menage', 'fete', 'menage', 'sniglet', 'menage', 'scatter', true, 'bulles'),
   u('cachecache', 'fete', 'cachecache', 'freckle', 'cachecache', 'corners', true, 'traces'),
   u('canards', 'fete', 'caneton', 'sniglet', 'canards', 'swarm', true, 'dots'),
   u('ballons', 'fete', 'ballons', 'chewy', 'ballons', 'scatter', true, 'festive'),
