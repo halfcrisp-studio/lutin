@@ -968,6 +968,7 @@ export default {
   'tools.form.affiche.desc': 'Poop museum, floor is lava, spa…',
   'tools.form.affiche.title': 'Title',
   'tools.form.affiche.sub': 'Subtitle',
+  'tools.form.affiche.drawing': 'The drawing in the middle',
   'tools.form.affiche.details': 'The lines of the poster (one per line)',
   'tools.form.affiche.bottom': 'Bottom of the poster',
   'tools.form.cartons': 'Little cards',

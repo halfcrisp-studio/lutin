@@ -579,11 +579,11 @@ for (const [name, dict] of [['fr', fr], ['en', en]]) for (const key of Object.ke
   }
   same(Object.keys(FR.FORM_PRESETS), Object.keys(EN.FORM_PRESETS), 'preset groups');
   // The papers of an idea (its scene poster, its cards) open a template that exists, with a preset that exists, in both languages;
-  // a preset only fills fields of its template.
+  // a preset only fills fields of its template, and a field picked from a list (the drawing of a poster) gets one of the options.
   same(FR.IDEAS.map((i) => i.print || null), EN.IDEAS.map((i) => i.print || null), 'printables of the ideas');
   for (const [name, content] of [['fr', FR], ['en', EN]]) {
     for (const idea of content.IDEAS) for (const [form, preset] of idea.print || []) if (!FORMS[form] || (preset && !content.FORM_PRESETS[form]?.some((p) => p.id === preset))) failures.push(`idea ${idea.id} (${name}) prints ${form} / ${preset}: not found`);
-    for (const [form, list] of Object.entries(content.FORM_PRESETS)) for (const p of list) if (!FORMS[form] || Object.keys(p.values).some((k) => !editableFields(FORMS[form]).includes(k)) || !fr[`tools.preset.${form}.${p.id}`] || !en[`tools.preset.${form}.${p.id}`]) failures.push(`preset ${form}.${p.id} (${name}): unknown template, field or label`);
+    for (const [form, list] of Object.entries(content.FORM_PRESETS)) for (const p of list) if (!FORMS[form] || Object.keys(p.values).some((k) => !editableFields(FORMS[form]).includes(k) || (choiceList(form, k, setState(form)) && !choiceList(form, k, setState(form)).includes(p.values[k]))) || !fr[`tools.preset.${form}.${p.id}`] || !en[`tools.preset.${form}.${p.id}`]) failures.push(`preset ${form}.${p.id} (${name}): unknown template, field or label`);
   }
   for (const group of Object.keys(FR.FORM_PRESETS)) if (!fr[`tools.preset.label.${group}`] || !en[`tools.preset.label.${group}`]) failures.push(`presets of ${group}: no label above them`);
   for (const group of Object.keys(FR.FORM_PRESETS)) same(FR.FORM_PRESETS[group].map((x) => [x.id, Object.keys(x.values)]), EN.FORM_PRESETS[group].map((x) => [x.id, Object.keys(x.values)]), `presets of ${group}`);

@@ -1109,7 +1109,7 @@ function eventPoster(state, page, ink, v) {
   const s = sheet(page, 1000, 1414);
   const accent = ink.lines[0];
   const accent2 = ink.lines[1] || accent;
-  const elf = getDecorSet(state.decorSet).icons[0] || 'star';
+  const elf = v('drawing') || getDecorSet(state.decorSet).icons[0] || 'star';
   s.rect(30, 30, 940, 1354, { r: 30, stroke: accent, w: 6 });
   const titleLines = s.wrap(v('title').toLocaleUpperCase(locale), 92, 'bungee', 820).slice(0, 2);
   const band = 80 + titleLines.length * 100;

@@ -270,6 +270,8 @@ function choiceInput(id, key) {
     if (list.join('|') !== shown) {
       shown = list.join('|');
       buttons.clear();
+      // A long list of drawings (the scene poster) scrolls instead of taking the whole panel.
+      row.classList.toggle('chips-scroll', drawings && list.length > 24);
       row.replaceChildren(
         ...list.map((value, i) => {
           const b = h(

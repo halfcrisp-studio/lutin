@@ -315,6 +315,7 @@ button, input, textarea { font: inherit; color: inherit; }
 .album-preview { display: block; width: 100%; max-width: 420px; aspect-ratio: 4 / 3; border: 1px solid var(--line); border-radius: 12px; background: #f3eee8; }
 .chip-draw { padding: 6px 8px; min-width: 48px; display: inline-flex; align-items: center; justify-content: center; }
 .chip-draw .ico { width: 30px; height: 30px; }
+.chips-scroll { max-height: 190px; overflow-y: auto; padding: 2px; }
 .pick-list { display: flex; flex-wrap: wrap; gap: 6px; max-height: 300px; overflow-y: auto; padding: 2px; }
 .pick-item { border: 1px solid var(--line); background: #fff; border-radius: 999px; padding: 6px 12px; min-height: 36px; cursor: pointer; font-size: 14px; text-align: left; }
 .pick-item[aria-pressed='true'] { border-color: var(--on); background: var(--on-soft); box-shadow: inset 0 0 0 1px var(--on); }

@@ -967,6 +967,7 @@ export default {
   'tools.form.affiche.desc': 'Musée du caca, sol de lave, spa…',
   'tools.form.affiche.title': 'Titre',
   'tools.form.affiche.sub': 'Sous-titre',
+  'tools.form.affiche.drawing': 'Le dessin du milieu',
   'tools.form.affiche.details': 'Les lignes de l’affiche (une par ligne)',
   'tools.form.affiche.bottom': 'En bas de l’affiche',
   'tools.form.cartons': 'Petits cartons',
