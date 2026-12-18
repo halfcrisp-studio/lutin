@@ -26,7 +26,6 @@ const sampleState = (id) => ({
   align: 'center',
   outline: false,
   uppercase: false,
-  handmade: true,
   colorMode: 'letter',
 });
 

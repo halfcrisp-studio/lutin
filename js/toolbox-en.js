@@ -328,6 +328,9 @@ export const IDEAS = [
   { id: 'atelier-pere-noel', title: 'Santa’s workshop', time: 10, mess: 1, mat: 'jouets', needs: ['Wrapping paper', 'Ribbon'], print: [['affiche', 'atelier'], ['cartons', 'atelier'], ['billet', 'atelier'], ['diplome', 'atelier']],
     how: 'A corner of the living room turned into a workshop: a cardboard table, toys to wrap, scraps of wrapping paper and ribbon, a pile of work orders; the elf at work with a toothpick screwdriver. The workshop poster on the wall, a ticket for the guided tour and the elf of the year diploma.',
     msg: 'This morning {s:I’m|we’re} working at Santa’s workshop! There are hundreds of toys left to build and wrap before the 24th. Take a ticket for the guided tour… but don’t touch any present: they’re all already reserved!' },
+  { id: 'courrier-pere-noel', title: 'Official mail from Santa', time: 10, mess: 0, mat: 'papier', needs: ['A large envelope', 'A red ribbon', 'A red or gold sticker for the seal'], print: [['reponsepn', 'officiel'], ['enveloppe', 'officiel'], ['diplome', 'sage'], ['liste', 'sages'], ['etiquette', 'perenoel']],
+    how: 'This morning the elf stands guard over mail that came straight from the North Pole: an envelope closed with a seal (a red or gold sticker, a drop of candle wax), tied with a red ribbon and set on a cushion like a treasure. Inside, the letter from Santa in person and the nice list certificate. The official list hangs on the wall, the first names written by hand, and the “From Santa” tags wait for the presents of Christmas Eve.',
+    msg: 'Official mail! Last night a messenger reindeer handed {s:me|us} an envelope sealed by Santa in person, just for you. {s:I was|We were} not allowed to open it: Santa wrote every word by hand! Open it quickly… and read it right to the end.' },
   { id: 'boulangerie-pain-epices', title: 'The gingerbread bakery', time: 10, mess: 1, mat: 'cuisine', needs: ['Gingerbread cookies', 'Powdered sugar', 'Small candies'], print: [['affiche', 'painepices'], ['menu', 'painepices'], ['etiquette', 'painepices'], ['cartons', 'painepices']],
     how: 'A cardboard counter with gingerbread cookies decorated with icing sugar and candy; jars of spices (cinnamon, ginger, cloves) with their labels, the bakery menu on display and the recipe on little cards to follow. The elf in an apron behind the counter.',
     msg: 'The gingerbread bakery is open! {s:I|We} got out the cinnamon, the ginger and the powdered sugar: the kitchen already smells like Christmas. Pick your cookie from the menu… and follow the little recipes to help {s:me|us} make more!' },
@@ -991,6 +994,7 @@ export const FORM_PRESETS = {
     { id: 'laitvert', values: { top: 'Careful!', names: 'Green milk\nMagic milk', copies: '2', bottom: 'Drink with a smile' } },
     { id: 'biscuits', values: { top: 'Quality check', names: 'Tasted by the elf\nVery good\nOne more!', copies: '2', bottom: 'Approved at the North Pole' } },
     { id: 'cadeau', values: { top: 'To', bottom: 'From the elves' } },
+    { id: 'perenoel', values: { model: 'theme', top: 'To', names: '', copies: '10', bottom: 'From Santa' } },
     { id: 'renne', values: { top: 'Caution!', names: 'Reindeer Poop', bottom: 'Collected at the North Pole' } },
     { id: 'ouvrir', values: { top: 'Open on', names: 'December 24', bottom: 'Signed: the elves' } },
     { id: 'ballons', values: { top: 'Careful, balloon!', names: 'Pop me!\nTickle me!\nHug me tight!\nToss me!', copies: '2', bottom: 'A little note is hidden inside' } },
@@ -1013,6 +1017,7 @@ export const FORM_PRESETS = {
     { id: 'missions', values: { title: 'My missions this week', sub: 'A box to tick for each mission done', items: 'Make my bed in the morning\nSet the table\nTidy up my toys\nGet dressed by myself\nHelp clear the table\nSay please and thank you\nBrush my teeth morning and night\nPack my school bag', bullet: 'case' } },
     { id: 'soir', values: { title: 'My bedtime routine', sub: 'Before seeing the elf tomorrow morning', items: 'Take my bath\nPut on my pajamas\nBrush my teeth\nLay out my clothes for tomorrow\nRead a story\nA big hug\nSleep tight!', bullet: 'etoile' } },
     { id: 'regles', values: { title: 'The elf rules', sub: 'To read all together', items: 'We don’t touch the elf, or it loses its magic\nWe say good morning to it every day\nWe can talk to it: it tells Santa everything\nWe look for its new hiding spot every morning\nWe don’t get cross about its mischief\nWe leave it a little note now and then', bullet: 'numero' } },
+    { id: 'sages', values: { title: 'THE OFFICIAL NICE LIST', sub: 'kept by Santa Claus', items: '', lines: '6', bullet: 'etoile' } },
     { id: 'valise', values: { title: 'The elf’s suitcase', sub: 'To fly back to the North Pole on December 24', items: 'Its pointy hat\nIts striped socks\nIts tiny toothbrush\nThe children’s drawings\nA handful of glitter\nThe mischief notebook\nA cookie for the trip', bullet: 'case' } },
     { id: 'betises', values: { title: 'The elf’s favorite mischief', sub: 'The official ranking', items: 'Skiing in the sugar\nHiding in the toilet paper roll\nFishing for candy in the sink\nBuilding a sugar-cube igloo\nTaking a marshmallow bath\nWriting messages with pasta', bullet: 'numero' } },
     { id: 'idees', values: { title: 'My ideas for the elf', sub: 'Mischief I suggest', items: '', bullet: 'numero' } },
@@ -1144,6 +1149,7 @@ export const FORM_PRESETS = {
     { id: 'princesse', values: { title: 'ROYAL DIPLOMA', subtitle: 'of prince or princess', text: 'For dancing all evening, greeting everyone and keeping the crown on straight all through the grand royal ball.', date: 'Done at the castle, December 24', sign1: 'The Queen', sign2: 'The Elf Butler' } },
     { id: 'grognon', values: { title: 'DIPLOMA', subtitle: 'in grumpiness', to: 'The North Pole’s Grumpy Elf', text: 'For sighing louder than anyone, pouting with talent and grumbling from sunrise to sunset.', date: 'Done at the North Pole, on a bad-mood day', sign1: 'Santa Claus', sign2: 'Head Elf' } },
     { id: 'atelier', values: { title: 'DIPLOMA', subtitle: 'for elf of the year', to: 'The Workshop Elf', text: 'For building a thousand toys, wrapping a thousand presents and keeping a smile despite the tangled ribbons.', date: 'Done at Santa’s workshop', sign1: 'Santa Claus', sign2: 'Head Elf' } },
+    { id: 'sage', values: { title: 'CERTIFICATE', subtitle: 'of the nice list', to: 'A child with a big heart', text: 'Having read the report of the elves, Santa Claus certifies that this name is on the official nice list, on the right page and in letters of gold.', date: 'Given at the North Pole, under Santa’s seal', sign1: 'Santa Claus', sign2: 'The elf clerk' } },
     { id: 'deguisement', values: { title: 'DIPLOMA', subtitle: 'for the best costume', to: 'The best costume in the house', text: 'For strutting with style, wearing the best costume and making the whole house laugh.', date: 'Done at the North Pole, on the day of the big parade', sign1: 'The Mystery Elf', sign2: 'The Toy Jury' } },
     { id: 'retablissement', values: { title: 'DIPLOMA', subtitle: 'for a brave patient', to: 'The bravest patient in the house', text: 'For drinking the soup, taking the medicine without a funny face and waiting patiently to feel better.', date: 'Done at the North Pole, with all our get-well wishes', sign1: 'Doctor Elf', sign2: 'Santa Claus' } },
     { id: 'secouriste', values: { title: 'DIPLOMA', subtitle: 'of rescuer', to: 'The bravest rescuer', text: 'For keeping calm during the alert, getting every stuffed animal to safety and helping put everything back after the tornado.', date: 'Given at the North Pole rescue station', sign1: 'The elf rescue chief', sign2: 'Santa Claus' } },
@@ -1198,6 +1204,12 @@ export const FORM_PRESETS = {
   ],
   tupreferes: [
     { id: 'pyjama', values: { title: 'Would you rather… in pajamas', questions: 'sleep on a cloud or on a pile of marshmallows?\nwear unicorn pajamas or dinosaur pajamas?\nhave a pillow fight or build a blanket fort?\ntell a monster story or a princess story?\ndrink hot cocoa or warm reindeer milk?\nhave a flashlight that changes color or stars on the ceiling?\nstay up all night or sleep until noon?\nhave a talking teddy or a singing elf?' } },
+  ],
+  reponsepn: [
+    { id: 'officiel', values: { header: 'Santa’s Office', hello: 'To the kindest house on the street,', body: 'It is my honor to announce great news: this house is on my official nice list.\nMy elves handed in their report: lots of kindness, a few very funny antics and a heart as big as my sack.\nThe sleigh is almost ready and the reindeer train every night. See you on the night of December 24!', closing: 'With all my love,', signer: 'Santa Claus', ps: 'P.S. A carrot for the reindeer would be most welcome: it is a long trip.' } },
+  ],
+  enveloppe: [
+    { id: 'officiel', values: { model: 'classique', to: 'To the kindest house\nBy the Christmas tree', from: 'Santa Claus\nNorth Pole Office', mention: 'Official mail' } },
   ],
   retablissement: [
     { id: 'retablissement', values: { title: 'GET WELL SOON', to: 'For you, resting up', message: 'The elves heard you’re not feeling great. Rest well, drink lots of water and watch some nice cartoons. As soon as you feel better, we’ll get into mischief together!', from: 'The North Pole elf' } },

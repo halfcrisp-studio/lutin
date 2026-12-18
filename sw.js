@@ -4,7 +4,7 @@
 // The list below and the version are written by tools/build_sw.py: run it after changing
 // a file of the app (dev/tests.html checks that nothing is missing).
 // <generated>
-const VERSION = 'lutin-9b5c00926c';
+const VERSION = 'lutin-544a67b3ff';
 const FILES = [
   './',
   'confidentialite.html',
@@ -15,6 +15,7 @@ const FILES = [
   'fonts/andika-400.woff2',
   'fonts/bangers-400.woff2',
   'fonts/bungee-400.woff2',
+  'fonts/charm-700.woff2',
   'fonts/chewy-400.woff2',
   'fonts/cinzel-decorative-700.woff2',
   'fonts/dancing-script-vf.woff2',

@@ -4,7 +4,7 @@ import { idbDelete, idbGetAll, idbPut } from './storage.js';
 
 // group: theme | bubble | hand | reading | classic (sorted with the player on 26/11:
 // theme fonts first, no round fonts, Titan One instead of Luckiest Guy, no Great Vibes;
-// princesses: Yeseva One, royal and readable).
+// princesses: Yeseva One, royal and readable; Santa's office: Charm, a quill hand that stays readable).
 // weights: [min, max] for variable fonts; outline: thick enough for the outline mode
 // (for variable fonts, from outlineMin weight); connected: script letters that join;
 // replace: characters the font lacks, drawn with a close substitute ("…" -> "...").
@@ -31,6 +31,7 @@ export const FONTS = [
   { id: 'pacifico', label: 'Pacifico', file: 'pacifico-400.woff2', group: 'classic', connected: true },
   { id: 'lobster', label: 'Lobster', file: 'lobster-400.woff2', group: 'classic', connected: true },
   { id: 'playfair', label: 'Playfair Display', file: 'playfair-display-vf.woff2', group: 'classic', weights: [400, 900], weight: 700, outlineMin: 850 },
+  { id: 'charm', label: 'Charm', file: 'charm-700.woff2', group: 'classic', fixedWeight: 700 },
   // Only for the templates with their own design (the western wanted poster): not in the font list.
   { id: 'rye', label: 'Rye', file: 'rye-400.woff2', group: 'design' },
 ];

@@ -14,6 +14,7 @@ export const DECOR_SETS = [
   { id: 'sapins', group: 'noel', icons: ['tree-pine', 'star', 'sparkles'] },
   { id: 'flocons', group: 'noel', icons: ['snowflake', 'sparkles', 'star'] },
   { id: 'cadeaux', group: 'noel', icons: ['gift', 'candy-cane', 'bell'] },
+  { id: 'bureaupn', group: 'noel', icons: ['sealed-letter', 'quill', 'holly', 'reindeer', 'scroll-text', 'bauble', 'postage-stamp', 'round-glasses', 'sleigh'] },
   { id: 'anniversaire', group: 'fetes', icons: ['balloon', 'cake', 'party-popper', 'gift', 'star'] },
   { id: 'empreintes', group: 'noel', icons: ['footprints'] },
   { id: 'grognon', group: 'noel', icons: ['santa-hat', 'christmas-stocking', 'sack', 'angry'] },
@@ -71,7 +72,7 @@ export const DECOR_SETS = [
   { id: 'bogies', group: 'farces', icons: ['monster', 'monster-antenna', 'imp', 'ghost', 'spider', 'bat', 'claw-marks', 'eye', 'footprints'] },
   { id: 'menage', group: 'soins', icons: ['vacuum', 'broom', 'feather-duster', 'mop', 'stick-vacuum', 'mop-bucket', 'spray-bottle', 'dustpan', 'cleaning-gloves'] },
 ];
-export const FRAME_STYLES = ['candy', 'simple', 'double', 'dots', 'festive', 'damier', 'vichy', 'traces', 'lasers', 'bulles'];
+export const FRAME_STYLES = ['candy', 'simple', 'double', 'dots', 'festive', 'damier', 'vichy', 'traces', 'lasers', 'bulles', 'ornements'];
 export const PLACEMENTS = ['corners', 'edges', 'scatter', 'swarm'];
 
 const ICON_STROKE = 1.6; // line width inside the 24-unit icon box
@@ -144,6 +145,19 @@ export function buildFrame({ page, short, style, colors, fills, set, seed, outli
     frame.steel = colors[1] || colors[0];
     frame.outline = !!outline;
     const pad = frame.band + short * 0.035;
+    frame.inner = { x: rect.x + pad, y: rect.y + pad, w: rect.w - 2 * pad, h: rect.h - 2 * pad };
+    return frame;
+  }
+  if (style === 'ornements') {
+    // An elegant certificate frame: a strong line and a fine one with scooped corners, a little
+    // star in each corner, a lozenge in the middle of each side. The strong line takes the first
+    // color, the fine line and the ornaments the second.
+    frame.gap = lw * 3;
+    frame.scoop = short * 0.05;
+    frame.ink = colors[0];
+    frame.gold = colors[1] || colors[0];
+    frame.outline = !!outline;
+    const pad = short * 0.058;
     frame.inner = { x: rect.x + pad, y: rect.y + pad, w: rect.w - 2 * pad, h: rect.h - 2 * pad };
     return frame;
   }
@@ -645,7 +659,80 @@ function drawBubbles(ctx, f) {
   ctx.restore();
 }
 
+/** A rectangle whose corners are scooped out by a circle of radius `R` centred `d` outside each corner. */
+function addScoopedRect(ctx, { x, y, w, h }, R, d = 0) {
+  const s = Math.sqrt(R * R - d * d);
+  const a = Math.asin(d / R);
+  const q = Math.PI / 2;
+  ctx.moveTo(x - d + s, y);
+  ctx.lineTo(x + w + d - s, y);
+  ctx.arc(x + w + d, y - d, R, Math.PI - a, q + a, true);
+  ctx.lineTo(x + w, y + h + d - s);
+  ctx.arc(x + w + d, y + h + d, R, -q - a, -Math.PI + a, true);
+  ctx.lineTo(x - d + s, y + h);
+  ctx.arc(x - d, y + h + d, R, -a, -q + a, true);
+  ctx.lineTo(x, y - d + s);
+  ctx.arc(x - d, y - d, R, q - a, a, true);
+  ctx.closePath();
+}
+
+/** Elegant frame: two lines with scooped corners, a four-pointed star in each corner, a lozenge on each side. */
+function drawOrnate(ctx, f) {
+  const { rect, lw, gap: g, scoop: R } = f;
+  const { x, y, w, h } = rect;
+  ctx.save();
+  ctx.lineJoin = 'round';
+  ctx.lineCap = 'round';
+  ctx.strokeStyle = f.ink;
+  ctx.lineWidth = lw * 1.25;
+  ctx.beginPath();
+  addScoopedRect(ctx, rect, R);
+  ctx.stroke();
+  ctx.strokeStyle = f.gold;
+  ctx.lineWidth = lw * 0.55;
+  ctx.beginPath();
+  addScoopedRect(ctx, { x: x + g, y: y + g, w: w - 2 * g, h: h - 2 * g }, R + g, g);
+  ctx.stroke();
+  // the ornaments: filled, or white with their line to color in
+  ctx.fillStyle = f.outline ? '#ffffff' : f.gold;
+  ctx.lineWidth = lw * 0.5;
+  const shape = (points) => {
+    ctx.beginPath();
+    points.forEach(([px, py], i) => (i ? ctx.lineTo(px, py) : ctx.moveTo(px, py)));
+    ctx.closePath();
+    ctx.fill();
+    if (f.outline) ctx.stroke();
+  };
+  const c = R * 0.33; // the star sits in the scooped corner
+  const ro = R * 0.27;
+  const ri = ro * 0.36;
+  for (const [cx, cy] of [[x + c, y + c], [x + w - c, y + c], [x + w - c, y + h - c], [x + c, y + h - c]]) {
+    shape(Array.from({ length: 8 }, (_, i) => {
+      const r = i % 2 ? ri : ro;
+      const t = (i * Math.PI) / 4;
+      return [cx + Math.sin(t) * r, cy - Math.cos(t) * r];
+    }));
+  }
+  // a lozenge across the strong line in the middle of each side, a small one on either side of it
+  const along = lw * 3.4;
+  const across = lw * 2;
+  for (const [mx, my, dx, dy] of [[x + w / 2, y, 1, 0], [x + w / 2, y + h, 1, 0], [x, y + h / 2, 0, 1], [x + w, y + h / 2, 0, 1]]) {
+    for (const [k, size] of [[-1.75, 0.45], [1.75, 0.45], [0, 1]]) {
+      const px = mx + dx * along * k;
+      const py = my + dy * along * k;
+      const a = along * size;
+      const b = across * size;
+      shape([[px - dx * a, py - dy * a], [px - dy * b, py - dx * b], [px + dx * a, py + dy * a], [px + dy * b, py + dx * b]]);
+    }
+  }
+  ctx.restore();
+}
+
 export function drawFrame(ctx, f) {
+  if (f.style === 'ornements') {
+    drawOrnate(ctx, f);
+    return;
+  }
   if (f.style === 'bulles') {
     drawBubbles(ctx, f);
     return;

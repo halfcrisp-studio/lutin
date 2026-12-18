@@ -5,13 +5,15 @@
 // Adding one (Halloween, Petite Souris…) means adding an entry here and its label.
 export const UNIVERSE_GROUPS = ['noel', 'saisons', 'fete', 'aventure', 'heros', 'attentions'];
 
-const u = (id, group, palette, font, decorSet, placement, frame, frameStyle) => ({
-  id, group, palette, font, decor: true, decorSet, placement, frame, frameStyle, frameColor: 'auto',
+// `more`: what a universe sets apart from the usual (straight letters: { handmade: false }).
+const u = (id, group, palette, font, decorSet, placement, frame, frameStyle, more = {}) => ({
+  id, group, palette, font, decor: true, decorSet, placement, frame, frameStyle, frameColor: 'auto', handmade: true, ...more,
 });
 
 export const UNIVERSES = [
   u('lutins', 'noel', 'sapin', 'titan', 'lutins', 'corners', true, 'candy'),
   u('perenoel', 'noel', 'dore', 'christmas', 'cadeaux', 'corners', true, 'candy'),
+  u('bureaupn', 'noel', 'bordeaux', 'charm', 'bureaupn', 'corners', true, 'ornements', { handmade: false }),
   u('neige', 'noel', 'givre', 'cinzel', 'flocons', 'scatter', true, 'double'),
   u('painepices', 'noel', 'pain', 'chewy', 'bonbons', 'corners', true, 'dots'),
   u('grognon', 'noel', 'grognon', 'freckle', 'grognon', 'corners', true, 'simple'),
@@ -92,5 +94,6 @@ export function universePatch(id) {
     frame: x.frame,
     frameStyle: x.frameStyle,
     frameColor: x.frameColor,
+    handmade: x.handmade,
   };
 }

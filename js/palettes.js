@@ -4,7 +4,9 @@ import { INK_BLACK, ensureContrast } from './color.js';
 // pastel sets: their light fill is drawn with a thin border in a darker shade
 // of the same hue (that border reaches the contrast instead). A set may give its
 // own border colors (`lines`): the thieves' yellow is bordered in black, the
-// duckling's yellow and orange in dark orange.
+// duckling's yellow and orange in dark orange. A set that is not pastel may give
+// `lines` too: its letters keep one color while the frame, the drawings and the
+// papers take the others (Santa's office: burgundy letters, gold and green lines).
 export const PALETTE_GROUPS = ['simple', 'festive', 'pastel', 'vivid', 'universe'];
 export const PASTEL_LINE_CONTRAST = 3.2;
 
@@ -17,6 +19,7 @@ export const PALETTES = [
   { id: 'pain', group: 'festive', colors: ['#8B4513', '#B71C1C', '#2E7D32', '#A0522D'] },
   { id: 'givre', group: 'festive', colors: ['#0277BD', '#283593', '#5E35B1', '#00838F'] },
   { id: 'dore', group: 'festive', colors: ['#9C7A00', '#B71C1C', '#1B5E20'] },
+  { id: 'bordeaux', group: 'festive', colors: ['#7A1226'], lines: ['#7A1226', '#B8860B', '#1B4D3E'] },
 
   { id: 'pastel', group: 'pastel', pastel: true, colors: ['#F8BBD0', '#C5CAE9', '#B2DFDB', '#FFCCBC', '#B3E5FC', '#E1BEE7'] },
   { id: 'macarons', group: 'pastel', pastel: true, colors: ['#F4A6B7', '#A8D8B9', '#FFD59E', '#A7C7E7', '#D7B8F3'] },
@@ -103,7 +106,7 @@ export function pastelLine(color) {
 
 /** Line colors (borders, decor, frame) matching `fills`: the set's own, pastel shades or the fills. */
 export function linesOf(palette, fills = palette.colors) {
-  if (palette.lines) return fills.map((_, i) => palette.lines[i % palette.lines.length]);
+  if (palette.lines) return palette.pastel ? fills.map((_, i) => palette.lines[i % palette.lines.length]) : palette.lines;
   return palette.pastel ? fills.map(pastelLine) : fills;
 }
 

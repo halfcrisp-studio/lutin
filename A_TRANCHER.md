@@ -2,6 +2,14 @@
 
 Ce qui demande un œil ou une décision. Le tranché est dans [DECISIONS.md](DECISIONS.md).
 
+## Bureau du Père Noël (18/12) : choix provisoires à valider
+1. **Nom « Bureau du Père Noël »** (le thème « Père Noël » d’avant reste, plus joyeux) ; couleurs (bordeaux, or, vert sapin) et dessins choisis par moi.
+2. **Police « Charm »**, ajoutée pour ce thème : une écriture à la plume, choisie sur planche parmi douze (les anglaises très fines étaient trop peu lisibles ; les plus proches : Playfair en italique, Berkshire Swash). À changer si tu la trouves trop manuscrite.
+3. **Texte d’une seule couleur et lettres droites** : c’est ce qui fait « classe ». Conséquence pour tous les thèmes : changer de thème remet l’« effet écrit à la main » (sauf ici), même si on l’avait coupé avant.
+4. **Signature** : le mot reste signé par les lutins choisis. Pour signer « Père Noël », il suffit d’ajouter ce nom dans la liste des lutins. Faut-il que ce thème le propose tout seul ?
+5. **Nouveau cadre « Ornements »** pour tous les thèmes : à voir à l’impression (traits fins dorés).
+6. **Textes du kit** écrits d’un jet (FR et EN) : à relire. La lettre commence par « À la maison la plus gentille de la rue » pour convenir à un enfant comme à plusieurs.
+
 ## Le grand ménage (16/12) : choix provisoires à valider
 1. **Nom « Le grand ménage »** (famille Fêtes, à côté de la cuisine) ; couleurs (turquoise, rose gant de ménage, bleu, vert : « Tout propre »), police (Sniglet) et dessins choisis par moi.
 2. **Nouveau cadre « Bulles de savon »** pour tous les thèmes : à voir à l’impression, en couleur et en mode contour.

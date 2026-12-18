@@ -265,7 +265,8 @@ function syncFontButtons() {
 }
 
 function paletteSwatches(p) {
-  const colors = p.id === 'single' ? [ensureContrast(state.singleColor)] : p.id === 'custom' ? resolveColors({ ...state, paletteId: 'custom' }) : p.colors;
+  // A set whose lines have their own colors (and is not pastel) shows them after the color of its letters.
+  const colors = p.id === 'single' ? [ensureContrast(state.singleColor)] : p.id === 'custom' ? resolveColors({ ...state, paletteId: 'custom' }) : p.lines && !p.pastel ? [...new Set([...p.colors, ...p.lines])] : p.colors;
   return h(
     'span',
     { class: 'swatches' },
