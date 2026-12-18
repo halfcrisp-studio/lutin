@@ -10,6 +10,12 @@ Questions ouvertes : voir [A_TRANCHER.md](A_TRANCHER.md).
 - Univers : Lutins de Noël d'abord ; les cinq autres existent déjà sous forme de configuration (palette, police, décor, cadre), avec des noms génériques, sans marque ni personnage protégé.
 - Formats : ils s'adaptent à chaque fonction (règle du 26/11, élargie le 01/12 : tous les formats pour tous les documents, voir « Organisation de l'app »). Mots des lutins : A4, A5 et A6 (A6 ajouté le 01/12 à la demande du joueur, la règle « jamais plus petit que A5 » est levée). Invitations : carte A6 (4 par feuille), A5 ou A4. L'impression part toujours sur une feuille A4 (US Letter en anglais) découpée en cases, avec l'option « Remplir la feuille » et des traits de coupe.
 
+## Cadeaux (18/12, demande du joueur : « ensuite un thème cadeaux »)
+- **Thème « Cadeaux »** (famille Noël) : paquet, nœud de ruban, sac cadeau, étiquette, nounours, cheval à bascule, robot, toupie, brique, colis, hotte. Couleurs « Papier cadeau » (rouge, or, bleu, vert, violet), police Lobster, dessins semés tout autour.
+- **Nouveau cadre « Ruban cadeau »**, pour tous les thèmes : un ruban de satin fait le tour de la feuille (première couleur) et se noue en haut par un gros nœud (deuxième couleur) ; tout reste au trait en mode contour, à colorier.
+- **Idée-kit « Les paquets mystère du lutin »** : le lutin emballe des objets de tous les jours, chaque paquet a son numéro et sa devinette, on devine avant d’ouvrir. Affiche « Paquets mystère » (règle du jeu), tickets-devinettes à coller sur les paquets, panneau « Ne pas ouvrir », étiquettes cadeau, bons cadeaux (« un cadeau qui ne s’emballe pas ») à cacher dans le plus petit paquet, diplôme de grand devineur de paquets.
+- **« La porte emballée » propose aussi le thème Cadeaux** (elle n’avait pas de thème).
+
 ## Valises et voyages (18/12, demande du joueur : « ensuite un thème valises et voyages »)
 - **Thème « Valises et voyages »** (famille Aventure, à côté des aviateurs) : valise, avion, globe, valise à roulettes, passeport, billets d’avion, appareil photo, carte, lunettes de soleil, parasol, étiquette de bagage. Couleurs « Tour du monde » (cuir, orange, bleu lagon, ocre), police Pacifico, dessins semés tout autour.
 - **Nouveau cadre « Valise »**, pour tous les thèmes : la feuille devient une valise vue de face (poignée et deux fermoirs en haut, coins renforcés avec leur rivet, couture en pointillés) ; tout reste au trait en mode contour, à colorier. La valise s’ajoute aussi aux dessins d’affiche.

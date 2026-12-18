@@ -15,6 +15,7 @@ export const DECOR_SETS = [
   { id: 'flocons', group: 'noel', icons: ['snowflake', 'sparkles', 'star'] },
   { id: 'cadeaux', group: 'noel', icons: ['gift', 'candy-cane', 'bell'] },
   { id: 'bureaupn', group: 'noel', icons: ['sealed-letter', 'quill', 'holly', 'reindeer', 'scroll-text', 'bauble', 'postage-stamp', 'round-glasses', 'sleigh'] },
+  { id: 'paquets', group: 'noel', icons: ['gift', 'ribbon-bow', 'gift-bag', 'tag', 'teddy-bear', 'rocking-horse', 'toy-robot', 'spinning-top', 'toy-brick', 'package', 'sack'] },
   { id: 'anniversaire', group: 'fetes', icons: ['balloon', 'cake', 'party-popper', 'gift', 'star'] },
   { id: 'empreintes', group: 'noel', icons: ['footprints'] },
   { id: 'grognon', group: 'noel', icons: ['santa-hat', 'christmas-stocking', 'sack', 'angry'] },
@@ -73,7 +74,7 @@ export const DECOR_SETS = [
   { id: 'bogies', group: 'farces', icons: ['monster', 'monster-antenna', 'imp', 'ghost', 'spider', 'bat', 'claw-marks', 'eye', 'footprints'] },
   { id: 'menage', group: 'soins', icons: ['vacuum', 'broom', 'feather-duster', 'mop', 'stick-vacuum', 'mop-bucket', 'spray-bottle', 'dustpan', 'cleaning-gloves'] },
 ];
-export const FRAME_STYLES = ['candy', 'simple', 'double', 'dots', 'festive', 'damier', 'vichy', 'traces', 'lasers', 'bulles', 'ornements', 'valise'];
+export const FRAME_STYLES = ['candy', 'simple', 'double', 'dots', 'festive', 'damier', 'vichy', 'traces', 'lasers', 'bulles', 'ornements', 'valise', 'ruban'];
 export const PLACEMENTS = ['corners', 'edges', 'scatter', 'swarm'];
 
 const ICON_STROKE = 1.6; // line width inside the 24-unit icon box
@@ -160,6 +161,20 @@ export function buildFrame({ page, short, style, colors, fills, set, seed, outli
     frame.outline = !!outline;
     const pad = short * 0.058;
     frame.inner = { x: rect.x + pad, y: rect.y + pad, w: rect.w - 2 * pad, h: rect.h - 2 * pad };
+    return frame;
+  }
+  if (style === 'ruban') {
+    // A wrapped present: a satin ribbon all around the sheet, tied in a big bow at the top.
+    // The ribbon takes the first color, the bow the second.
+    frame.band = short * 0.02;
+    frame.bow = short * 0.085; // length of one loop of the bow
+    const rise = frame.bow * 0.6 - frame.band / 2; // how far the loops stand above the ribbon
+    frame.body = { x: rect.x, y: rect.y + rise, w: rect.w, h: rect.h - rise };
+    frame.ink = colors[0];
+    frame.second = colors[1] || colors[0];
+    frame.outline = !!outline;
+    const pad = frame.band + short * 0.035;
+    frame.inner = { x: frame.body.x + pad, y: frame.body.y + pad, w: frame.body.w - 2 * pad, h: frame.body.h - 2 * pad };
     return frame;
   }
   if (style === 'valise') {
@@ -744,6 +759,93 @@ function drawOrnate(ctx, f) {
   ctx.restore();
 }
 
+/** Gift ribbon: a satin band all around the sheet, tied at the top in a bow (two tails, two loops, a knot). */
+function drawRibbon(ctx, f) {
+  const { body, band, lw, radius } = f;
+  const WHITE = '#ffffff';
+  const shrink = (g) => ({ x: body.x + g, y: body.y + g, w: body.w - 2 * g, h: body.h - 2 * g });
+  ctx.save();
+  ctx.lineJoin = 'round';
+  ctx.lineCap = 'round';
+  if (f.outline) {
+    // only the two edges of the ribbon, to color in
+    ctx.strokeStyle = f.ink;
+    ctx.lineWidth = lw * 0.7;
+    for (const g of [0, band]) {
+      roundRectPath(ctx, shrink(g), Math.max(0, radius - g));
+      ctx.stroke();
+    }
+  } else {
+    ctx.strokeStyle = f.ink;
+    ctx.lineWidth = band;
+    roundRectPath(ctx, shrink(band / 2), Math.max(0, radius - band / 2));
+    ctx.stroke();
+    // the sheen of the satin: a fine white line near each edge
+    ctx.strokeStyle = WHITE;
+    ctx.lineWidth = lw * 0.4;
+    for (const g of [band * 0.22, band * 0.78]) {
+      roundRectPath(ctx, shrink(g), Math.max(0, radius - g));
+      ctx.stroke();
+    }
+  }
+  // the bow, tied on the middle of the top side
+  const L = f.bow;
+  const H = L * 0.62;
+  ctx.translate(body.x + body.w / 2, body.y + band / 2);
+  ctx.lineWidth = lw * 0.9;
+  const paint = () => {
+    ctx.fillStyle = f.outline ? WHITE : f.second;
+    ctx.fill();
+    ctx.strokeStyle = f.outline ? f.second : WHITE;
+    ctx.stroke();
+  };
+  // two tails, cut in a V
+  const tw = band * 1.1;
+  for (const k of [-1, 1]) {
+    const ex = k * L * 0.52;
+    const ey = L * 0.5;
+    const len = Math.hypot(ex, ey);
+    const ux = ex / len;
+    const uy = ey / len;
+    const nx = -uy * tw * 0.5;
+    const ny = ux * tw * 0.5;
+    ctx.beginPath();
+    ctx.moveTo(nx * 0.6, ny * 0.6);
+    ctx.lineTo(ex + nx, ey + ny);
+    ctx.lineTo(ex - ux * tw * 0.55, ey - uy * tw * 0.55);
+    ctx.lineTo(ex - nx, ey - ny);
+    ctx.lineTo(-nx * 0.6, -ny * 0.6);
+    ctx.closePath();
+    paint();
+  }
+  // two loops, pinched at the knot, each with its hole
+  for (const k of [-1, 1]) {
+    ctx.save();
+    ctx.scale(k, 1);
+    ctx.rotate(-0.17);
+    ctx.beginPath();
+    ctx.moveTo(0, 0);
+    ctx.bezierCurveTo(L * 0.3, -H, L, -H, L, 0);
+    ctx.bezierCurveTo(L, H * 0.85, L * 0.3, H * 0.85, 0, 0);
+    ctx.closePath();
+    paint();
+    ctx.beginPath();
+    ctx.moveTo(L * 0.36, 0);
+    ctx.bezierCurveTo(L * 0.5, -H * 0.5, L * 0.82, -H * 0.5, L * 0.82, 0);
+    ctx.bezierCurveTo(L * 0.82, H * 0.42, L * 0.5, H * 0.42, L * 0.36, 0);
+    ctx.closePath();
+    ctx.fillStyle = WHITE;
+    ctx.fill();
+    if (f.outline) ctx.stroke();
+    ctx.restore();
+  }
+  // the knot
+  const kn = band * 0.8;
+  roundRectPath(ctx, { x: -kn, y: -kn, w: 2 * kn, h: 2 * kn }, kn * 0.45);
+  paint();
+  ctx.restore();
+}
+
 /** Suitcase: a rounded body with a stitched seam, corner guards with their rivet, a handle and two clasps on top. */
 function drawSuitcase(ctx, f) {
   const { body, lw, radius: r, handle: hh } = f;
@@ -825,6 +927,10 @@ function drawSuitcase(ctx, f) {
 export function drawFrame(ctx, f) {
   if (f.style === 'valise') {
     drawSuitcase(ctx, f);
+    return;
+  }
+  if (f.style === 'ruban') {
+    drawRibbon(ctx, f);
     return;
   }
   if (f.style === 'ornements') {

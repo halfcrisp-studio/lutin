@@ -2,6 +2,12 @@
 
 Ce qui demande un œil ou une décision. Le tranché est dans [DECISIONS.md](DECISIONS.md).
 
+## Cadeaux (18/12) : choix provisoires à valider
+1. **Nom « Cadeaux »**, rangé dans la famille Noël ; couleurs « Papier cadeau » (rouge, or, bleu, vert, violet), police Lobster et dessins (paquets et jouets) choisis par moi. Le petit jeu de dessins « Cadeaux » d’avant (paquet, sucre d’orge, cloche) reste celui du thème « Père Noël ».
+2. **Nouveau cadre « Ruban cadeau »** pour tous les thèmes : à voir à l’impression (le ruban plein consomme un peu d’encre ; le mode contour le laisse à colorier).
+3. **Le kit est un jeu de devinettes** (« Les paquets mystère du lutin ») : dis-moi si tu attendais plutôt la hotte, la liste de cadeaux ou l’emballage des vrais cadeaux.
+4. **Textes du kit** écrits d’un jet (FR et EN) : à relire, surtout les six devinettes (brosse à dents, chaussettes, cuillère, télécommande, clémentine, doudou).
+
 ## Valises et voyages (18/12) : choix provisoires à valider
 1. **Nom « Valises et voyages »**, rangé dans la famille Aventure ; couleurs « Tour du monde » (cuir, orange, bleu lagon, ocre), police Pacifico et dessins choisis par moi.
 2. **Nouveau cadre « Valise »** pour tous les thèmes (la feuille devient une valise : poignée, fermoirs, coins renforcés) : à voir à l’impression, surtout la poignée en haut de la feuille sur les petits formats.

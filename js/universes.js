@@ -14,6 +14,7 @@ export const UNIVERSES = [
   u('lutins', 'noel', 'sapin', 'titan', 'lutins', 'corners', true, 'candy'),
   u('perenoel', 'noel', 'dore', 'christmas', 'cadeaux', 'corners', true, 'candy'),
   u('bureaupn', 'noel', 'bordeaux', 'charm', 'bureaupn', 'corners', true, 'ornements', { handmade: false }),
+  u('cadeaux', 'noel', 'papiercadeau', 'lobster', 'paquets', 'scatter', true, 'ruban'),
   u('neige', 'noel', 'givre', 'cinzel', 'flocons', 'scatter', true, 'double'),
   u('painepices', 'noel', 'pain', 'chewy', 'bonbons', 'corners', true, 'dots'),
   u('grognon', 'noel', 'grognon', 'freckle', 'grognon', 'corners', true, 'simple'),

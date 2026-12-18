@@ -20,6 +20,7 @@ export const PALETTES = [
   { id: 'givre', group: 'festive', colors: ['#0277BD', '#283593', '#5E35B1', '#00838F'] },
   { id: 'dore', group: 'festive', colors: ['#9C7A00', '#B71C1C', '#1B5E20'] },
   { id: 'bordeaux', group: 'festive', colors: ['#7A1226'], lines: ['#7A1226', '#B8860B', '#1B4D3E'] },
+  { id: 'papiercadeau', group: 'festive', colors: ['#C62828', '#B07A00', '#1565C0', '#2E7D32', '#8E24AA'] },
 
   { id: 'pastel', group: 'pastel', pastel: true, colors: ['#F8BBD0', '#C5CAE9', '#B2DFDB', '#FFCCBC', '#B3E5FC', '#E1BEE7'] },
   { id: 'macarons', group: 'pastel', pastel: true, colors: ['#F4A6B7', '#A8D8B9', '#FFD59E', '#A7C7E7', '#D7B8F3'] },

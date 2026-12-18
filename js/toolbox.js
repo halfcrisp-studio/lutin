@@ -20,7 +20,7 @@ export const IDEA_THEMES = {
   concert: 'idoles', 'maison-hantee': 'halloween', 'chasse-oeufs': 'paques', 'galette-lutin': 'galette',
   'saint-valentin-lutin': 'amour', 'ecole-lutin': 'rentree', 'cirque-lutin': 'cirque', 'confiserie-lutin': 'gourmandises',
   'petite-souris-lutin': 'souris', 'potager-lutin': 'jardin', 'jour-grognon': 'grognon', 'tempete-neige': 'neige',
-  'atelier-pere-noel': 'perenoel', 'courrier-pere-noel': 'bureaupn', 'boulangerie-pain-epices': 'painepices', 'anniversaire-lutin': 'anniversaire',
+  'atelier-pere-noel': 'perenoel', 'courrier-pere-noel': 'bureaupn', 'paquets-mystere': 'cadeaux', 'porte-emballee': 'cadeaux', 'boulangerie-pain-epices': 'painepices', 'anniversaire-lutin': 'anniversaire',
   'soiree-pyjama-lutin': 'pyjama', 'journee-deguisements': 'deguisee', 'grosse-boum': 'boum', 'kit-bon-retablissement': 'retablissement',
   'bataille-boules-neige': 'boulesneige', 'saut-parachute': 'aviateur', 'depart-voyage': 'voyage', 'avion-papier': 'aviateur',
   'fete-foraine': 'manege', 'attaque-train': 'cowboy', 'catastrophe-salon': 'catastrophe', 'casse-chambreforte': 'chambreforte', 'bogies-maison': 'bogies', 'grand-menage': 'menage',
