@@ -65,6 +65,7 @@ export const DECOR_SETS = [
   { id: 'coiffure', group: 'soins', icons: ['scissors', 'comb', 'hair-brush', 'hair-dryer', 'hair-spray', 'mirror-round', 'barber-pole', 'sparkles'] },
   { id: 'boulesneige', group: 'noel', icons: ['snowman', 'mitten', 'snow-fort', 'snowflake', 'igloo', 'snow-angel', 'cloud-snow', 'trophy'] },
   { id: 'aviateur', group: 'aventure', icons: ['biplane', 'parachute', 'plane', 'aviator-goggles', 'cloud', 'paper-plane-toy', 'compass', 'helicopter'] },
+  { id: 'voyage', group: 'aventure', icons: ['suitcase', 'plane', 'earth', 'luggage', 'passport', 'tickets-plane', 'camera', 'map', 'sunglasses', 'beach-umbrella', 'luggage-tag'] },
   { id: 'manege', group: 'fetes', icons: ['carousel', 'carousel-horse', 'ferris-wheel', 'cotton-candy', 'bumper-cars', 'ticket', 'candy-apple', 'roller-coaster'] },
   { id: 'cowboy', group: 'aventure', icons: ['cowboy-hat', 'steam-locomotive', 'cactus', 'sheriff-star', 'horseshoe', 'cowboy-boot', 'campfire', 'horse-head', 'banjo'] },
   { id: 'catastrophe', group: 'aventure', icons: ['tornado', 'siren', 'volcano', 'flood', 'meteor', 'cracked-house', 'megaphone', 'life-buoy', 'hard-hat'] },
@@ -72,7 +73,7 @@ export const DECOR_SETS = [
   { id: 'bogies', group: 'farces', icons: ['monster', 'monster-antenna', 'imp', 'ghost', 'spider', 'bat', 'claw-marks', 'eye', 'footprints'] },
   { id: 'menage', group: 'soins', icons: ['vacuum', 'broom', 'feather-duster', 'mop', 'stick-vacuum', 'mop-bucket', 'spray-bottle', 'dustpan', 'cleaning-gloves'] },
 ];
-export const FRAME_STYLES = ['candy', 'simple', 'double', 'dots', 'festive', 'damier', 'vichy', 'traces', 'lasers', 'bulles', 'ornements'];
+export const FRAME_STYLES = ['candy', 'simple', 'double', 'dots', 'festive', 'damier', 'vichy', 'traces', 'lasers', 'bulles', 'ornements', 'valise'];
 export const PLACEMENTS = ['corners', 'edges', 'scatter', 'swarm'];
 
 const ICON_STROKE = 1.6; // line width inside the 24-unit icon box
@@ -159,6 +160,21 @@ export function buildFrame({ page, short, style, colors, fills, set, seed, outli
     frame.outline = !!outline;
     const pad = short * 0.058;
     frame.inner = { x: rect.x + pad, y: rect.y + pad, w: rect.w - 2 * pad, h: rect.h - 2 * pad };
+    return frame;
+  }
+  if (style === 'valise') {
+    // A suitcase seen from the front: a rounded body with a stitched seam, a guard on each corner,
+    // a handle and two clasps on top. Body and guards take the first color, seam, handle and
+    // clasps the second.
+    const handle = short * 0.036;
+    frame.handle = handle;
+    frame.body = { x: rect.x, y: rect.y + handle, w: rect.w, h: rect.h - handle };
+    frame.radius = short * 0.04;
+    frame.ink = colors[0];
+    frame.second = colors[1] || colors[0];
+    frame.outline = !!outline;
+    const pad = short * 0.055;
+    frame.inner = { x: frame.body.x + pad, y: frame.body.y + pad, w: frame.body.w - 2 * pad, h: frame.body.h - 2 * pad };
     return frame;
   }
   if (style === 'bulles') {
@@ -728,7 +744,89 @@ function drawOrnate(ctx, f) {
   ctx.restore();
 }
 
+/** Suitcase: a rounded body with a stitched seam, corner guards with their rivet, a handle and two clasps on top. */
+function drawSuitcase(ctx, f) {
+  const { body, lw, radius: r, handle: hh } = f;
+  const { x, y, w, h } = body;
+  const cx = x + w / 2;
+  const WHITE = '#ffffff';
+  ctx.save();
+  ctx.lineJoin = 'round';
+  ctx.lineCap = 'round';
+  // the handle: a thick arch standing on the top side (hollow when outlined, to color in)
+  const hw = Math.min(w * 0.28, hh * 5.5);
+  const top = y - hh + lw * 1.4;
+  const hr = hh * 0.5;
+  const arch = new Path2D();
+  arch.moveTo(cx - hw / 2, y);
+  arch.arcTo(cx - hw / 2, top, cx - hw / 2 + hr, top, hr);
+  arch.arcTo(cx + hw / 2, top, cx + hw / 2, top + hr, hr);
+  arch.lineTo(cx + hw / 2, y);
+  ctx.strokeStyle = f.second;
+  ctx.lineWidth = lw * 2.6;
+  ctx.stroke(arch);
+  if (f.outline) {
+    ctx.strokeStyle = WHITE;
+    ctx.lineWidth = lw * 1.5;
+    ctx.stroke(arch);
+  }
+  // the body, white so the feet of the handle stop at its edge, and its stitched seam
+  ctx.fillStyle = WHITE;
+  ctx.strokeStyle = f.ink;
+  ctx.lineWidth = lw * 1.3;
+  roundRectPath(ctx, body, r);
+  ctx.fill();
+  ctx.stroke();
+  const g = lw * 3.2;
+  ctx.strokeStyle = f.second;
+  ctx.lineWidth = lw * 0.6;
+  ctx.setLineDash([lw * 2.4, lw * 2]);
+  roundRectPath(ctx, { x: x + g, y: y + g, w: w - 2 * g, h: h - 2 * g }, Math.max(0, r - g));
+  ctx.stroke();
+  ctx.setLineDash([]);
+  // the clasps on either side of the handle
+  const cw = lw * 4.4;
+  const ch = lw * 5.6;
+  ctx.fillStyle = f.outline ? WHITE : f.second;
+  ctx.lineWidth = lw * 0.6;
+  for (const k of [-1, 1]) {
+    const px = cx + k * Math.min(w * 0.3, hw * 1.15);
+    roundRectPath(ctx, { x: px - cw / 2, y: y - ch * 0.35, w: cw, h: ch }, cw * 0.25);
+    ctx.fill();
+    ctx.stroke();
+  }
+  // a guard on each corner, with its rivet
+  const c = r * 1.55;
+  ctx.strokeStyle = f.ink;
+  ctx.lineWidth = lw * 0.8;
+  for (const [px, py, sx, sy] of [[x, y, 1, 1], [x + w, y, -1, 1], [x + w, y + h, -1, -1], [x, y + h, 1, -1]]) {
+    ctx.save();
+    ctx.translate(px, py);
+    ctx.scale(sx, sy);
+    ctx.beginPath();
+    ctx.moveTo(0, c);
+    ctx.arcTo(0, 0, r, 0, r);
+    ctx.lineTo(c, 0);
+    ctx.arc(0, 0, c, 0, Math.PI / 2);
+    ctx.closePath();
+    ctx.fillStyle = f.outline ? WHITE : f.ink;
+    ctx.fill();
+    ctx.stroke();
+    ctx.beginPath();
+    ctx.arc(c * 0.4, c * 0.4, lw * 0.9, 0, Math.PI * 2);
+    ctx.fillStyle = WHITE;
+    ctx.fill();
+    if (f.outline) ctx.stroke();
+    ctx.restore();
+  }
+  ctx.restore();
+}
+
 export function drawFrame(ctx, f) {
+  if (f.style === 'valise') {
+    drawSuitcase(ctx, f);
+    return;
+  }
   if (f.style === 'ornements') {
     drawOrnate(ctx, f);
     return;

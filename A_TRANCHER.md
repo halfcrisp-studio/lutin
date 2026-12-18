@@ -2,6 +2,12 @@
 
 Ce qui demande un œil ou une décision. Le tranché est dans [DECISIONS.md](DECISIONS.md).
 
+## Valises et voyages (18/12) : choix provisoires à valider
+1. **Nom « Valises et voyages »**, rangé dans la famille Aventure ; couleurs « Tour du monde » (cuir, orange, bleu lagon, ocre), police Pacifico et dessins choisis par moi.
+2. **Nouveau cadre « Valise »** pour tous les thèmes (la feuille devient une valise : poignée, fermoirs, coins renforcés) : à voir à l’impression, surtout la poignée en haut de la feuille sur les petits formats.
+3. **Le kit joue à l’aéroport** (« Le lutin part en voyage ») plutôt qu’aux vacances à la plage : dis-moi si tu voulais aussi le train, le bateau ou le camping.
+4. **Textes du kit** écrits d’un jet (FR et EN) : à relire.
+
 ## Bureau du Père Noël (18/12) : choix provisoires à valider
 1. **Nom « Bureau du Père Noël »** (le thème « Père Noël » d’avant reste, plus joyeux) ; couleurs (bordeaux, or, vert sapin) et dessins choisis par moi.
 2. **Police « Charm »**, ajoutée pour ce thème : une écriture à la plume, choisie sur planche parmi douze (les anglaises très fines étaient trop peu lisibles ; les plus proches : Playfair en italique, Berkshire Swash). À changer si tu la trouves trop manuscrite.

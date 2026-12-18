@@ -69,6 +69,8 @@ ICONS = [
     "mop",
     # Santa's office
     "scroll-text",
+    # suitcases and travel
+    "luggage", "earth", "tickets-plane",
 ]
 # our name -> (Iconify prefix, icon name, indexes of drawn elements to drop)
 ICONIFY = {
@@ -205,6 +207,12 @@ ICONIFY = {
     "bauble": ("iconoven", "ornament-ball", []),
     "postage-stamp": ("iconoven", "postage-stamp", []),
     "round-glasses": ("iconoven", "glasses", []),
+    # suitcases and travel
+    "suitcase": ("iconoven", "suitcase", []),
+    "passport": ("iconoven", "passport", []),
+    "luggage-tag": ("iconoven", "luggage-tag", []),
+    "sunglasses": ("iconoven", "sunglasses", []),
+    "beach-umbrella": ("iconoven", "beach-umbrella", []),
 }
 # Drawn for this site: path strings in the 24-unit box, like the converted ones.
 DRAWN = {

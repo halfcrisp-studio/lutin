@@ -22,7 +22,7 @@ export const IDEA_THEMES = {
   'petite-souris-lutin': 'souris', 'potager-lutin': 'jardin', 'jour-grognon': 'grognon', 'tempete-neige': 'neige',
   'atelier-pere-noel': 'perenoel', 'courrier-pere-noel': 'bureaupn', 'boulangerie-pain-epices': 'painepices', 'anniversaire-lutin': 'anniversaire',
   'soiree-pyjama-lutin': 'pyjama', 'journee-deguisements': 'deguisee', 'grosse-boum': 'boum', 'kit-bon-retablissement': 'retablissement',
-  'bataille-boules-neige': 'boulesneige', 'saut-parachute': 'aviateur', 'avion-papier': 'aviateur',
+  'bataille-boules-neige': 'boulesneige', 'saut-parachute': 'aviateur', 'depart-voyage': 'voyage', 'avion-papier': 'aviateur',
   'fete-foraine': 'manege', 'attaque-train': 'cowboy', 'catastrophe-salon': 'catastrophe', 'casse-chambreforte': 'chambreforte', 'bogies-maison': 'bogies', 'grand-menage': 'menage',
 };
 // The theme offered for the template opened from an idea (set when a paper of a kit is opened).

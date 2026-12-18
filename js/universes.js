@@ -53,6 +53,7 @@ export const UNIVERSES = [
   u('lave', 'aventure', 'lave', 'bungee', 'lave', 'edges', true, 'candy'),
   u('toxique', 'aventure', 'toxique', 'bungee', 'toxique', 'corners', true, 'candy'),
   u('aviateur', 'aventure', 'aviateur', 'righteous', 'aviateur', 'scatter', true, 'double'),
+  u('voyage', 'aventure', 'voyage', 'pacifico', 'voyage', 'scatter', true, 'valise'),
   u('cowboy', 'aventure', 'cowboy', 'rye', 'cowboy', 'scatter', true, 'double'),
   u('catastrophe', 'aventure', 'catastrophe', 'bungee', 'catastrophe', 'scatter', true, 'candy'),
   u('chambreforte', 'aventure', 'chambreforte', 'orbitron', 'chambreforte', 'corners', true, 'lasers'),
