@@ -939,16 +939,23 @@ function santaReply(state, page, ink, v) {
   s.line(120, 281, 880, 281, 1, accent, { alpha: 0.6 });
   s.text(v('date'), 880, 340, 26, 'andika', { color: GRAY, align: 'right', maxW: 500 });
   s.text(v('hello'), 120, 410, 46, 'patrick', { color: PEN, maxW: 760 });
-  let y = 480;
-  let size = 36;
+  // The letter gets smaller to hold above the closing; a letter still too long stops there,
+  // never over the signature.
+  const BODY_TOP = 480;
+  const BODY_BOTTOM = 1010;
   const body = v('body');
-  for (const f of [1, 0.9, 0.8, 0.72]) {
-    const lines = s.wrap(body, 36 * f, 'patrick', 760);
-    if (480 + lines.length * 36 * f * 1.35 <= 1010 || f === 0.72) {
-      size = 36 * f;
-      for (const line of lines) {
+  let overflow = false;
+  let y = BODY_TOP;
+  for (const f of [1, 0.9, 0.8, 0.72, 0.66, 0.61, 0.57, 0.53, 0.5, 0.47, 0.44, 0.42]) {
+    const size = 36 * f;
+    const lh = size * 1.35;
+    const lines = s.wrap(body, size, 'patrick', 760);
+    const room = Math.floor((BODY_BOTTOM - BODY_TOP) / lh);
+    if (lines.length <= room || f === 0.42) {
+      overflow = lines.length > room;
+      for (const line of lines.slice(0, room)) {
         s.text(line, 120, y, size, 'patrick', { color: PEN });
-        y += size * 1.35;
+        y += lh;
       }
       break;
     }
@@ -958,10 +965,18 @@ function santaReply(state, page, ink, v) {
   s.circle(250, 1200, 78, { stroke: accent2, w: 4, alpha: 0.7 });
   s.ring(`${t('design.reply.approved')} ✦ `, 250, 1200, 60, 16, 'andika', accent2, { rot: -0.4, alpha: 0.75 });
   s.icon(sparkOf(state), 250, 1200, 48, accent2, { stroke: 2, alpha: 0.75 });
-  s.wrap(v('ps'), 26, 'patrick', 760).slice(0, 2).forEach((line, i) => s.text(line, 120, 1300 + i * 34, 26, 'patrick', { color: PEN }));
+  // The P.S. gets smaller too, to hold in its strip above the address.
+  for (const [size, rows] of [[26, 2], [23, 2], [20, 3]]) {
+    const lines = s.wrap(v('ps'), size, 'patrick', 760);
+    if (lines.length <= rows || size === 20) {
+      if (lines.length > rows) overflow = true;
+      lines.slice(0, rows).forEach((line, i) => s.text(line, 120, (rows === 3 ? 1296 : 1300) + i * size * 1.3, size, 'patrick', { color: PEN }));
+      break;
+    }
+  }
   s.line(120, 1362, 880, 1362, 1, accent, { alpha: 0.5 });
   s.text(t('design.reply.address'), 500, 1390, 18, 'andika', { color: GRAY, align: 'center' });
-  return { items: s.items, overflow: false };
+  return { items: s.items, overflow };
 }
 
 /** A restaurant menu: big title, subtitle, an ornament, each course ("Course : dish") with its little title, the chef. */

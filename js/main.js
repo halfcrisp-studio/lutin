@@ -73,6 +73,8 @@ async function render() {
     renderedFontId = settled ? fontId : null;
     drawScene(previewCtx, scene, sizeCanvas(scene.page));
     overflowEl.hidden = !scene.overflow;
+    // A paper with its own design has no size setting: its text can only be shortened.
+    if (scene.overflow) overflowEl.textContent = t(scene.design ? 'layout.overflow.paper' : 'layout.overflow');
   } finally {
     syncAll(); // the size slider follows the automatic size
   }

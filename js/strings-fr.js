@@ -641,6 +641,7 @@ export default {
   'layout.align.center': 'Centré',
   'layout.align.left': 'À gauche',
   'layout.overflow': 'Le texte dépasse de la feuille : réduis la taille ou active la taille automatique.',
+  'layout.overflow.paper': 'Le texte est trop long pour ce papier : raccourcis-le un peu.',
 
   'decor.frame': 'Cadre',
   'decor.frame.candy': 'Sucre d’orge',

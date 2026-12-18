@@ -642,6 +642,7 @@ export default {
   'layout.align.center': 'Centered',
   'layout.align.left': 'Left',
   'layout.overflow': 'The text runs off the sheet: reduce the size or turn on automatic size.',
+  'layout.overflow.paper': 'The text is too long for this paper: shorten it a little.',
 
   'decor.frame': 'Frame',
   'decor.frame.candy': 'Candy cane',
