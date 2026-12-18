@@ -986,6 +986,7 @@ export default {
   'tools.form.affiche.drawing': 'Le dessin du milieu',
   'tools.form.affiche.details': 'Les lignes de l’affiche (une par ligne)',
   'tools.form.affiche.bottom': 'En bas de l’affiche',
+  'tools.form.affiche.by': 'Signature tout en bas (vide : rien)',
   'tools.form.cartons': 'Petits cartons',
   'tools.form.cartons.desc': 'Cartels de musée, tickets, billets, dossards… : 10 par feuille',
   'tools.form.cartons.kind': 'Sorte de carton',

@@ -987,6 +987,7 @@ export default {
   'tools.form.affiche.drawing': 'The drawing in the middle',
   'tools.form.affiche.details': 'The lines of the poster (one per line)',
   'tools.form.affiche.bottom': 'Bottom of the poster',
+  'tools.form.affiche.by': 'Signature at the very bottom (empty: nothing)',
   'tools.form.cartons': 'Little cards',
   'tools.form.cartons.desc': 'Museum labels, tickets, elf money, race bibs…: 10 per sheet',
   'tools.form.cartons.kind': 'Kind of card',

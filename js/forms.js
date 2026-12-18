@@ -340,12 +340,14 @@ export const FORMS = {
   affiche: {
     group: 'scene',
     design: 'eventPoster',
-    fields: ['title', 'sub', 'drawing', 'details', 'bottom'],
+    fields: ['title', 'sub', 'drawing', 'details', 'bottom', 'by'],
     choices: { drawing: (state) => [...new Set([...getDecorSet(state.decorSet).icons, ...POSTER_DRAWINGS])] },
     multiline: ['details'],
     elves: true,
     kids: false,
     start: { format: 'a4', orientation: 'portrait', fillSheet: false },
+    // The line at the very bottom: "Hosted by" the elves who sign, to rewrite as wanted; empty, it is left out.
+    dynamic: { by: (state) => (state.signers?.length ? t('design.poster.by', { names: formatNames(state.signers, t('signature.and')) }) : '') },
     style: { title: [1.5, 0], sub: [0.7, 0.1], details: [0.62, 0.6], bottom: [0.55, 0.6] },
     centered: ['title', 'sub', 'details', 'bottom'],
   },

@@ -309,8 +309,14 @@ check('code: a choice is always one of the options', formValue(withForms('code',
   const reply = (n) => buildScene(slotState('reponsepn', 'lutins', { forms: { reponsepn: { body: Array(n).fill('Mes lutins ont bien ri.').join('\n'), closing: 'Affection', ps: '' } } }));
   const letterLines = (scene) => scene.design.filter((it) => it.t === 'text' && it.text === 'Mes lutins ont bien ri.');
   const aboveClosing = (scene) => letterLines(scene).every((it) => it.y < scene.design.find((c) => c.t === 'text' && c.text === 'Affection').y - it.size);
-  check('reply from Santa: a long letter gets smaller and holds above the closing; an endless one stops there and says so', !reply(20).overflow && letterLines(reply(20)).length === 20 && aboveClosing(reply(20)) &&
+  const sealSize = (scene) => scene.design.find((it) => it.t === 'seal').r;
+  check('reply from Santa: a long letter gets smaller and holds above the closing, the seal with it; an endless one stops there and says so', !reply(20).overflow && letterLines(reply(20)).length === 20 && aboveClosing(reply(20)) && sealSize(reply(3)) > sealSize(reply(20)) &&
     reply(60).overflow && letterLines(reply(60)).length > 20 && letterLines(reply(60)).length < 60 && aboveClosing(reply(60)));
+  // The scene poster: the line at the very bottom says who hosts until it is rewritten; emptied, it goes; the alert posters start without it.
+  const posterTexts = (values, extra = {}) => buildScene(slotState('affiche', 'lutins', { signers: ['Lutin Farceur'], forms: { affiche: values }, ...extra })).design.filter((it) => it.t === 'text').map((it) => it.text);
+  const hosts = (list) => list.some((x) => x.includes('Lutin Farceur'));
+  check('scene poster: the bottom line names the hosts until rewritten or emptied; the alert posters start without it', hosts(posterTexts({})) && !hosts(posterTexts({}, { signers: [] })) && posterTexts({ by: 'Par le lutin de garde' }).includes('Par le lutin de garde') && !hosts(posterTexts({ by: '' })) &&
+    ['toxique', 'catastrophe', 'bogies', 'crottes'].every((id) => !hosts(posterTexts(FORM_PRESETS.affiche.find((p) => p.id === id).values))));
   const bare = buildScene(slotState('listenoel', 'lutins', { forms: { listenoel: { nameShow: 'no', ageShow: 'no', wasShow: 'no', drawingShow: 'no' } } })).design;
   const ex = FORM_EXAMPLES.listenoel;
   check('christmas list: the name, the age, the "I was" boxes and the drawing frame can be left out, and their fields with them', !bare.some((it) => it.t === 'text' && [ex.nameLabel, ex.ageLabel, ex.wasLabel, ex.drawing].includes(it.text)) && !bare.some((it) => it.dash) &&

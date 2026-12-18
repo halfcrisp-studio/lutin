@@ -932,39 +932,56 @@ function santaReply(state, page, ink, v) {
   const s = sheet(page, 1000, 1414);
   const accent = ink.lines[0];
   const accent2 = ink.lines[1] || accent;
-  s.seal(500, 110, 54, accent);
-  s.icon('star', 500, 110, 40, WHITE, { stroke: 2.4 });
-  s.text(v('header').toLocaleUpperCase(locale), 500, 245, 34, 'cinzel', { weight: 700, color: accent, align: 'center', spacing: 3, maxW: 820 });
-  s.line(120, 272, 880, 272, 2.5, accent);
-  s.line(120, 281, 880, 281, 1, accent, { alpha: 0.6 });
-  s.text(v('date'), 880, 340, 26, 'andika', { color: GRAY, align: 'right', maxW: 500 });
-  s.text(v('hello'), 120, 410, 46, 'patrick', { color: PEN, maxW: 760 });
-  // The letter gets smaller to hold above the closing; a letter still too long stops there,
-  // never over the signature.
-  const BODY_TOP = 480;
-  const BODY_BOTTOM = 1010;
   const body = v('body');
-  let overflow = false;
-  let y = BODY_TOP;
-  for (const f of [1, 0.9, 0.8, 0.72, 0.66, 0.61, 0.57, 0.53, 0.5, 0.47, 0.44, 0.42]) {
-    const size = 36 * f;
-    const lh = size * 1.35;
+  const hasPs = !!v('ps').trim();
+  // The longer the letter, the tighter the sheet. `c` goes from 0 (a short letter: big seal, big
+  // stamp, air between the parts) to 1 (a long one: small seal, small stamp, everything close
+  // together). The handwriting gets a little smaller on the way, and only goes on shrinking once
+  // the sheet is as tight as it gets. The first plan that holds the whole letter wins; a letter
+  // too long for the last one stops above the closing, never over the signature.
+  const plan = (c, size) => {
+    const mix = (roomy, tight) => roomy + (tight - roomy) * c;
+    const lh = size * mix(1.35, 1.2);
+    const helloSize = Math.min(mix(46, 36), Math.max(size * 1.3, 26));
+    const closingSize = Math.min(mix(36, 30), Math.max(size * 1.15, 24));
+    const dateY = mix(340, 198);
+    const helloY = dateY + mix(24, 10) + helloSize;
+    const top = helloY + mix(34, 16) + size;
+    // Without a P.S., the stamp and the signature go down into its strip.
+    const stampR = mix(78, 52);
+    const stampY = mix(1278, 1268) + (hasPs ? 0 : mix(0, 46)) - stampR;
+    const closingY = stampY - stampR - mix(62, 18);
     const lines = s.wrap(body, size, 'patrick', 760);
-    const room = Math.floor((BODY_BOTTOM - BODY_TOP) / lh);
-    if (lines.length <= room || f === 0.42) {
-      overflow = lines.length > room;
-      for (const line of lines.slice(0, room)) {
-        s.text(line, 120, y, size, 'patrick', { color: PEN });
-        y += lh;
-      }
-      break;
-    }
+    const gap = Math.max(lh * mix(2, 1.6), closingSize * 1.4);
+    const room = Math.max(0, Math.floor((closingY - gap - top) / lh) + 1);
+    return { mix, size, lh, helloSize, closingSize, dateY, helloY, top, stampR, stampY, closingY, lines, room };
+  };
+  const steps = [];
+  for (let i = 0; i <= 8; i++) steps.push([i / 8, 36 - i * 0.75]);
+  for (let size = 29; size >= 15; size--) steps.push([1, size]);
+  let p;
+  for (const [c, size] of steps) {
+    p = plan(c, size);
+    if (p.lines.length <= p.room) break;
   }
-  s.text(v('closing'), 120, Math.max(y + 40, 1060), 36, 'patrick', { color: PEN, maxW: 600 });
-  s.text(v('signer'), 690, 1170, 76, 'dancing', { weight: 700, color: accent, align: 'center', rot: -0.08, maxW: 420 });
-  s.circle(250, 1200, 78, { stroke: accent2, w: 4, alpha: 0.7 });
-  s.ring(`${t('design.reply.approved')} ✦ `, 250, 1200, 60, 16, 'andika', accent2, { rot: -0.4, alpha: 0.75 });
-  s.icon(sparkOf(state), 250, 1200, 48, accent2, { stroke: 2, alpha: 0.75 });
+  let overflow = p.lines.length > p.room;
+  const { mix } = p;
+  const sealR = mix(54, 28);
+  const sealY = mix(110, 52);
+  const headY = mix(245, 136);
+  s.seal(500, sealY, sealR, accent);
+  s.icon('star', 500, sealY, sealR * 0.74, WHITE, { stroke: 2.4 });
+  s.text(v('header').toLocaleUpperCase(locale), 500, headY, mix(34, 28), 'cinzel', { weight: 700, color: accent, align: 'center', spacing: 3, maxW: 820 });
+  s.line(120, headY + mix(27, 18), 880, headY + mix(27, 18), 2.5, accent);
+  s.line(120, headY + mix(36, 26), 880, headY + mix(36, 26), 1, accent, { alpha: 0.6 });
+  s.text(v('date'), 880, p.dateY, mix(26, 22), 'andika', { color: GRAY, align: 'right', maxW: 500 });
+  s.text(v('hello'), 120, p.helloY, p.helloSize, 'patrick', { color: PEN, maxW: 760 });
+  p.lines.slice(0, p.room).forEach((line, i) => s.text(line, 120, p.top + i * p.lh, p.size, 'patrick', { color: PEN }));
+  s.text(v('closing'), 120, p.closingY, p.closingSize, 'patrick', { color: PEN, maxW: 600 });
+  s.text(v('signer'), 690, p.stampY + mix(-30, 14), mix(76, 54), 'dancing', { weight: 700, color: accent, align: 'center', rot: -0.08, maxW: 420 });
+  s.circle(250, p.stampY, p.stampR, { stroke: accent2, w: mix(4, 3), alpha: 0.7 });
+  s.ring(`${t('design.reply.approved')} ✦ `, 250, p.stampY, p.stampR * 0.77, p.stampR * 0.205, 'andika', accent2, { rot: -0.4, alpha: 0.75 });
+  s.icon(sparkOf(state), 250, p.stampY, p.stampR * 0.615, accent2, { stroke: 2, alpha: 0.75 });
   // The P.S. gets smaller too, to hold in its strip above the address.
   for (const [size, rows] of [[26, 2], [23, 2], [20, 3]]) {
     const lines = s.wrap(v('ps'), size, 'patrick', 760);
@@ -1147,7 +1164,7 @@ function eventPoster(state, page, ink, v) {
     s.rect(110, 1190, 780, 90, { r: 45, fill: accent2 });
     s.text(bottom, 500, 1248, 38, 'andika', { color: WHITE, align: 'center', maxW: 720 });
   }
-  if (state.signers?.length) s.text(t('design.poster.by', { names: formatNames(state.signers, t('signature.and')) }), 500, 1340, 34, 'dancing', { weight: 700, color: PEN, align: 'center', maxW: 860 });
+  s.text(v('by').trim(), 500, 1340, 34, 'dancing', { weight: 700, color: PEN, align: 'center', maxW: 860 });
   return { items: s.items, overflow: false };
 }
 
