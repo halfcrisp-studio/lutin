@@ -1799,7 +1799,7 @@ const STAINS = {
   rouge: { main: '#d42a22', dark: '#8a130e', light: '#ff8272' },
 };
 
-/** A splash: a round body with long spikes, and drops beyond the tips. Fits in the unit circle. */
+/** A splash: a round body with long spikes, all in one piece (no loose drops: it has to be cut out). Fits in the unit circle. */
 function splashShape(rng) {
   const soft = [2, 3, 4].map((k) => [k, 0.025 + 0.03 * rng(), rng() * TAU]);
   const count = 7 + Math.floor(rng() * 5);
@@ -1813,36 +1813,12 @@ function splashShape(rng) {
     const r = radius(a);
     return [Math.cos(a) * r, Math.sin(a) * r];
   });
-  const drops = [];
-  const addDrop = (a, r, d) => {
-    const drop = [Math.cos(a) * d, Math.sin(a) * d, r];
-    if (drops.every(([x, y, q]) => Math.hypot(x - drop[0], y - drop[1]) > q + r + 0.03)) drops.push(drop);
-  };
-  for (const sp of spikes) {
-    if (rng() < 0.6) {
-      const r = 0.035 + 0.04 * rng();
-      addDrop(sp.a, r, radius(sp.a) + 0.05 + r);
-    }
-  }
-  for (let i = 0; i < 4; i++) {
-    const a = rng() * TAU;
-    const r = 0.02 + 0.03 * rng();
-    addDrop(a, r, radius(a) + 0.07 + r + 0.12 * rng());
-  }
-  const extent = Math.max(...pts.map(([x, y]) => Math.hypot(x, y)), ...drops.map(([x, y, r]) => Math.hypot(x, y) + r));
+  const extent = Math.max(...pts.map(([x, y]) => Math.hypot(x, y)));
   const minBody = Math.min(...Array.from({ length: 72 }, (_, i) => body((i / 72) * TAU)));
-  return { pts: pts.map(([x, y]) => [x / extent, y / extent]), drops: drops.map(([x, y, r]) => [x / extent, y / extent, r / extent]), eye: minBody / extent };
+  return { pts: pts.map(([x, y]) => [x / extent, y / extent]), eye: minBody / extent };
 }
 
-/** A fly: a dark body, two pale wings. */
-function drawFly(s, x, y, size, rot) {
-  for (const side of [-1, 1]) s.shape(ellipse(x + side * size * 0.28, y - size * 0.34, size * 0.38, size * 0.17, side * -0.9 + rot * 0.3), { fill: '#eaf2fb', stroke: '#4b5563', w: Math.max(1.5, size * 0.07) });
-  s.shape(ellipse(x, y, size * 0.34, size * 0.24, rot), { fill: '#2b2b2b' });
-  s.circle(x - Math.cos(rot) * size * 0.34, y - Math.sin(rot) * size * 0.34, size * 0.17, { fill: '#2b2b2b' });
-  s.circle(x - Math.cos(rot) * size * 0.4, y - Math.sin(rot) * size * 0.4 - size * 0.06, size * 0.06, { fill: '#e11d48' });
-}
-
-/** Stains and little poops to cut out and stick on walls: splashes of mud, slime or ketchup, cute poops with flies. */
+/** Stains and little poops to cut out and stick on walls: splashes of mud, slime or ketchup and cute poops, each in one piece (nothing loose around). */
 function stains(state, page, ink, v) {
   const g = cutGrid(page, v('size'));
   const s = sheet(page, 1000, g.refH);
@@ -1867,12 +1843,10 @@ function stains(state, page, ink, v) {
         const P = (pts) => pts.map(([x, y]) => [cx + x * R, cy + y * R]);
         if (light) {
           s.shape(P(sp.pts), { stroke: col.main, w: lw });
-          for (const [x, y, r] of sp.drops) s.circle(cx + x * R, cy + y * R, r * R, { stroke: col.main, w: lw * 0.8 });
         } else {
           s.shape(P(sp.pts), { fill: col.main, stroke: col.dark, w: lw * 0.7 });
           s.shape(P(sp.pts.map(([x, y]) => [x * 0.5 - 0.03, y * 0.5 - 0.03])), { fill: col.dark, alpha: 0.22 });
           s.shape(P(ellipse(-0.17, -0.2, 0.13, 0.06, -0.7, 1, 20)), { fill: WHITE, alpha: 0.4 });
-          for (const [x, y, r] of sp.drops) s.circle(cx + x * R, cy + y * R, r * R, { fill: col.main, stroke: col.dark, w: lw * 0.6 });
         }
         if (faces) {
           // two googly eyes in the body
@@ -1914,13 +1888,6 @@ function stains(state, page, ink, v) {
         });
         s.poly(P(smile), lw * 0.9, '#222');
         if (!light) for (const side of [-1, 1]) s.circle(cx + side * 0.52 * S, cy + 0.28 * S, 0.07 * S, { fill: '#ff8fa3', alpha: 0.55 });
-      }
-      if (rng() < 0.65) drawFly(s, cx + 0.8 * flip * S, cy - 0.8 * S, 0.3 * S, 0.3 * flip);
-      if (rng() < 0.55) {
-        const x0 = cx - 0.7 * flip * S;
-        for (const [dx, y1, ph] of [[0, 0.45, 0], [-0.15, 0.35, 1.5]]) {
-          s.poly(Array.from({ length: 14 }, (_, i) => [x0 + dx * flip * S + Math.sin(i * 0.9 + ph) * 0.05 * S, cy - y1 * S - (i / 13) * 0.5 * S]), lw * 0.9, '#6aa84f', { alpha: 0.9 });
-        }
       }
     }
   }

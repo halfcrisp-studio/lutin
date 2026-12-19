@@ -312,6 +312,10 @@ check('code: a choice is always one of the options', formValue(withForms('code',
   const sealSize = (scene) => scene.design.find((it) => it.t === 'seal').r;
   check('reply from Santa: a long letter gets smaller and holds above the closing, the seal with it; an endless one stops there and says so', !reply(20).overflow && letterLines(reply(20)).length === 20 && aboveClosing(reply(20)) && sealSize(reply(3)) > sealSize(reply(20)) &&
     reply(60).overflow && letterLines(reply(60)).length > 20 && letterLines(reply(60)).length < 60 && aboveClosing(reply(60)));
+  // Stains and poops are cut out: each one is a single piece, with nothing loose around it (no drops, flies or stink lines).
+  const stainItems = (paper, kind) => buildScene(slotState('taches', 'lutins', { forms: { taches: { kind, faces: 'non', paper } } })).design;
+  check('stains and poops: one piece each, nothing loose around (no round drops, no flies, no stink lines)', ['melange', 'taches', 'crottes'].every((kind) => stainItems('clair', kind).length > 3 && stainItems('clair', kind).every((it) => it.t === 'shape') &&
+    stainItems('plein', kind).every((it) => it.t === 'shape' || (it.t === 'poly' && it.color === '#ffffff'))));
   // The scene poster: the line at the very bottom says who hosts until it is rewritten; emptied, it goes; the alert posters start without it.
   const posterTexts = (values, extra = {}) => buildScene(slotState('affiche', 'lutins', { signers: ['Lutin Farceur'], forms: { affiche: values }, ...extra })).design.filter((it) => it.t === 'text').map((it) => it.text);
   const hosts = (list) => list.some((x) => x.includes('Lutin Farceur'));
